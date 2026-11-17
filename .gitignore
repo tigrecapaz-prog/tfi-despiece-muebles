@@ -1,0 +1,29 @@
+# Entorno y credenciales
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Datos generados en ejecución
+data/*.sqlite
+data/*.sqlite3
+data/checkpoints/
+evals/resultados/*.jsonl
+traces/
+
+# Catálogos PDF pesados (se versionan sólo los datos extraídos)
+data/catalogo/*.pdf
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

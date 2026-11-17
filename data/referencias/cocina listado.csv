@@ -1,0 +1,48 @@
+﻿No.;Designación;Cantidad;Longitud - cruda;Ancho - crudo;Espesor - crudo;Longitud;Anchura;Grosor;Area - final;Tipo;Material;Descripción del material;URL del material;Nombres de instancias;Descripción;URL;Etiquetas;Longitud del borde 1;Longitud del borde 2;Ancho del borde 1;Ancho de borde 2;Frente;Dorso;Etiquetas
+A;fondo 2;1;962 mm;600 mm;18 mm;964 mm;600 mm;18 mm;0,58 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";canto (2 mm x 19 mm);"";"";Layer0
+B;refuerzo 4;3;964 mm;80 mm;18 mm;964 mm;80 mm;18 mm;0,08 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+C;laterales#1;1;800 mm;618 mm;18 mm;800 mm;618 mm;18 mm;0,49 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+D;laterales;13;799 mm;600 mm;18 mm;800 mm;600 mm;18 mm;0,48 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";canto (2 mm x 19 mm);"";"";Layer0
+E;puerta 2;2;795 mm;395 mm;18 mm;798 mm;398 mm;18 mm;0,32 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);"";"";Layer0
+F;puerta 1;1;795 mm;377 mm;18 mm;798 mm;380 mm;18 mm;0,30 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);"";"";Layer0
+G;puerta 3;1;795 mm;345 mm;18 mm;798 mm;348 mm;18 mm;0,28 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);"";"";Layer0
+H;fondo 5;1;763 mm;600 mm;18 mm;764 mm;600 mm;18 mm;0,46 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";canto (2 mm x 19 mm);"";"";"";Layer0
+I;refuerzo 2;4;764 mm;80 mm;18 mm;764 mm;80 mm;18 mm;0,06 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+J;refuerzo frente5;2;764 mm;40 mm;18 mm;764 mm;40 mm;18 mm;0,03 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+K;soporte vertical 1;1;742 mm;40 mm;18 mm;742 mm;40 mm;18 mm;0,03 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+L+;frente caja01, ...;2;735 mm;267 mm;18 mm;735 mm;267 mm;18 mm;0,20 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";""
+N;divisor intermedio cajon especial;1;631 mm;514 mm;18 mm;631 mm;514 mm;18 mm;0,32 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+O+;fondo 01, ...;2;597 mm;561 mm;18 mm;600 mm;564 mm;18 mm;0,34 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);"";"";""
+Q;fondo 7;1;599 mm;564 mm;18 mm;600 mm;564 mm;18 mm;0,34 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";canto (2 mm x 19 mm);"";"";Layer0
+R;fondo 3;1;600 mm;444 mm;18 mm;600 mm;444 mm;18 mm;0,27 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+S;fondo 06;1;600 mm;314 mm;18 mm;600 mm;314 mm;18 mm;0,19 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+T;Tapa Cajon 25;3;595 mm;495 mm;18 mm;598 mm;498 mm;18 mm;0,30 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);"";"";Layer0
+U;frente cajon 15;3;595 mm;295 mm;18 mm;598 mm;298 mm;18 mm;0,18 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);"";"";Layer0
+V;refuerzos 80mm;9;564 mm;80 mm;18 mm;564 mm;80 mm;18 mm;0,05 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+W;refuerzo frente 1;3;564 mm;40 mm;18 mm;564 mm;40 mm;18 mm;0,02 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+X;lateral cajon#6;1;550 mm;250 mm;18 mm;550 mm;250 mm;18 mm;0,14 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+Y;lateral cajon;14;550 mm;200 mm;18 mm;550 mm;200 mm;18 mm;0,11 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+Z+;lateral cajon#3, ...;20;550 mm;100 mm;18 mm;550 mm;100 mm;18 mm;0,06 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";""
+AF;frente cajon;12;502 mm;200 mm;18 mm;502 mm;200 mm;18 mm;0,10 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+AG+;frente cajon#3, ...;12;502 mm;100 mm;18 mm;502 mm;100 mm;18 mm;0,05 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";""
+AI;Tapa Cajon 25#1;1;495 mm;456 mm;18 mm;498 mm;459 mm;18 mm;0,23 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);canto (2 mm x 19 mm);"";"";Layer0
+AJ;frente cajon 15#1;1;459 mm;298 mm;18 mm;459 mm;298 mm;18 mm;0,14 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+AK;refuerzo 3;3;444 mm;80 mm;18 mm;444 mm;80 mm;18 mm;0,04 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+AL;refuerzo frente 4;1;444 mm;40 mm;18 mm;444 mm;40 mm;18 mm;0,02 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+AM+;frente cajon#7, ...;2;382 mm;200 mm;18 mm;382 mm;200 mm;18 mm;0,08 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";""
+AO+;frente cajon#10, ...;4;382 mm;100 mm;18 mm;382 mm;100 mm;18 mm;0,04 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";""
+AQ;refuerzo 5;3;313 mm;80 mm;18 mm;313 mm;80 mm;18 mm;0,03 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+AR;refuerzo frente 5;1;313 mm;40 mm;18 mm;313 mm;40 mm;18 mm;0,01 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+A;fondo cajones 1;12;524 mm;512 mm;6 mm;524 mm;512 mm;6 mm;0,27 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+B+;fondo cajones 1#2, ...;3;524 mm;392 mm;6 mm;524 mm;392 mm;6 mm;0,21 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";""
+D;fondo 8;2;524 mm;277 mm;6 mm;524 mm;277 mm;6 mm;0,15 m²;Tablero;Mont Blanc 072;"";"";"";"";"";"";"";"";"";"";"";"";Layer0
+A+;puerta 2 - Longitud del borde 1, ...;8;798 mm;19 mm;2 mm;798 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
+G+;laterales - Ancho de borde 2, ...;19;600 mm;19 mm;2 mm;600 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
+N+;frente cajon 15 - Longitud del borde 1, ...;12;598 mm;19 mm;2 mm;598 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
+R+;fondo 01 - Ancho de borde 2, ...;5;564 mm;19 mm;2 mm;564 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
+W+;Tapa Cajon 25 - Ancho de borde 2, ...;8;498 mm;19 mm;2 mm;498 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
+AA+;Tapa Cajon 25#1 - Ancho de borde 2, ...;2;459 mm;19 mm;2 mm;459 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
+AC+;puerta 2 - Ancho de borde 2, ...;4;398 mm;19 mm;2 mm;398 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
+AE+;puerta 1 - Ancho de borde 2, ...;2;380 mm;19 mm;2 mm;380 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
+AG+;puerta 3 - Ancho de borde 2, ...;2;348 mm;19 mm;2 mm;348 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
+AI+;frente cajon 15 - Ancho de borde 2, ...;6;298 mm;19 mm;2 mm;298 mm;19 mm;2 mm;"";Canto;canto;"";"";"";"";"";"";"";"";"";"";"";"";""
