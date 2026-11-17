@@ -63,6 +63,8 @@ Justificación para el README: *"el razonamiento está en la conversación; el c
 
 ## 5. Flujo principal
 
+![Flujo: del hueco a la planilla de corte, con aprobación humana](../../arquitectura/flujo.svg)
+
 1. El usuario indica tipo de mueble y **medidas del hueco** (ancho × alto × profundidad) y el ambiente.
 2. El agente carga la **skill** del tipo de mueble y pregunta, una cosa por vez y en lenguaje llano, las opciones que faltan (ver 6.3). Si una opción técnica importa (p. ej., tipo de corredera), la explica brevemente y propone un valor por defecto.
 3. El agente valida factibilidad (tool `validar_diseno`): medidas mínimas, largo de corredera disponible para la profundidad, etc. Si hay error, lo explica y pide corrección.
@@ -107,6 +109,11 @@ Los despieces de referencia actúan como **oráculo** para derivar y verificar r
 
 Base de conocimiento completa (con nivel de confianza por regla: usuario / referencia / fabricante / web / pendiente): `docs/investigacion/2026-11-16-estandares-diseno-muebles.md`.
 
+### 6.1c Modelo de reglas: método y sub-métodos
+Cada tipo de mueble tiene un **método de construcción** formado por sub-métodos (casco, cantos, frentes y cajones, herrajes, divisiones, zócalo y gola), guardados como datos en la skill. Una opción del usuario cambia un sub-método y el motor regenera el despiece, sin código nuevo. Concepto tomado de la documentación pública de PolyBoard; ver base de conocimiento §8.
+
+![Una opción de diseño cambia un sub-método](../../arquitectura/metodo.svg)
+
 ### 6.2 Fuentes de reglas de herrajes
 Datos técnicos públicos de fabricantes; cada regla en el catálogo cita su fuente.
 - **Häfele Argentina** — catálogo PDF local (`blaetterkatalog.pdf`, 651 págs., texto extraíble). Sección 8: guías ocultas (8.38), de bolillas/telescópicas (8.43), Matrix Box (8.3–8.31, p. ej. Matrix Box S: ancho cajón = ancho interior − 75 mm; profundidad = largo nominal − 23 mm). Sección 9: puertas corredizas (Slido). Indica artículos en stock en Argentina.
@@ -138,22 +145,15 @@ Skill de combinaciones: guía de criterios por ambiente y estilo (cuerpo/frentes
 
 ## 7. Arquitectura (agente único)
 
-```
-Streamlit (chat + panel: despiece / plano de corte / herrajes)
-      │ HTTP
-FastAPI  POST /api/chat, GET /api/proyectos/{id}, POST /api/proyectos/{id}/aprobacion
-      │
-LangGraph StateGraph (DisenoState)
-  ├─ intake ──► cargar_skill(tipo)
-  ├─ agente (LLM decide: preguntar / llamar tool / proponer)
-  │     └─ ToolRegistry.execute(tool, args validados con Pydantic)
-  ├─ revision_hitl ── interrupt() / Command(resume=aprobar|modificar|rechazar)
-  └─ finalizar ──► optimizar_corte + generar salidas
-      │                                  │
-Checkpointer SQLite (estado por thread)  MCP client ──► Servidor MCP "catálogo"
-Tabla proyectos (SQLite)                                 (placas, cantos, herrajes + reglas)
-Trazas JSONL (latencia, tokens, costo, errores por paso)
-```
+![Arquitectura del agente de despiece](../../arquitectura/arquitectura.svg)
+
+Nodos del grafo LangGraph (`DisenoState`):
+- `intake` → `cargar_skill(tipo)`
+- `agente`: el LLM decide preguntar / llamar tool / proponer; `ToolRegistry.execute(tool, args validados con Pydantic)`
+- `revision_hitl`: `interrupt()` / `Command(resume=aprobar|modificar|rechazar)`
+- `finalizar`: `optimizar_corte` + generar salidas
+
+Endpoints FastAPI: `POST /api/chat`, `GET /api/proyectos/{id}`, `POST /api/proyectos/{id}/aprobacion`. Trazas JSONL por paso (latencia, tokens, costo, errores).
 
 ### 7.1 Tools (contratos Pydantic, validación de entrada/salida, errores tipados)
 | Tool | Qué hace | Determinista |
@@ -235,7 +235,15 @@ Según pautas: `src/{agents,tools,skills,memory}`, `mcp_catalogo/`, `tests/`, `e
 - Extracción de datos de catálogos (Häfele por texto; Grupo Euro requiere OCR — opcional, sólo si se necesitan sus modelos).
 - Lista concreta de modelos de herrajes a cargar (priorizar stock en Argentina).
 
-## 13. Riesgos
+## 13. Cronograma propuesto
+
+Orden: primero lo que no depende del LLM (catálogo, reglas, motor de despiece, optimizador), después el agente y la interfaz, al final evaluación y entrega. El plan de implementación detallará cada etapa.
+
+![Cronograma hasta la entrega del 14/12](../../arquitectura/cronograma.svg)
+
+Fuentes editables de los diagramas: `docs/arquitectura/*.html` (generados con la skill diagram-design; validados con sus chequeos de geometría y accesibilidad).
+
+## 14. Riesgos
 - Reconstruir entradas de los despieces reales puede introducir errores → confirmar con el usuario.
 - Reglas de herrajes heterogéneas entre marcas → modelar la regla como dato (fórmula parametrizada) desde el inicio.
 - Alcance: 3 variantes de mueble + optimizador + MCP en 4 semanas → priorizar bajo mesada end-to-end primero.

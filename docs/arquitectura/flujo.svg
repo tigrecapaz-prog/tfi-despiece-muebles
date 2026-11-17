@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flujo-title flujo-desc" id="flujo-root">
+        <title id="flujo-title">Del hueco a la planilla de corte</title>
+        <desc id="flujo-desc">El usuario da las medidas, el agente pregunta opciones y valida; tras elegir colores calcula despiece y herrajes, el usuario aprueba, modifica o rechaza, y al aprobar se optimiza el corte y se genera la planilla.</desc>
+        <defs>
+      <style>#flujo-root { --color-paper:#f5f5f5; --color-ink:#2d3142; --color-muted:#4f5d75; --color-accent:#bf4520; --font-sans:'Geist',system-ui,sans-serif; --font-serif:'Instrument Serif',serif; --font-mono:'Geist Mono',ui-monospace,monospace; }
+      #flujo-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #flujo-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#flujo-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="flujo-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="flujo-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Arrows first -->
+        <line x1="184" y1="120" x2="232" y2="120" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flujo-arrow)"/>
+        <line x1="408" y1="120" x2="472" y2="120" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flujo-arrow)"/>
+        <line x1="648" y1="120" x2="712" y2="120" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flujo-arrow)"/>
+        <path d="M 560,168 V 188 Q 560,196 552,196 H 356 Q 348,196 348,188 V 148" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#flujo-arrow)"/>
+        <line x1="800" y1="148" x2="800" y2="292" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flujo-arrow)"/>
+        <line x1="712" y1="320" x2="648" y2="320" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flujo-arrow)"/>
+        <line x1="472" y1="320" x2="408" y2="320" stroke="#bf4520" stroke-width="1.4" marker-end="url(#flujo-arrow-accent)"/>
+        <line x1="232" y1="320" x2="184" y2="320" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flujo-arrow)"/>
+        <path d="M 560,272 V 240 Q 560,232 552,232 H 300 Q 292,232 292,224 V 148" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#flujo-arrow)"/>
+        <line x1="560" y1="368" x2="560" y2="400" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flujo-arrow)"/>
+
+        <!-- Arrow labels -->
+        <rect x="668" y="100" width="24" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="680" y="109" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SÍ</text>
+        <rect x="440" y="204" width="24" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="452" y="213" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NO</text>
+        <rect x="304" y="240" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="332" y="249" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MODIFICAR</text>
+        <rect x="416" y="300" width="48" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="440" y="309" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">APROBAR</text>
+        <rect x="568" y="378" width="52" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="594" y="387" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RECHAZAR</text>
+
+        <!-- N1 start: Medidas -->
+        <rect x="32" y="92" width="152" height="56" rx="20" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+        <text x="108" y="118" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Medidas del hueco</text>
+        <text x="108" y="134" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ancho · alto · prof.</text>
+
+        <!-- N2 Preguntas -->
+        <rect x="232" y="92" width="176" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="320" y="118" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Preguntas de opciones</text>
+        <text x="320" y="134" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">skill del mueble</text>
+
+        <!-- N3 diamond Valido -->
+        <polygon points="560,72 648,120 560,168 472,120" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="560" y="118" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">¿Diseño</text>
+        <text x="560" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">válido?</text>
+
+        <!-- N4 Colores -->
+        <rect x="712" y="92" width="176" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="800" y="118" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Colores y placas</text>
+        <text x="800" y="134" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">skill + catálogo MCP</text>
+
+        <!-- N5 Despiece -->
+        <rect x="712" y="292" width="176" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="800" y="318" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Despiece y herrajes</text>
+        <text x="800" y="334" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">tools deterministas</text>
+
+        <!-- N6 diamond Revision humana (focal) -->
+        <polygon points="560,272 648,320 560,368 472,320" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+        <text x="560" y="318" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Revisión</text>
+        <text x="560" y="332" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">humana</text>
+
+        <!-- N7 Optimizar -->
+        <rect x="232" y="292" width="176" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="320" y="318" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Optimizar corte</text>
+        <text x="320" y="334" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">placas enteras · veta</text>
+
+        <!-- N8 end: Planilla -->
+        <rect x="32" y="292" width="152" height="56" rx="20" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+        <text x="108" y="318" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Planilla de corte</text>
+        <text x="108" y="334" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">CSV · plano · herrajes</text>
+
+        <!-- N9 end: Descartado -->
+        <rect x="480" y="400" width="160" height="48" rx="20" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+        <text x="560" y="422" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Diseño descartado</text>
+        <text x="560" y="438" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">queda guardado</text>
+
+        <!-- Legend -->
+        <line x1="40" y1="480" x2="960" y2="480" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+        <text x="40" y="496" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">REFERENCIAS · LA FORMA INDICA EL TIPO</text>
+        <rect x="40" y="508" width="24" height="12" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+        <text x="72" y="518" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Inicio / fin</text>
+        <rect x="180" y="508" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="212" y="518" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Paso</text>
+        <polygon points="284,514 296,508 308,514 296,520" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="316" y="518" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Decisión</text>
+        <polygon points="400,514 412,508 424,514 412,520" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+        <text x="432" y="518" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Pausa HITL (usuario decide)</text>
+        <line x1="600" y1="514" x2="628" y2="514" stroke="#bf4520" stroke-width="1.4" marker-end="url(#flujo-arrow-accent)"/>
+        <text x="636" y="518" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Camino aprobado</text>
+        <line x1="760" y1="514" x2="788" y2="514" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#flujo-arrow)"/>
+        <text x="796" y="518" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Vuelta atrás</text>
+      </svg>
