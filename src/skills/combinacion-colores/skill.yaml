@@ -1,0 +1,9 @@
+name: combinacion-colores
+version: "1.0"
+description: "Sugiere combinaciones de color cuerpo/frentes según ambiente y estilo, sólo con placas del catálogo."
+activation_hints: [color, colores, combinación, estilo, nórdico, moderno, cálido, clásico, qué placa elijo]
+instructions_file: instructions.md
+examples_file: examples.json
+resources:
+  - resources/reglas_color.yaml
+allowed_tools: [buscar_catalogo, sugerir_colores]

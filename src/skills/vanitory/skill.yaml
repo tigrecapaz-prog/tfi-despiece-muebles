@@ -1,0 +1,10 @@
+name: vanitory
+version: "1.0"
+description: "Diseño de vanitory de baño en melamina (misma base que el bajo mesada): preguntas, validación y despiece."
+activation_hints: [vanitory, mueble de baño, bacha, lavatorio]
+instructions_file: instructions.md
+examples_file: examples.json
+resources:
+  - metodo.yaml
+  - resources/opciones.md
+allowed_tools: [seleccionar_mueble, buscar_catalogo, validar_diseno, calcular_despiece, listar_herrajes, sugerir_colores]

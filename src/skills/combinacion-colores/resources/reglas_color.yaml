@@ -1,0 +1,58 @@
+# Reglas de color por ambiente y estilo. Filtran el catálogo; el LLM sólo elige y explica.
+# fuente [W]: criterios generales de interiorismo (luz y amplitud: tonos claros agrandan;
+# contraste cuerpo/frentes da profundidad; maderas aportan calidez; oscuros dan carácter).
+fuente:
+  general: "[W] criterios generales de interiorismo; no hay norma. Sugerencias orientativas."
+  familia_tono: "Clasificación familia/tono de data/catalogo/placas.json (derivada por criterio, ver campo fuente de cada placa)."
+ambientes:
+  cocina:
+    nordico:
+      cuerpo: {familia: liso, tono: claro}
+      frentes: {familia: madera, tono: claro}
+      motivo: "Estilo nórdico: base clara para ganar luz y frentes de madera clara que suman calidez natural."
+    moderno:
+      cuerpo: {familia: liso, tono: medio}
+      frentes: {familia: liso, tono: oscuro}
+      motivo: "Estilo moderno: contraste de lisos, cuerpo medio y frentes oscuros sin vetas, de líneas limpias."
+    calido:
+      cuerpo: {familia: liso, tono: claro}
+      frentes: {familia: madera, tono: medio}
+      motivo: "Estilo cálido: frentes de madera media sobre base clara, ambiente acogedor."
+    clasico:
+      cuerpo: {familia: liso, tono: claro}
+      frentes: {familia: liso, tono: medio}
+      motivo: "Estilo clásico: tonos lisos sobrios, base clara y frentes en tono medio."
+  baño:
+    nordico:
+      cuerpo: {familia: liso, tono: claro}
+      frentes: {familia: madera, tono: claro}
+      motivo: "Baño nórdico: todo claro para agrandar el espacio, con un toque de madera clara."
+    moderno:
+      cuerpo: {familia: liso, tono: claro}
+      frentes: {familia: liso, tono: oscuro}
+      motivo: "Baño moderno: frentes oscuros sobre cuerpo claro; contraste marcado y fácil de limpiar."
+    calido:
+      cuerpo: {familia: liso, tono: claro}
+      frentes: {familia: madera, tono: medio}
+      motivo: "Baño cálido: madera media en frentes para un aire de spa."
+    clasico:
+      cuerpo: {familia: liso, tono: claro}
+      frentes: {familia: liso, tono: claro}
+      motivo: "Baño clásico: tonos claros lisos, luminosos y atemporales."
+  dormitorio:
+    nordico:
+      cuerpo: {familia: liso, tono: claro}
+      frentes: {familia: madera, tono: claro}
+      motivo: "Dormitorio nórdico: claros y madera suave, ambiente sereno y luminoso."
+    moderno:
+      cuerpo: {familia: liso, tono: medio}
+      frentes: {familia: liso, tono: oscuro}
+      motivo: "Dormitorio moderno: frentes oscuros lisos con cuerpo medio; sobrio, de líneas limpias."
+    calido:
+      cuerpo: {familia: madera, tono: claro}
+      frentes: {familia: madera, tono: medio}
+      motivo: "Dormitorio cálido: maderas en dos tonos para un ambiente de descanso."
+    clasico:
+      cuerpo: {familia: liso, tono: claro}
+      frentes: {familia: madera, tono: medio}
+      motivo: "Dormitorio clásico: base clara y frentes en madera media, equilibrado y tradicional."

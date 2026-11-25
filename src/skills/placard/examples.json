@@ -1,0 +1,67 @@
+[
+  {
+    "dialogo": [
+      {
+        "usuario": "Placard de 1,80 por 2,60, con puertas corredizas de 2 hojas."
+      },
+      {
+        "agente": "Con corredizas el interior queda 80 mm menos profundo que los laterales. ¿Qué profundidad tiene? Te propongo 560 mm (para colgar conviene 580 o más)."
+      },
+      {
+        "usuario": "560. Dos cuerpos: uno con 3 estantes y otro con barral y 2 cajones de 150."
+      }
+    ],
+    "espec": {
+      "tipo": "placard",
+      "ancho_total": 1800,
+      "alto_total": 2600,
+      "profundidad": 560,
+      "puertas": "corredizas",
+      "n_hojas": 2,
+      "kit_corrediza": "KIT-CORR-GEN",
+      "baulera": true,
+      "piso": false,
+      "cuerpos": [
+        {
+          "estantes": 3
+        },
+        {
+          "barral": true,
+          "alturas_cajones": [
+            150,
+            150
+          ],
+          "corredera": "TEL-GEN"
+        }
+      ],
+      "material_cuerpo": "072NATMDP18",
+      "material_frentes": "072NATMDP18"
+    }
+  },
+  {
+    "dialogo": [
+      {
+        "usuario": "Placard de 1,80 x 2,40 con puertas comunes, sin baulera y con piso."
+      },
+      {
+        "agente": "Con batientes no se reserva espacio del kit. Para 4 puertas de 450 mm cada una está bien (las de más de 600 se pandean)."
+      },
+      {
+        "usuario": "Perfecto, 560 de profundidad."
+      }
+    ],
+    "espec": {
+      "tipo": "placard",
+      "ancho_total": 1800,
+      "alto_total": 2400,
+      "profundidad": 560,
+      "puertas": "batientes",
+      "n_hojas": 4,
+      "bisagra": "BIS-35-SUP",
+      "baulera": false,
+      "piso": true,
+      "material_cuerpo": "072NATMDP18",
+      "material_frentes": "072NATMDP18"
+    }
+  }
+]

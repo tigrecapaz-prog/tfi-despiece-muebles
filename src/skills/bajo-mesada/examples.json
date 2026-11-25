@@ -1,0 +1,81 @@
+[
+  {
+    "dialogo": [
+      {
+        "usuario": "Necesito un bajo mesada de 1,2 m."
+      },
+      {
+        "agente": "Perfecto. ¿Qué profundidad tiene el hueco? Te propongo 600 mm, que sirve para electrodomésticos."
+      },
+      {
+        "usuario": "600 está bien, y alto 900."
+      },
+      {
+        "agente": "Con 1200 mm conviene 2 módulos de 600. ¿Querés puertas o cajones?"
+      },
+      {
+        "usuario": "Puertas, con bisagras comunes y tirador."
+      }
+    ],
+    "espec": {
+      "tipo": "bajo_mesada",
+      "ancho_total": 1200,
+      "alto_total": 900,
+      "profundidad": 600,
+      "modulos": [
+        {
+          "ancho": 600,
+          "frente": "puertas",
+          "n_puertas": 1,
+          "estante": true,
+          "bisagra": "BIS-35-SUP"
+        },
+        {
+          "ancho": 600,
+          "frente": "puertas",
+          "n_puertas": 1,
+          "estante": true,
+          "bisagra": "BIS-35-SUP"
+        }
+      ],
+      "material_cuerpo": "072NATMDP18",
+      "material_frentes": "072NATMDP18",
+      "tirador": "tirador"
+    }
+  },
+  {
+    "dialogo": [
+      {
+        "usuario": "Quiero un bajo mesada de 800 con tres cajones y gola, sin fondo."
+      },
+      {
+        "agente": "Anoto: 1 módulo de 800, 3 frentes de cajón, gola de melamina. ¿Qué alto querés en cada cajón?"
+      },
+      {
+        "usuario": "200, 200 y 300. Corredera telescópica. Alto 900, profundidad 600."
+      }
+    ],
+    "espec": {
+      "tipo": "bajo_mesada",
+      "ancho_total": 800,
+      "alto_total": 900,
+      "profundidad": 600,
+      "modulos": [
+        {
+          "ancho": 800,
+          "frente": "cajones",
+          "alturas_cajones": [
+            200,
+            200,
+            300
+          ],
+          "corredera": "TEL-GEN"
+        }
+      ],
+      "material_cuerpo": "072NATMDP18",
+      "material_frentes": "072NATMDP18",
+      "con_fondo": false,
+      "tirador": "gola_melamina"
+    }
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "dialogo": [
+      {
+        "usuario": "Un vanitory de 800 para el baño, con un cajón ancho."
+      },
+      {
+        "agente": "Para el baño te propongo 450-500 de profundidad y 850-900 de alto con la bacha. ¿Te sirve 500 y 850?"
+      },
+      {
+        "usuario": "Sí. Cajón de 200 y puertas abajo no, sólo el cajón."
+      }
+    ],
+    "espec": {
+      "tipo": "vanitory",
+      "ancho_total": 800,
+      "alto_total": 850,
+      "profundidad": 500,
+      "modulos": [
+        {
+          "ancho": 800,
+          "frente": "cajones",
+          "alturas_cajones": [
+            200
+          ],
+          "corredera": "TEL-GEN"
+        }
+      ],
+      "material_cuerpo": "072NATMDP18",
+      "material_frentes": "072NATMDP18",
+      "tirador": "gola_melamina"
+    }
+  },
+  {
+    "dialogo": [
+      {
+        "usuario": "Vanitory de 600 con dos puertas, sin gola."
+      },
+      {
+        "agente": "Con 600 mm de ancho, dos puertas quedan muy angostas; te propongo una sola. ¿Está bien?"
+      },
+      {
+        "usuario": "Dale, una puerta, alto 850 y profundidad 450."
+      }
+    ],
+    "espec": {
+      "tipo": "vanitory",
+      "ancho_total": 600,
+      "alto_total": 850,
+      "profundidad": 450,
+      "modulos": [
+        {
+          "ancho": 600,
+          "frente": "puertas",
+          "n_puertas": 1,
+          "estante": true,
+          "bisagra": "BIS-35-SUP"
+        }
+      ],
+      "material_cuerpo": "072NATMDP18",
+      "material_frentes": "072NATMDP18",
+      "tirador": "tirador"
+    }
+  }
+]

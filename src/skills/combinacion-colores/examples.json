@@ -1,0 +1,18 @@
+[
+  {
+    "dialogo": [
+      {"usuario": "Quiero elegir los colores de mi cocina, algo luminoso."},
+      {"agente": "¿Qué estilo te gusta más: nórdico, moderno, cálido o clásico?"},
+      {"usuario": "Nórdico."},
+      {"agente": "(llama sugerir_colores('cocina', 'nordico')) Te propongo: cuerpo <nombre y código>, frentes <nombre y código>. Motivo: base clara para ganar luz y frentes de madera clara."}
+    ],
+    "resultado": {"material_cuerpo": "<código devuelto>", "material_frentes": "<código devuelto>"}
+  },
+  {
+    "dialogo": [
+      {"usuario": "Quiero algo violeta flúor."},
+      {"agente": "(busca con buscar_catalogo; si no hay) No tengo esa placa en el catálogo; te muestro las más parecidas que sí existen."}
+    ],
+    "resultado": null
+  }
+]
