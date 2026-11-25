@@ -151,10 +151,7 @@ def crear_registro(catalogo: CatalogoAsync) -> ToolRegistry:
                 return _dump(await catalogo.buscar_placas(**a.filtros))
             if a.tipo == "herrajes":
                 return _dump(await catalogo.buscar_herrajes(**a.filtros))
-            listar = getattr(catalogo, "listar_cantos", None)
-            if listar is None:
-                raise ErrorDeTool("Este catálogo no permite buscar cantos.")
-            return _dump(await listar(**a.filtros))
+            return _dump(await catalogo.listar_cantos(**a.filtros))
         except TypeError as e:
             raise ErrorDeTool(f"Filtros inválidos para {a.tipo}: {e}") from e
 

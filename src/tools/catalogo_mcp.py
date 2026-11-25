@@ -4,7 +4,7 @@ from typing import Protocol
 
 from mcp import Client
 
-from src.catalogo.modelos import Herraje, Placa
+from src.catalogo.modelos import Canto, Herraje, Placa
 from src.catalogo.repositorio import CatalogoError, CatalogoLocal
 
 
@@ -13,6 +13,7 @@ class CatalogoAsync(Protocol):
     async def buscar_placas(self, **filtros) -> list[Placa]: ...
     async def obtener_herraje(self, codigo: str) -> Herraje: ...
     async def buscar_herrajes(self, tipo: str, marca: str | None = None) -> list[Herraje]: ...
+    async def listar_cantos(self, color: str | None = None) -> list[Canto]: ...
 
 
 class CatalogoMCP:
@@ -53,6 +54,10 @@ class CatalogoMCP:
         datos = await self._llamar("buscar_herrajes", {"tipo": tipo, "marca": marca})
         return [Herraje.model_validate(d) for d in datos]
 
+    async def listar_cantos(self, color: str | None = None) -> list[Canto]:
+        datos = await self._llamar("listar_cantos", {"color": color})
+        return [Canto.model_validate(d) for d in datos]
+
 
 class CatalogoLocalAsync:
     """Adaptador async sobre CatalogoLocal, para tests."""
@@ -71,3 +76,6 @@ class CatalogoLocalAsync:
 
     async def buscar_herrajes(self, tipo: str, marca: str | None = None) -> list[Herraje]:
         return self._local.buscar_herrajes(tipo, marca)
+
+    async def listar_cantos(self, color: str | None = None) -> list[Canto]:
+        return self._local.listar_cantos(color)

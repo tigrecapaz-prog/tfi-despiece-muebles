@@ -103,3 +103,10 @@ async def test_pieza_no_entra(reg):
              material="180TXTMDF18")
     r = await reg.execute("optimizar_corte", {"piezas": [p]}, TODAS)
     assert not r.ok and r.error
+
+
+async def test_buscar_cantos(reg):
+    r = await reg.execute("buscar_catalogo", {"tipo": "cantos", "filtros": {}}, TODAS)
+    assert r.ok and r.datos and "color" in r.datos[0]
+    r = await reg.execute("buscar_catalogo", {"tipo": "cantos", "filtros": {"foo": 1}}, TODAS)
+    assert not r.ok

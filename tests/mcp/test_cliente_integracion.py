@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from src.catalogo.modelos import Herraje, Placa
+from src.catalogo.modelos import Canto, Herraje, Placa
 from src.catalogo.repositorio import CatalogoError, CatalogoLocal
 from src.tools.catalogo_mcp import CatalogoLocalAsync, CatalogoMCP
 
@@ -76,3 +76,9 @@ async def test_catalogo_local_async():
     assert (await cat.obtener_placa("233IMPMDP18")).largo == 2750
     with pytest.raises(CatalogoError):
         await cat.obtener_herraje("NO-EXISTE")
+
+
+async def test_cantos_por_mcp(url):
+    cantos = await CatalogoMCP(url).listar_cantos()
+    assert cantos and all(isinstance(c, Canto) for c in cantos)
+    assert len(cantos) == len(CatalogoLocal("data/catalogo").listar_cantos())
