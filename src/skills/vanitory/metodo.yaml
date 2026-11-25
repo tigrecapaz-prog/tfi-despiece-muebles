@@ -1,0 +1,6 @@
+# Método del vanitory. Las claves pisan los defaults de Metodo; el resto se hereda.
+# Confianza: [R] referencia del usuario.
+ancho_max_modulo_mm: 1200
+
+fuentes:
+  ancho_max_modulo_mm: "estandares-diseno-muebles §5.3 [R] (vanitory de referencia de 1164 mm)"

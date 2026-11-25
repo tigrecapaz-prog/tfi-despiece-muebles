@@ -35,8 +35,15 @@ def _modulo(espec: EspecBajoMesada, mod: ModuloBajo, metodo: Metodo,
         pz("lateral", 2, H, D, canto_l1=True),
         pz("piso", 1, interior, D, canto_l1=True),
         pz("travesaño superior", metodo.travesanos_superiores, interior, metodo.travesano_superior_mm),
-        pz("travesaño frontal", 1, interior, metodo.travesano_frontal_mm),
     ]
+    gola = espec.tirador == "gola_melamina"
+    if gola:
+        # La gola (tira horizontal + vertical) reemplaza al travesaño frontal.
+        piezas += [pz("gola horizontal", 1, interior, metodo.gola_tira_horizontal_mm),
+                   pz("gola vertical", 1, interior, metodo.gola_hueco_mm)]
+    else:
+        piezas.append(pz("travesaño frontal", 1, interior, metodo.travesano_frontal_mm))
+    hueco = metodo.gola_hueco_mm if gola else 0
     if espec.con_fondo:
         piezas.append(pz("fondo", 1, H, W, mat=espec.material_fondo, esp=metodo.espesor_fondo))
     if mod.frente == "cajones":
@@ -44,17 +51,19 @@ def _modulo(espec: EspecBajoMesada, mod: ModuloBajo, metodo: Metodo,
         if corredera is None:
             raise DisenoInvalido([Problema(
                 codigo="herraje_faltante", severidad="error",
-                mensaje=f"Falta la corredera {mod.corredera!r} para el módulo con cajones.")])
+                mensaje=(f"Falta la corredera {mod.corredera!r} para el módulo con cajones."
+                         if mod.corredera else "El módulo con cajones no indica corredera"))])
         fondo = metodo.espesor_fondo if espec.con_fondo else 0
         piezas += generar_cajones(
             ancho_interior=interior, profundidad_util=D - fondo - metodo.margen_corredera_mm,
-            alturas_frentes=list(mod.alturas_cajones), ancho_frente=W - luz, corredera=corredera,
+            alturas_frentes=[a - hueco if i == 0 else a
+                             for i, a in enumerate(mod.alturas_cajones)], ancho_frente=W - luz, corredera=corredera,
             metodo=metodo, material_cuerpo=cuerpo, material_frente=espec.material_frentes,
             material_fondo=espec.material_fondo)
     n = mod.n_puertas
     if n > 0:
         ancho_puerta = (W - luz - luz * (n - 1)) / n
-        piezas.append(pz("puerta", n, H - luz, ancho_puerta, mat=espec.material_frentes,
+        piezas.append(pz("puerta", n, H - luz - hueco, ancho_puerta, mat=espec.material_frentes,
                          canto_l1=True, canto_l2=True, canto_a1=True, canto_a2=True))
     if mod.estante:
         piezas.append(pz("estante", 1, interior - metodo.holgura_estante_mm,
