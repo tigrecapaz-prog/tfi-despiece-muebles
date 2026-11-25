@@ -139,7 +139,6 @@ async def test_error_de_catalogo_no_se_oculta_como_herraje_faltante():
 
 
 async def test_codigo_inexistente_sigue_siendo_herraje_faltante(reg):
-    e = espec_bajo()
-    e["modulos"][0]["bisagra"] = "NO-EXISTE"
+    e = espec_bajo(modulos=[dict(ancho=800, frente="cajones", alturas_cajones=[200], corredera="NO-EXISTE")])
     res = await reg.execute("validar_diseno", {"espec": e}, TODAS)
     assert res.ok and any(p["codigo"] == "herraje_faltante" for p in res.datos)
