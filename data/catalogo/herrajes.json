@@ -1,0 +1,103 @@
+[
+ {
+  "codigo": "TEL-GEN",
+  "marca": "Genérica",
+  "modelo": "Corredera telescópica de bolillas",
+  "tipo": "corredera",
+  "regla_corredera": {
+   "modo": "juego_lateral",
+   "valor_mm": 13,
+   "largos_mm": [
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550
+   ]
+  },
+  "stock_ar": true,
+  "fuente": "docs/investigacion/2026-11-16-estandares-diseno-muebles.md §5.1: caja exterior = hueco interior - 2 x 13 mm (≈12,7) [R/F]; largos 250-550 cada 50 mm típicos; Ducasse AR lista 400-600 (ducasseindustrial.com/ar/847)"
+ },
+ {
+  "codigo": "HAF-MATRIX-S",
+  "marca": "Häfele",
+  "modelo": "Matrix Box S",
+  "tipo": "corredera",
+  "regla_corredera": {
+   "modo": "descuento_total",
+   "valor_mm": 75,
+   "largos_mm": [
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550
+   ]
+  },
+  "stock_ar": true,
+  "fuente": "Häfele Argentina, catálogo general, pág. 8.31: ancho de cajón = ancho interior - 75; profundidad libre = largo nominal - 23. Largos nominales típicos, no verificados en la página"
+ },
+ {
+  "codigo": "HET-QUADRO-V6",
+  "marca": "Hettich",
+  "modelo": "Quadro V6 (oculta)",
+  "tipo": "corredera",
+  "regla_corredera": {
+   "modo": "juego_lateral",
+   "valor_mm": 10.5,
+   "largos_mm": [
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550
+   ]
+  },
+  "stock_ar": true,
+  "fuente": "Hettich Quadro V6: medida de instalación 10,5 mm con lateral de 18 mm (docs/investigacion/2026-11-16-estandares-diseno-muebles.md §5.1 [F]); largos nominales típicos"
+ },
+ {
+  "codigo": "BIS-35-SUP",
+  "marca": "Genérica",
+  "modelo": "Bisagra de cazoleta 35 mm superpuesta (recta)",
+  "tipo": "bisagra",
+  "stock_ar": true,
+  "fuente": "[W] Ducasse ficha 2328 (ducasseindustrial.com/ar/wp-content/uploads/sites/17/wpallimport/files/AR_2328_FICHA.pdf); Alce Herrajes AR; Furnica"
+ },
+ {
+  "codigo": "HAF-GOLA-J-126.25.900",
+  "marca": "Häfele",
+  "modelo": "Gola de aluminio tipo J ref. 126.25.900",
+  "tipo": "gola_aluminio",
+  "largo_barra_mm": 3000,
+  "stock_ar": true,
+  "fuente": "Häfele Argentina, catálogo general, págs. 1.97-1.98: ref. 126.25.900 (J), largo 3000 mm, útil 2960"
+ },
+ {
+  "codigo": "KIT-CORR-GEN",
+  "marca": "Genérica",
+  "modelo": "Kit puerta corrediza placard (perfil 16 mm)",
+  "tipo": "kit_corrediza",
+  "regla_corrediza": {
+   "solape_mm": 35,
+   "descuento_alto_mm": 30
+  },
+  "stock_ar": true,
+  "fuente": "[W] Boutique del Tablero (solape 35 mm, perfil 16 mm); Muebleando y Multiplacas AR (alto = vano - 30 mm de kit)"
+ },
+ {
+  "codigo": "BARRAL-OVAL",
+  "marca": "Genérica",
+  "modelo": "Barral ovalado de aluminio",
+  "tipo": "barral",
+  "largo_barra_mm": 3000,
+  "stock_ar": true,
+  "fuente": "[W] barra comercial estándar de 3 m (dato genérico del brief; sin ficha de marca específica)"
+ }
+]
