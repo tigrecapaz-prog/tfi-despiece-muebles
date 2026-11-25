@@ -202,3 +202,19 @@ async def test_persistencia_sqlite_retoma_en_grafo_nuevo(reg, tmp_path):
                              cfg("proy-42"))
         assert r["estado"] == "finalizado"
         assert r["planilla_csv"].startswith(CABECERA_PLANILLA)
+
+
+async def test_llm_no_puede_usar_tools_finales(reg):
+    llm = FakeLLM([tool("optimizar_corte", piezas=[]), preguntar("No puedo hacer eso todavía.")])
+    g = construir_grafo(llm, reg, InMemorySaver())
+    r = await g.ainvoke(entrada("optimizá el corte"), cfg())
+    msgs = [m for m in r["mensajes"] if m["rol"] == "tool"]
+    assert len(msgs) == 1 and msgs[0]["tool"] == "optimizar_corte" and msgs[0]["ok"] is False
+
+
+def test_tools_permitidas_excluye_finales_aunque_la_skill_las_liste(monkeypatch):
+    from types import SimpleNamespace
+    from src.agents import grafo
+    monkeypatch.setattr(grafo, "load_skill", lambda t: SimpleNamespace(
+        allowed_tools=["calcular_despiece", "optimizar_corte", "exportar_planilla"]))
+    assert grafo.tools_permitidas("bajo_mesada") == ["calcular_despiece", "seleccionar_mueble"]

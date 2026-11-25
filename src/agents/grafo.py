@@ -62,7 +62,7 @@ def tools_permitidas(tipo: str | None) -> list[str]:
     permitidas = list(load_skill(tipo).allowed_tools)
     if "seleccionar_mueble" not in permitidas:
         permitidas.append("seleccionar_mueble")
-    return permitidas
+    return [t for t in permitidas if t not in TOOLS_FINALES]
 
 
 def _recortar(contenido: Any, limite: int = LIMITE_CONTENIDO_TOOL) -> Any:
