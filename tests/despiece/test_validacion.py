@@ -1,0 +1,121 @@
+import pytest
+
+from src.despiece.especs import CuerpoPlacard, EspecBajoMesada, EspecPlacard, ModuloBajo
+from src.despiece.metodo import cargar_metodo
+from src.despiece.modelos import DisenoInvalido
+from src.despiece.placard import generar_placard
+from src.despiece.validacion import validar
+
+
+def _h(cat):
+    return {c: cat.obtener_herraje(c) for c in ("KIT-CORR-GEN", "TEL-GEN", "BIS-35-SUP")}
+
+
+def _bajo(modulos, alto=900, prof=600, ancho=None, **kw):
+    ancho = ancho if ancho is not None else sum(m.ancho for m in modulos)
+    return EspecBajoMesada(tipo="bajo_mesada", ancho_total=ancho, alto_total=alto, profundidad=prof,
+                           material_cuerpo="BL", material_frentes="BL", modulos=modulos, **kw)
+
+
+def _placard(**kw):
+    base = dict(tipo="placard", ancho_total=1800, alto_total=2600, profundidad=600, puertas="corredizas",
+                n_hojas=2, kit_corrediza="KIT-CORR-GEN", material_cuerpo="BL", material_frentes="BL")
+    base.update(kw)
+    return EspecPlacard(**base)
+
+
+def _codigos(espec, cat, tipo="bajo_mesada", herrajes=None):
+    return {p.codigo: p for p in validar(espec, cargar_metodo(tipo), _h(cat) if herrajes is None else herrajes)}
+
+
+def _puertas(a, n=2):
+    return ModuloBajo(ancho=a, frente="puertas", n_puertas=n)
+
+
+def test_anchos_que_no_suman_dicen_la_diferencia():
+    espec = _bajo([_puertas(900), _puertas(800)], ancho=1800)
+    p = [x for x in validar(espec, cargar_metodo("bajo_mesada"), {}) if x.codigo == "anchos_no_suman"][0]
+    assert p.severidad == "error" and "100 mm" in p.mensaje and "relleno" in p.mensaje
+
+
+def test_diseno_valido_sin_problemas(cat):
+    assert validar(_bajo([_puertas(800), _puertas(800)]), cargar_metodo("bajo_mesada"), _h(cat)) == []
+
+
+def test_modulo_muy_ancho(cat):
+    c = _codigos(_bajo([_puertas(950)]), cat)
+    assert c["modulo_muy_ancho"].severidad == "error"
+
+
+def test_frentes_exceden_alto(cat):
+    mod = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[400, 400], corredera="TEL-GEN")
+    assert _codigos(_bajo([mod], alto=800), cat)["frentes_exceden_alto"].severidad == "error"
+
+
+def test_frentes_exceden_alto_con_gola(cat):
+    mod = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[390, 390], corredera="TEL-GEN")
+    assert "frentes_exceden_alto" not in _codigos(_bajo([mod], alto=900), cat)
+    assert "frentes_exceden_alto" in _codigos(_bajo([mod], alto=900, tirador="gola_melamina"), cat)
+
+
+def test_corredera_no_entra(cat):
+    mod = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[150], corredera="TEL-GEN")
+    assert _codigos(_bajo([mod], prof=240), cat)["corredera_no_entra"].severidad == "error"
+
+
+def test_herraje_faltante_corredera(cat):
+    mod = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[150], corredera="TEL-GEN")
+    assert "herraje_faltante" in _codigos(_bajo([mod]), cat, herrajes={})
+
+
+def test_herraje_faltante_cajon_sin_corredera(cat):
+    mod = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[150])
+    assert "herraje_faltante" in _codigos(_bajo([mod]), cat)
+
+
+def test_herraje_faltante_kit(cat):
+    assert "herraje_faltante" in _codigos(_placard(kit_corrediza=None), cat, "placard")
+    assert "herraje_faltante" in _codigos(_placard(kit_corrediza="NO-EXISTE"), cat, "placard")
+
+
+def test_puertas_sin_cantidad_bajo(cat):
+    assert _codigos(_bajo([_puertas(600, n=0)]), cat)["puertas_sin_cantidad"].severidad == "error"
+
+
+def test_puertas_sin_cantidad_placard(cat):
+    assert "puertas_sin_cantidad" in _codigos(_placard(n_hojas=0), cat, "placard")
+
+
+def test_generar_placard_sin_hojas_no_divide_por_cero(cat):
+    with pytest.raises(DisenoInvalido) as ei:
+        generar_placard(_placard(n_hojas=0), cargar_metodo("placard"), _h(cat))
+    assert ei.value.problemas[0].codigo == "puertas_sin_cantidad"
+
+
+def test_cuerpos_no_coinciden(cat):
+    c = _codigos(_placard(cuerpos=[CuerpoPlacard()]), cat, "placard")
+    assert c["cuerpos_no_coinciden"].severidad == "error"
+
+
+def test_estante_largo(cat):
+    c = _codigos(_placard(ancho_total=1800, cuerpos=[CuerpoPlacard()]), cat, "placard")
+    # 1 cuerpo en 1800 no coincide, pero el estante largo se avisa igual
+    assert c["estante_largo"].severidad == "advertencia"
+
+
+def test_poco_profundo_para_colgar(cat):
+    c = _codigos(_placard(profundidad=550, cuerpos=[CuerpoPlacard(barral=True), CuerpoPlacard()]), cat, "placard")
+    assert c["poco_profundo_para_colgar"].severidad == "advertencia"
+    c = _codigos(_placard(profundidad=600, cuerpos=[CuerpoPlacard(barral=True), CuerpoPlacard()]), cat, "placard")
+    assert "poco_profundo_para_colgar" not in c
+
+
+def test_puerta_batiente_ancha_placard(cat):
+    c = _codigos(_placard(puertas="batientes", n_hojas=2, bisagra="BIS-35-SUP"), cat, "placard")
+    assert c["puerta_batiente_ancha"].severidad == "advertencia"
+
+
+def test_puerta_batiente_ancha_bajo(cat):
+    c = _codigos(_bajo([_puertas(650, n=1)]), cat)
+    assert c["puerta_batiente_ancha"].severidad == "advertencia"
+    assert "puerta_batiente_ancha" not in _codigos(_bajo([_puertas(650, n=2)]), cat)

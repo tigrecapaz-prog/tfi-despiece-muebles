@@ -23,6 +23,8 @@ def generar_placard(espec: EspecPlacard, metodo: Metodo, herrajes: dict[str, Her
 
     e = metodo.espesor_placa
     W, H, D = espec.ancho_total, espec.alto_total, espec.profundidad
+    if espec.n_hojas < 1:
+        raise _error("puertas_sin_cantidad", "El placard necesita al menos una hoja de puerta.")
     n = cantidad_cuerpos(W, metodo)
     cuerpos = espec.cuerpos or [CuerpoPlacard() for _ in range(n)]
     if len(cuerpos) != n:
