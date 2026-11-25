@@ -1,9 +1,14 @@
+import asyncio
+from contextlib import asynccontextmanager
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
 
+import app.api as api
 from app.api import app, get_servicio
 from src.agents.acciones import AccionAgente
 from src.agents.grafo import construir_grafo
@@ -102,3 +107,83 @@ def test_decision_invalida_422(client):
     pid, _ = hasta_aprobacion(client)
     r = client.post(f"/api/proyectos/{pid}/aprobacion", json={"decision": "quizás"})
     assert r.status_code == 422
+
+
+def test_chat_en_proyecto_cerrado_409(client):
+    pid, _ = hasta_aprobacion(client)
+    client.post(f"/api/proyectos/{pid}/aprobacion", json={"decision": "aprobar"})
+    r = client.post("/api/chat", json={"proyecto_id": pid, "mensaje": "hola"})
+    assert r.status_code == 409
+    assert r.json()["detail"] == "El proyecto ya está cerrado; empezá uno nuevo."
+
+
+def test_respuesta_solo_del_turno_actual(client):
+    pid, d = hasta_aprobacion(client)
+    assert d["respuesta"] == "¿Te parece bien así?"
+    r = client.post(f"/api/proyectos/{pid}/aprobacion", json={"decision": "rechazar"})
+    assert r.json()["respuesta"] == "Listo, descarté este diseño."
+
+
+class _Roto(ServicioDiseno):
+    async def chatear(self, proyecto_id, mensaje):
+        raise RuntimeError("boom")
+
+
+def test_error_inesperado_500_en_espanol(tmp_path, caplog):
+    servicio = _Roto(None, ProyectosRepo(tmp_path / "a.sqlite"))
+    app.dependency_overrides[get_servicio] = lambda: servicio
+    try:
+        with TestClient(app) as c:
+            r = c.post("/api/chat", json={"mensaje": "hola"})
+            assert r.status_code == 500
+            assert r.json()["detail"] == "Ocurrió un error interno; intentá de nuevo."
+            assert c.get("/api/proyectos").status_code == 200
+    finally:
+        app.dependency_overrides.clear()
+    assert "boom" in caplog.text
+
+
+# --- cableado real (_construir_servicio / lifespan) con dependencias falsas
+@pytest.fixture
+def cableado(tmp_path, monkeypatch):
+    eventos = {"saver": 0, "cerrado": 0}
+
+    class Saver:
+        @staticmethod
+        @asynccontextmanager
+        async def from_conn_string(ruta):
+            eventos["saver"] += 1
+            await asyncio.sleep(0.05)
+            try:
+                yield InMemorySaver()
+            finally:
+                eventos["cerrado"] += 1
+
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "x.sqlite"))
+    monkeypatch.setenv("TRACES_DIR", str(tmp_path / "tr"))
+    monkeypatch.setattr(api, "AsyncSqliteSaver", Saver)
+    monkeypatch.setattr(api, "CatalogoMCP",
+                        lambda url: CatalogoLocalAsync(CatalogoLocal(Path("data/catalogo"))))
+    monkeypatch.setattr(api, "crear_llm_desde_env", lambda trazador=None: FakeLLM(guion()))
+    return eventos
+
+
+async def test_primeras_peticiones_concurrentes_construyen_una_vez(cableado):
+    async with api.lifespan(app):
+        req = SimpleNamespace(app=app)
+        a, b = await asyncio.gather(api.get_servicio(req), api.get_servicio(req))
+        assert a is b and cableado["saver"] == 1
+        assert cableado["cerrado"] == 0
+    assert cableado["cerrado"] == 1
+
+
+async def test_fallo_de_construccion_es_503_y_no_abre_el_saver(cableado, monkeypatch):
+    def sin_clave(trazador=None):
+        raise RuntimeError("falta la clave")
+    monkeypatch.setattr(api, "crear_llm_desde_env", sin_clave)
+    async with api.lifespan(app):
+        with pytest.raises(HTTPException) as e:
+            await api.get_servicio(SimpleNamespace(app=app))
+        assert e.value.status_code == 503
+        assert e.value.detail == "El servicio del agente no está disponible"
+    assert cableado["saver"] == 0

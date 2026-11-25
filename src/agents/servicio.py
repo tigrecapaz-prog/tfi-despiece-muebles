@@ -8,6 +8,9 @@ from src.memory.proyectos import ProyectosRepo
 
 MSG_ESPERA_APROBACION = ("El proyecto espera tu aprobación: aprobá, modificá o rechazá el "
                          "despiece.")
+MSG_CERRADO = "El proyecto ya está cerrado; empezá uno nuevo."
+MSG_FINAL = {"finalizado": "Listo: generé la planilla.",
+             "descartado": "Descarté el diseño; queda guardado."}
 MSG_NO_ESPERA = "El proyecto no está esperando aprobación."
 
 
@@ -41,36 +44,48 @@ class ServicioDiseno:
             raise ProyectoInexistente(proyecto_id)
         return proyecto
 
-    async def _cerrar_turno(self, proyecto_id: str, resultado: dict) -> RespuestaChat:
+    async def _n_asistente(self, proyecto_id: str) -> int:
+        valores = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
+        return sum(1 for m in valores.get("mensajes", []) if m.get("rol") == "asistente")
+
+    async def _cerrar_turno(self, proyecto_id: str, resultado: dict,
+                            previos: int) -> RespuestaChat:
         resumen = None
         if resultado.get("__interrupt__"):
             resumen = resultado["__interrupt__"][0].value.get("resumen")
         estado = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
         asistente = [m["contenido"] for m in estado.get("mensajes", [])
-                     if m.get("rol") == "asistente"]
+                     if m.get("rol") == "asistente"][previos:]
         nombre = estado.get("estado", "conversando")
         if resumen is not None:
             nombre = "esperando_aprobacion"
         self.repo.actualizar(proyecto_id, nombre, resumen)
-        return RespuestaChat(proyecto_id=proyecto_id, respuesta=asistente[-1] if asistente else "",
+        return RespuestaChat(proyecto_id=proyecto_id, respuesta=asistente[-1] if asistente else MSG_FINAL.get(nombre, ""),
                              estado=nombre, resumen=resumen)
 
     async def chatear(self, proyecto_id: str | None, mensaje: str) -> RespuestaChat:
         if proyecto_id is None:
             proyecto_id = self.repo.crear(mensaje.strip()[:60] or "Proyecto nuevo")
-        elif self._existente(proyecto_id)["estado"] == "esperando_aprobacion":
-            raise ConflictoEstado(MSG_ESPERA_APROBACION)
+            previos = 0
+        else:
+            actual = self._existente(proyecto_id)["estado"]
+            if actual == "esperando_aprobacion":
+                raise ConflictoEstado(MSG_ESPERA_APROBACION)
+            if actual in MSG_FINAL:
+                raise ConflictoEstado(MSG_CERRADO)
+            previos = await self._n_asistente(proyecto_id)
         entrada = {"mensajes": [{"rol": "usuario", "contenido": mensaje}]}
         resultado = await self.grafo.ainvoke(entrada, self._cfg(proyecto_id))
-        return await self._cerrar_turno(proyecto_id, resultado)
+        return await self._cerrar_turno(proyecto_id, resultado, previos)
 
     async def decidir(self, proyecto_id: str, decision: str, comentario: str = "") -> RespuestaChat:
         if self._existente(proyecto_id)["estado"] != "esperando_aprobacion":
             raise ConflictoEstado(MSG_NO_ESPERA)
+        previos = await self._n_asistente(proyecto_id)
         resultado = await self.grafo.ainvoke(
             Command(resume={"decision": decision, "comentario": comentario}),
             self._cfg(proyecto_id))
-        return await self._cerrar_turno(proyecto_id, resultado)
+        return await self._cerrar_turno(proyecto_id, resultado, previos)
 
     async def estado(self, proyecto_id: str) -> dict:
         return self._existente(proyecto_id)

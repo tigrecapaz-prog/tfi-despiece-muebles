@@ -1,6 +1,8 @@
 """API HTTP del agente de diseño (FastAPI)."""
 from __future__ import annotations
 
+import asyncio
+import logging
 import os
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
@@ -22,6 +24,11 @@ from src.tools.catalogo_mcp import CatalogoMCP
 from src.tools.registro import crear_registro
 
 
+logger = logging.getLogger(__name__)
+MSG_NO_DISPONIBLE = "El servicio del agente no está disponible"
+MSG_ERROR = "Ocurrió un error interno; intentá de nuevo."
+
+
 class PeticionChat(BaseModel):
     proyecto_id: str | None = None
     mensaje: str
@@ -37,11 +44,21 @@ async def _construir_servicio(stack: AsyncExitStack) -> ServicioDiseno:
     db = Path(os.getenv("DB_PATH", "data/app.sqlite"))
     db.parent.mkdir(parents=True, exist_ok=True)
     trazador = Trazador(Path(os.getenv("TRACES_DIR", "traces")))
-    checkpointer = await stack.enter_async_context(AsyncSqliteSaver.from_conn_string(str(db)))
+    # Lo que puede fallar sin recursos abiertos va primero; el saver (conexión SQLite) al final.
+    llm = crear_llm_desde_env(trazador)
     registro = crear_registro(CatalogoMCP(
         os.getenv("MCP_CATALOGO_URL", "http://127.0.0.1:8001/mcp")))
-    grafo = construir_grafo(crear_llm_desde_env(trazador), registro, checkpointer, trazador)
-    return ServicioDiseno(grafo, ProyectosRepo(db))
+    local = AsyncExitStack()
+    try:
+        checkpointer = await local.enter_async_context(
+            AsyncSqliteSaver.from_conn_string(str(db)))
+        servicio = ServicioDiseno(construir_grafo(llm, registro, checkpointer, trazador),
+                                  ProyectosRepo(db))
+    except BaseException:
+        await local.aclose()
+        raise
+    stack.push_async_callback(local.aclose)
+    return servicio
 
 
 @asynccontextmanager
@@ -50,6 +67,7 @@ async def lifespan(app: FastAPI):
     # los tests sobreescriben get_servicio y nunca lo construyen.
     app.state.servicio = None
     app.state.stack = AsyncExitStack()
+    app.state.lock = asyncio.Lock()
     try:
         yield
     finally:
@@ -62,7 +80,13 @@ app = FastAPI(title="Agente de despiece de muebles", lifespan=lifespan)
 async def get_servicio(request: Request) -> ServicioDiseno:
     st = request.app.state
     if st.servicio is None:
-        st.servicio = await _construir_servicio(st.stack)
+        async with st.lock:
+            if st.servicio is None:
+                try:
+                    st.servicio = await _construir_servicio(st.stack)
+                except Exception:
+                    logger.exception("No se pudo construir el servicio del agente")
+                    raise HTTPException(503, MSG_NO_DISPONIBLE) from None
     return st.servicio
 
 
@@ -77,6 +101,11 @@ async def _correr(coro):
         raise HTTPException(404, "Proyecto inexistente") from None
     except ConflictoEstado as e:
         raise HTTPException(409, str(e)) from None
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Error inesperado procesando la petición")
+        raise HTTPException(500, MSG_ERROR) from None
 
 
 @app.post("/api/chat", response_model=RespuestaChat)
@@ -91,7 +120,9 @@ async def aprobacion(proyecto_id: str, p: PeticionAprobacion, servicio: Servicio
 
 @app.get("/api/proyectos")
 async def listar(servicio: ServicioDiseno = Servicio):
-    return servicio.repo.listar()
+    async def _listar():
+        return servicio.repo.listar()
+    return await _correr(_listar())
 
 
 @app.get("/api/proyectos/{proyecto_id}")
