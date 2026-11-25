@@ -1,21 +1,10 @@
 """Generador de despiece de bajo mesada (casco, puertas, estante, zócalo)."""
 from src.catalogo.modelos import Herraje
+from src.despiece.agrupar import agrupar as _agrupar
 from src.despiece.cajones import generar_cajones
 from src.despiece.especs import EspecBajoMesada, ModuloBajo
 from src.despiece.metodo import Metodo
 from src.despiece.modelos import DisenoInvalido, Pieza, Problema
-
-
-def _agrupar(piezas: list[Pieza]) -> list[Pieza]:
-    """Suma cantidad de piezas idénticas, conservando el orden de aparición."""
-    grupos: dict[str, Pieza] = {}
-    for p in piezas:
-        clave = p.model_dump_json(exclude={"cantidad"})
-        if clave in grupos:
-            grupos[clave].cantidad += p.cantidad
-        else:
-            grupos[clave] = p.model_copy()
-    return list(grupos.values())
 
 
 def _modulo(espec: EspecBajoMesada, mod: ModuloBajo, metodo: Metodo,

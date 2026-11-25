@@ -35,3 +35,26 @@ def dividir_en_modulos(ancho_total: float, ancho_max: float) -> list[float]:
     while ancho_total / n > ancho_max + 1e-9:
         n += 1
     return [ancho_total / n] * n
+
+
+class CuerpoPlacard(BaseModel):
+    estantes: int = 0
+    barral: bool = False
+    alturas_cajones: list[Medida] = []
+    corredera: str | None = None
+
+
+class EspecPlacard(BaseModel):
+    tipo: Literal["placard"]
+    ancho_total: Medida
+    alto_total: Medida
+    profundidad: Medida
+    puertas: Literal["corredizas", "batientes"]
+    n_hojas: int
+    kit_corrediza: str | None = None
+    bisagra: str | None = None
+    baulera: bool = True
+    piso: bool = False
+    cuerpos: list[CuerpoPlacard] = []
+    material_cuerpo: str
+    material_frentes: str
