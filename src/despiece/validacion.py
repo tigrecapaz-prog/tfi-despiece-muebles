@@ -46,8 +46,8 @@ def _validar_bajo(espec: EspecBajoMesada, metodo: Metodo, herrajes: dict[str, He
             ps.append(_err("anchos_no_suman",
                            f"Los módulos suman {suma:g} mm y el ancho total es {espec.ancho_total:g} mm: "
                            f"sobran {-dif:g} mm. Reducí algún módulo o agrandá el ancho total."))
-    gola = espec.tirador == "gola_melamina"
-    alto_util = espec.alto_total - metodo.zocalo_mm - (metodo.gola_hueco_mm if gola else 0)
+    # Las alturas del usuario ya incluyen el hueco de gola (el generador lo resta del primer frente).
+    alto_util = espec.alto_total - metodo.zocalo_mm
     fondo = metodo.espesor_fondo if espec.con_fondo else 0
     prof_util = espec.profundidad - fondo - metodo.margen_corredera_mm
     for i, m in enumerate(espec.modulos, 1):
@@ -57,7 +57,7 @@ def _validar_bajo(espec: EspecBajoMesada, metodo: Metodo, herrajes: dict[str, He
                            f"{donde} supera el máximo de {metodo.ancho_max_modulo_mm:g} mm; dividilo en dos."))
         if m.frente == "puertas" and m.n_puertas < 1:
             ps.append(_err("puertas_sin_cantidad", f"{donde} es de puertas pero no indica cuántas."))
-        if m.frente == "puertas" and m.n_puertas >= 1:
+        elif m.frente == "puertas":
             ancho_p = (m.ancho - metodo.luz_frentes_mm * m.n_puertas) / m.n_puertas
             if ancho_p > ANCHO_MAX_PUERTA_BATIENTE_MM:
                 ps.append(_adv("puerta_batiente_ancha",

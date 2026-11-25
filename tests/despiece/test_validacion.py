@@ -3,6 +3,7 @@ import pytest
 from src.despiece.especs import CuerpoPlacard, EspecBajoMesada, EspecPlacard, ModuloBajo
 from src.despiece.metodo import cargar_metodo
 from src.despiece.modelos import DisenoInvalido
+from src.despiece.bajo_mesada import generar_bajo_mesada
 from src.despiece.placard import generar_placard
 from src.despiece.validacion import validar
 
@@ -52,10 +53,13 @@ def test_frentes_exceden_alto(cat):
     assert _codigos(_bajo([mod], alto=800), cat)["frentes_exceden_alto"].severidad == "error"
 
 
-def test_frentes_exceden_alto_con_gola(cat):
-    mod = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[390, 390], corredera="TEL-GEN")
-    assert "frentes_exceden_alto" not in _codigos(_bajo([mod], alto=900), cat)
-    assert "frentes_exceden_alto" in _codigos(_bajo([mod], alto=900, tirador="gola_melamina"), cat)
+def test_frentes_con_gola_coinciden_con_el_generador(cat):
+    ok = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[298, 298, 198], corredera="TEL-GEN")
+    espec = _bajo([ok], alto=900, tirador="gola_melamina")
+    assert "frentes_exceden_alto" not in _codigos(espec, cat)
+    generar_bajo_mesada(espec, cargar_metodo("bajo_mesada"), _h(cat))
+    mal = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[300, 300, 200], corredera="TEL-GEN")
+    assert "frentes_exceden_alto" in _codigos(_bajo([mal], alto=900, tirador="gola_melamina"), cat)
 
 
 def test_corredera_no_entra(cat):
