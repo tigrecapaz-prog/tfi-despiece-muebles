@@ -16,10 +16,11 @@ def _inicializar() -> None:
     st.session_state.setdefault("estado", "conversando")
     st.session_state.setdefault("resumen", None)
     st.session_state.setdefault("planilla", None)
+    st.session_state.setdefault("planos", None)
 
 
 def _nuevo_proyecto() -> None:
-    for k in ("proyecto_id", "mensajes", "estado", "resumen", "planilla", "comentario"):
+    for k in ("proyecto_id", "mensajes", "estado", "resumen", "planilla", "planos", "comentario"):
         st.session_state.pop(k, None)
     _inicializar()
 
@@ -32,6 +33,7 @@ def _aplicar(resp: dict) -> None:
     ss.resumen = resp.get("resumen") or ss.resumen
     if ss.estado != "finalizado":
         ss.planilla = None
+        ss.planos = None
 
 
 def _panel() -> None:
@@ -93,6 +95,19 @@ def _finalizado() -> None:
             return
     st.download_button("Descargar planilla de corte (CSV)", ss.planilla,
                        file_name=f"planilla-{ss.proyecto_id}.csv", mime="text/csv")
+    if ss.planos is None:
+        try:
+            ss.planos = cliente_api.obtener_planos(ss.proyecto_id)
+        except cliente_api.ErrorAPI as e:
+            st.error(str(e))
+            return
+    with st.expander("Planos de corte", expanded=True):
+        por_material = ss.planos.get("placas_por_material") or {}
+        if por_material:
+            st.markdown("**Placas necesarias:** " + ", ".join(
+                f"{m}: {n}" for m, n in por_material.items()))
+        for svg in ss.planos.get("planos", []):
+            st.image(svg)
 
 
 def main() -> None:

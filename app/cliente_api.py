@@ -62,3 +62,10 @@ def descargar_planilla(proyecto_id: str, base_url: str | None = None,
                        transport: httpx.BaseTransport | None = None) -> bytes:
     return _pedir("GET", f"/api/proyectos/{proyecto_id}/planilla.csv", base_url, TIMEOUT_CORTO,
                   transport).content
+
+
+def obtener_planos(proyecto_id: str, base_url: str | None = None,
+                   transport: httpx.BaseTransport | None = None) -> dict:
+    """Devuelve {"planos": [svg, ...], "placas_por_material": {...}}."""
+    return _pedir("GET", f"/api/proyectos/{proyecto_id}/planos", base_url, TIMEOUT_CORTO,
+                  transport).json()

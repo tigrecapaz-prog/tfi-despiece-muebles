@@ -5,6 +5,8 @@ from langgraph.types import Command
 from pydantic import BaseModel
 
 from src.memory.proyectos import ProyectosRepo
+from src.optimizador.guillotina import PlacaUsada
+from src.tools.exportar import plano_svg
 
 MSG_ESPERA_APROBACION = ("El proyecto espera tu aprobación: aprobá, modificá o rechazá el "
                          "despiece.")
@@ -94,3 +96,12 @@ class ServicioDiseno:
         self._existente(proyecto_id)
         valores = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
         return valores.get("planilla_csv")
+
+    async def planos(self, proyecto_id: str) -> dict | None:
+        self._existente(proyecto_id)
+        valores = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
+        corte = valores.get("resultado_corte")
+        if valores.get("estado") != "finalizado" or not corte:
+            return None
+        return {"planos": [plano_svg(PlacaUsada.model_validate(x)) for x in corte.get("placas") or []],
+                "placas_por_material": dict(corte.get("placas_por_material") or {})}

@@ -187,3 +187,16 @@ async def test_fallo_de_construccion_es_503_y_no_abre_el_saver(cableado, monkeyp
         assert e.value.status_code == 503
         assert e.value.detail == "El servicio del agente no está disponible"
     assert cableado["saver"] == 0
+
+
+def test_planos(client):
+    pid, _ = hasta_aprobacion(client)
+    assert client.get(f"/api/proyectos/{pid}/planos").status_code == 404
+    client.post(f"/api/proyectos/{pid}/aprobacion", json={"decision": "aprobar"})
+    r = client.get(f"/api/proyectos/{pid}/planos")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["placas_por_material"]
+    assert len(d["planos"]) == sum(d["placas_por_material"].values())
+    assert all(x.startswith("<svg") for x in d["planos"])
+    assert client.get("/api/proyectos/nope/planos").status_code == 404

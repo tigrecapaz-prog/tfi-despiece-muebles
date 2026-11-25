@@ -139,3 +139,11 @@ async def planilla(proyecto_id: str, servicio: ServicioDiseno = Servicio):
         content=b"\xef\xbb\xbf" + csv.encode("utf-8"),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="planilla-{proyecto_id}.csv"'})
+
+
+@app.get("/api/proyectos/{proyecto_id}/planos")
+async def planos(proyecto_id: str, servicio: ServicioDiseno = Servicio):
+    datos = await _correr(servicio.planos(proyecto_id))
+    if datos is None:
+        raise HTTPException(404, "El proyecto todavía no tiene planos de corte")
+    return datos

@@ -135,3 +135,25 @@ def test_conexion_rechazada():
         raise httpx.ConnectError("refused")
     with pytest.raises(cliente_api.ErrorAPI, match=r"No me pude conectar.*API_URL=http://x"):
         cliente_api.enviar_mensaje("p1", "x", "http://x", transporte(h))
+
+
+def test_cliente_obtener_planos():
+    t = transporte(lambda r: httpx.Response(200, json={"planos": ["<svg/>"],
+                                                        "placas_por_material": {"A": 1}}))
+    assert cliente_api.obtener_planos("p1", "http://x", t)["planos"] == ["<svg/>"]
+
+
+def test_finalizado_muestra_descarga_y_planos(monkeypatch):
+    monkeypatch.setattr(cliente_api, "enviar_mensaje",
+                        lambda pid, m: resp("esperando_aprobacion", RESUMEN))
+    monkeypatch.setattr(cliente_api, "enviar_decision",
+                        lambda pid, d, c: resp("finalizado", None, "Listo"))
+    monkeypatch.setattr(cliente_api, "descargar_planilla", lambda pid: b"a;b")
+    monkeypatch.setattr(cliente_api, "obtener_planos",
+                        lambda pid: {"planos": ["<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"></svg>"], "placas_por_material": {"Blanco": 1}})
+    at = app()
+    at.chat_input[0].set_value("x").run()
+    [b for b in at.button if b.label == "Aprobar"][0].click().run()
+    assert not at.exception
+    assert [e.label for e in at.expander] == ["Planos de corte"]
+    assert any("Blanco" in m.value for m in at.expander[0].markdown)
