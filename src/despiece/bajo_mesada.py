@@ -7,6 +7,17 @@ from src.despiece.metodo import Metodo
 from src.despiece.modelos import DisenoInvalido, Pieza, Problema
 
 
+def alto_puerta(espec: EspecBajoMesada, metodo: Metodo) -> float:
+    """Alto de las puertas del bajo mesada (descuenta luz y, con gola de melamina, el hueco)."""
+    hueco = metodo.gola_hueco_mm if espec.tirador == "gola_melamina" else 0
+    return espec.alto_total - metodo.zocalo_mm - metodo.luz_frentes_mm - hueco
+
+
+def profundidad_util_cajon(espec: EspecBajoMesada, metodo: Metodo) -> float:
+    fondo = metodo.espesor_fondo if espec.con_fondo else 0
+    return espec.profundidad - fondo - metodo.margen_corredera_mm
+
+
 def _modulo(espec: EspecBajoMesada, mod: ModuloBajo, metodo: Metodo,
             herrajes: dict[str, Herraje]) -> list[Pieza]:
     e = metodo.espesor_placa
@@ -42,9 +53,8 @@ def _modulo(espec: EspecBajoMesada, mod: ModuloBajo, metodo: Metodo,
                 codigo="herraje_faltante", severidad="error",
                 mensaje=(f"Falta la corredera {mod.corredera!r} para el módulo con cajones."
                          if mod.corredera else "El módulo con cajones no indica corredera"))])
-        fondo = metodo.espesor_fondo if espec.con_fondo else 0
         piezas += generar_cajones(
-            ancho_interior=interior, profundidad_util=D - fondo - metodo.margen_corredera_mm,
+            ancho_interior=interior, profundidad_util=profundidad_util_cajon(espec, metodo),
             alturas_frentes=[a - hueco if i == 0 else a
                              for i, a in enumerate(mod.alturas_cajones)], ancho_frente=W - luz, corredera=corredera,
             metodo=metodo, material_cuerpo=cuerpo, material_frente=espec.material_frentes,
@@ -52,7 +62,7 @@ def _modulo(espec: EspecBajoMesada, mod: ModuloBajo, metodo: Metodo,
     n = mod.n_puertas
     if n > 0:
         ancho_puerta = (W - luz - luz * (n - 1)) / n
-        piezas.append(pz("puerta", n, H - luz - hueco, ancho_puerta, mat=espec.material_frentes,
+        piezas.append(pz("puerta", n, alto_puerta(espec, metodo), ancho_puerta, mat=espec.material_frentes,
                          canto_l1=True, canto_l2=True, canto_a1=True, canto_a2=True))
     if mod.estante:
         piezas.append(pz("estante", 1, interior - metodo.holgura_estante_mm,

@@ -14,6 +14,20 @@ def cantidad_cuerpos(ancho_total: float, metodo: Metodo) -> int:
     return max(1, math.ceil((ancho_total - e) / (metodo.luz_max_estante_mm + e) - 1e-9))
 
 
+def luz_cuerpo(espec: EspecPlacard, metodo: Metodo, n: int) -> float:
+    e = metodo.espesor_placa
+    return (espec.ancho_total - 2 * e - (n - 1) * e) / n
+
+
+def profundidad_interior(espec: EspecPlacard, metodo: Metodo) -> float:
+    corredizas = espec.puertas == "corredizas"
+    return espec.profundidad - metodo.reserva_corredizas_mm if corredizas else espec.profundidad
+
+
+def alto_puerta_batiente(espec: EspecPlacard) -> float:
+    return espec.alto_total - 2
+
+
 def _error(codigo: str, mensaje: str) -> DisenoInvalido:
     return DisenoInvalido([Problema(codigo=codigo, severidad="error", mensaje=mensaje)])
 
@@ -31,8 +45,8 @@ def generar_placard(espec: EspecPlacard, metodo: Metodo, herrajes: dict[str, Her
         raise _error("cuerpos_no_coinciden",
                      f"Un placard de {W:g} mm lleva {n} cuerpos y se indicaron {len(cuerpos)}.")
     corredizas = espec.puertas == "corredizas"
-    D_int = D - metodo.reserva_corredizas_mm if corredizas else D
-    luz = (W - 2 * e - (n - 1) * e) / n
+    D_int = profundidad_interior(espec, metodo)
+    luz = luz_cuerpo(espec, metodo, n)
     kit = None
     if corredizas:
         kit = herrajes.get(espec.kit_corrediza or "")
@@ -76,6 +90,6 @@ def generar_placard(espec: EspecPlacard, metodo: Metodo, herrajes: dict[str, Her
         piezas.append(pz("hoja corrediza", k, ((W - 2 * e) + (k - 1) * r.solape_mm) / k,
                          H - e - r.descuento_alto_mm, mat=espec.material_frentes, **cuatro))
     else:
-        piezas.append(pz("puerta", k, H - 2, (W - 2 - 2 * (k - 1)) / k,
+        piezas.append(pz("puerta", k, alto_puerta_batiente(espec), (W - 2 - 2 * (k - 1)) / k,
                          mat=espec.material_frentes, **cuatro))
     return agrupar(piezas)
