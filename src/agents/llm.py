@@ -1,0 +1,160 @@
+"""Adaptador LLM: el modelo solo devuelve JSON estructurado (Pydantic); no calcula nada."""
+from __future__ import annotations
+
+import json
+import os
+import time
+from typing import Any, Callable, Protocol, TypeVar
+
+from pydantic import BaseModel, ValidationError
+
+from src.observabilidad.trazas import Trazador
+
+T = TypeVar("T", bound=BaseModel)
+
+_ERRORES_REINTENTABLES = (ValidationError, json.JSONDecodeError)
+
+
+class LLMError(Exception):
+    """El LLM no devolvio una decision valida tras el reintento."""
+
+
+class LLM(Protocol):
+    async def decidir(self, instrucciones: str, payload: dict, schema: type[T]) -> T: ...
+
+
+class FakeLLM:
+    def __init__(self, respuestas: list[BaseModel | Exception]) -> None:
+        self._respuestas = list(respuestas)
+        self.llamadas: list[dict] = []
+
+    async def decidir(self, instrucciones: str, payload: dict, schema: type[T]) -> T:
+        self.llamadas.append({"instrucciones": instrucciones, "payload": payload, "schema": schema})
+        if not self._respuestas:
+            raise RuntimeError("FakeLLM sin respuestas pendientes")
+        r = self._respuestas.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r  # type: ignore[return-value]
+
+
+class _LLMReal:
+    proveedor = ""
+
+    def __init__(self, modelo: str | None = None, client_factory: Callable[[str], Any] | None = None,
+                 trazador: Trazador | None = None) -> None:
+        self._modelo = modelo
+        self._client_factory = client_factory
+        self.trazador = trazador
+
+    @property
+    def modelo(self) -> str:
+        return self._modelo or self._modelo_default()
+
+    def _modelo_default(self) -> str:  # pragma: no cover
+        raise NotImplementedError
+
+    async def _llamar(self, instrucciones, payload, schema):  # pragma: no cover
+        raise NotImplementedError
+
+    async def decidir(self, instrucciones: str, payload: dict, schema: type[T]) -> T:
+        inicio = time.perf_counter()
+        try:
+            respuesta, tin, tout = await self._llamar(instrucciones, payload, schema)
+        except Exception as e:
+            self._trazar("llm_error", inicio, error=f"{type(e).__name__}: {e}")
+            raise
+        self._trazar("llm_called", inicio, input_tokens=tin, output_tokens=tout)
+        return respuesta
+
+    def _trazar(self, evento: str, inicio: float, **datos) -> None:
+        if self.trazador is not None:
+            self.trazador.registrar(
+                evento, proveedor=self.proveedor, modelo=self.modelo,
+                latency_ms=round((time.perf_counter() - inicio) * 1000), **datos)
+
+
+class GeminiLLM(_LLMReal):
+    proveedor = "gemini"
+
+    def _modelo_default(self) -> str:
+        return os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+
+    async def _llamar(self, instrucciones, payload, schema):
+        api_key = os.getenv("GEMINI_API_KEY", "")
+        if not api_key:
+            raise RuntimeError("Falta GEMINI_API_KEY: configurala en el entorno o en .env")
+        if self._client_factory:
+            client = self._client_factory(api_key)
+        else:
+            from google import genai
+            client = genai.Client(api_key=api_key)
+        try:
+            response = await client.aio.models.generate_content(
+                model=self.modelo,
+                contents=json.dumps(payload, ensure_ascii=False),
+                config={"system_instruction": instrucciones, "temperature": 0,
+                        "response_mime_type": "application/json",
+                        "response_json_schema": schema.model_json_schema()},
+            )
+            meta = getattr(response, "usage_metadata", None)
+            tin = getattr(meta, "prompt_token_count", None) if meta else None
+            tout = getattr(meta, "candidates_token_count", None) if meta else None
+            return schema.model_validate_json(response.text), tin, tout
+        finally:
+            await client.aio.aclose()
+
+
+class AnthropicLLM(_LLMReal):
+    proveedor = "anthropic"
+
+    def _modelo_default(self) -> str:
+        return os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+
+    async def _llamar(self, instrucciones, payload, schema):
+        api_key = os.getenv("ANTHROPIC_API_KEY", "")
+        if not api_key:
+            raise RuntimeError("Falta ANTHROPIC_API_KEY: configurala en el entorno o en .env")
+        if self._client_factory:
+            client = self._client_factory(api_key)
+        else:
+            import anthropic
+            client = anthropic.AsyncAnthropic(api_key=api_key)
+        try:
+            response = await client.messages.create(
+                model=self.modelo, max_tokens=16000,
+                system=instrucciones + "\nRespondé sólo JSON válido conforme al schema provisto, sin texto alrededor.",
+                messages=[{"role": "user", "content": json.dumps(
+                    {"input": payload, "schema": schema.model_json_schema()}, ensure_ascii=False)}],
+            )
+        finally:
+            cerrar = getattr(client, "close", None)
+            if cerrar:
+                await cerrar()
+        if response.stop_reason == "refusal":
+            raise ValueError("Claude rechazó la solicitud")
+        texto = "".join(b.text for b in response.content if b.type == "text").strip()
+        texto = texto.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        usage = getattr(response, "usage", None)
+        return (schema.model_validate_json(texto),
+                getattr(usage, "input_tokens", None), getattr(usage, "output_tokens", None))
+
+
+def crear_llm_desde_env(trazador: Trazador | None = None) -> LLM:
+    proveedor = os.getenv("LLM_PROVIDER", "gemini").lower().strip()
+    if proveedor == "gemini":
+        return GeminiLLM(trazador=trazador)
+    if proveedor == "anthropic":
+        return AnthropicLLM(trazador=trazador)
+    raise ValueError(f"LLM_PROVIDER no soportado: {proveedor!r} (usar gemini o anthropic)")
+
+
+async def decidir_con_reintento(llm: LLM, instrucciones: str, payload: dict, schema: type[T]) -> T:
+    try:
+        return await llm.decidir(instrucciones, payload, schema)
+    except _ERRORES_REINTENTABLES:
+        pass
+    try:
+        return await llm.decidir(instrucciones, payload, schema)
+    except _ERRORES_REINTENTABLES as e:
+        raise LLMError("El modelo no devolvió una respuesta válida tras reintentar") from e
