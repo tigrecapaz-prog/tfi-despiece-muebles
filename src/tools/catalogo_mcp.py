@@ -5,7 +5,7 @@ from typing import Protocol
 from mcp import Client
 
 from src.catalogo.modelos import Canto, Herraje, Placa
-from src.catalogo.repositorio import CatalogoError, CatalogoLocal
+from src.catalogo.repositorio import CatalogoError, CatalogoLocal, NoEncontradoError
 
 
 class CatalogoAsync(Protocol):
@@ -32,7 +32,10 @@ class CatalogoMCP:
         except Exception as e:
             raise CatalogoError(f"No se pudo consultar el catálogo MCP: {e}") from e
         if res.is_error:
-            raise CatalogoError(res.content[0].text if res.content else "Error del catálogo MCP.")
+            msg = res.content[0].text if res.content else "Error del catálogo MCP."
+            if "No existe" in msg:
+                raise NoEncontradoError(msg)
+            raise CatalogoError(msg)
         # Las listas llegan como un bloque de texto por elemento: se leen del
         # contenido estructurado ({"result": [...]}); los dicts, de content[0].
         estructurado = res.structured_content

@@ -9,6 +9,10 @@ class CatalogoError(Exception):
     """Código inexistente o dato de catálogo inválido."""
 
 
+class NoEncontradoError(CatalogoError):
+    """El código pedido no existe en el catálogo."""
+
+
 class CatalogoLocal:
     def __init__(self, directorio: Path):
         directorio = Path(directorio)
@@ -28,7 +32,7 @@ class CatalogoLocal:
         try:
             return self._placas[codigo]
         except KeyError:
-            raise CatalogoError(f"No existe la placa '{codigo}' en el catálogo.") from None
+            raise NoEncontradoError(f"No existe la placa '{codigo}' en el catálogo.") from None
 
     def buscar_placas(
         self,
@@ -54,7 +58,7 @@ class CatalogoLocal:
         try:
             return self._herrajes[codigo]
         except KeyError:
-            raise CatalogoError(f"No existe el herraje '{codigo}' en el catálogo.") from None
+            raise NoEncontradoError(f"No existe el herraje '{codigo}' en el catálogo.") from None
 
     def buscar_herrajes(self, tipo: str, marca: str | None = None) -> list[Herraje]:
         return [

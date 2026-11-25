@@ -4,7 +4,10 @@ import pytest
 
 from src.catalogo.repositorio import CatalogoLocal
 from src.tools.catalogo_mcp import CatalogoLocalAsync
-from src.tools.contratos import ResultadoTool
+from pydantic import BaseModel
+
+from src.catalogo.repositorio import CatalogoError
+from src.tools.contratos import ResultadoTool, ToolSpec
 from src.tools.registro import crear_registro
 
 TODAS = ["seleccionar_mueble", "buscar_catalogo", "validar_diseno", "calcular_despiece",
@@ -49,7 +52,7 @@ async def test_corredera_no_entra(reg):
     e = espec_bajo(profundidad=240, modulos=[dict(ancho=800, frente="cajones",
                    alturas_cajones=[200, 200], corredera="HAF-MATRIX-S")])
     r = await reg.execute("calcular_despiece", {"espec": e}, TODAS)
-    assert not r.ok and "corredera" in r.error.lower()
+    assert not r.ok and "no es factible" in r.error and "corredera" in r.error.lower()
     r = await reg.execute("validar_diseno", {"espec": e}, TODAS)
     assert r.ok and any(p["codigo"] == "corredera_no_entra" for p in r.datos)
 
@@ -102,7 +105,7 @@ async def test_pieza_no_entra(reg):
     p = dict(designacion="gigante", cantidad=1, largo_final=5000, ancho_final=500, espesor=18,
              material="180TXTMDF18")
     r = await reg.execute("optimizar_corte", {"piezas": [p]}, TODAS)
-    assert not r.ok and r.error
+    assert not r.ok and "gigante" in r.error and "no entra" in r.error
 
 
 async def test_buscar_cantos(reg):
@@ -110,3 +113,33 @@ async def test_buscar_cantos(reg):
     assert r.ok and r.datos and "color" in r.datos[0]
     r = await reg.execute("buscar_catalogo", {"tipo": "cantos", "filtros": {"foo": 1}}, TODAS)
     assert not r.ok
+
+
+class _Nada(BaseModel):
+    pass
+
+
+async def test_excepcion_inesperada_no_escapa(reg):
+    async def roto(_):
+        raise KeyError("boom")
+    reg.register(ToolSpec("roto", "x", _Nada, roto))
+    r = await reg.execute("roto", {}, ["roto"])
+    assert not r.ok and "Error interno" in r.error and "roto" in r.error
+
+
+class _CatRoto(CatalogoLocalAsync):
+    async def obtener_herraje(self, codigo):
+        raise CatalogoError("servidor caído")
+
+
+async def test_error_de_catalogo_no_se_oculta_como_herraje_faltante():
+    r = crear_registro(_CatRoto(CatalogoLocal(Path("data/catalogo"))))
+    res = await r.execute("validar_diseno", {"espec": espec_bajo()}, TODAS)
+    assert not res.ok and "servidor caído" in res.error
+
+
+async def test_codigo_inexistente_sigue_siendo_herraje_faltante(reg):
+    e = espec_bajo()
+    e["modulos"][0]["bisagra"] = "NO-EXISTE"
+    res = await reg.execute("validar_diseno", {"espec": e}, TODAS)
+    assert res.ok and any(p["codigo"] == "herraje_faltante" for p in res.datos)

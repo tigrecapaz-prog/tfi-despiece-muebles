@@ -1,10 +1,11 @@
 """Registro de tools del agente: validación de argumentos, allowlist y handlers del dominio."""
+import logging
 from typing import Any, Literal
 
 from pydantic import BaseModel, ValidationError
 
 from src.catalogo.modelos import Herraje
-from src.catalogo.repositorio import CatalogoError
+from src.catalogo.repositorio import CatalogoError, NoEncontradoError
 from src.despiece.bajo_mesada import generar_bajo_mesada
 from src.despiece.especs import EspecBajoMesada, EspecPlacard
 from src.despiece.herrajes import listar_herrajes
@@ -18,6 +19,8 @@ from src.tools.colores import sugerir_colores as _sugerir_colores
 from src.tools.contratos import ErrorDeTool, ResultadoTool, ToolSpec
 from src.tools.exportar import (exportar_herrajes_csv, exportar_planilla_csv, plano_svg,
                                 resumen_materiales)
+
+logger = logging.getLogger(__name__)
 
 GOLA_POR_DEFECTO = "HAF-GOLA-J-126.25.900"
 BARRAL_POR_DEFECTO = "BARRAL-OVAL"
@@ -55,6 +58,10 @@ class ToolRegistry:
             return ResultadoTool(ok=False, error=_mensaje_diseno(e))
         except (CatalogoError, ErrorDeTool) as e:
             return ResultadoTool(ok=False, error=str(e))
+        except Exception as e:  # noqa: BLE001 - la tool nunca lanza hacia el agente
+            logger.exception("Error inesperado en la tool %s", name)
+            return ResultadoTool(
+                ok=False, error=f"Error interno en la tool '{name}': {type(e).__name__}: {e}")
 
 
 def _mensaje_validacion(e: ValidationError) -> str:
@@ -79,7 +86,7 @@ class BuscarArgs(BaseModel):
     filtros: dict = {}
 
 
-class EsperArgs(BaseModel):
+class EspecArgs(BaseModel):
     espec: dict
 
 
@@ -131,8 +138,8 @@ async def _resolver_herrajes(catalogo: CatalogoAsync, espec) -> dict[str, Herraj
     for c in sorted(cods):
         try:
             out[c] = await catalogo.obtener_herraje(c)
-        except CatalogoError:
-            pass
+        except NoEncontradoError:
+            pass  # lo reporta validar como herraje_faltante; otros errores de catálogo propagan
     return out
 
 
@@ -155,12 +162,12 @@ def crear_registro(catalogo: CatalogoAsync) -> ToolRegistry:
         except TypeError as e:
             raise ErrorDeTool(f"Filtros inválidos para {a.tipo}: {e}") from e
 
-    async def validar_diseno(a: EsperArgs):
+    async def validar_diseno(a: EspecArgs):
         espec, metodo = _parsear_espec(a.espec)
         herrajes = await _resolver_herrajes(catalogo, espec)
         return _dump(validar(espec, metodo, herrajes))
 
-    async def calcular_despiece(a: EsperArgs):
+    async def calcular_despiece(a: EspecArgs):
         espec, metodo = _parsear_espec(a.espec)
         herrajes = await _resolver_herrajes(catalogo, espec)
         problemas = validar(espec, metodo, herrajes)
@@ -173,7 +180,7 @@ def crear_registro(catalogo: CatalogoAsync) -> ToolRegistry:
                 "herrajes": _dump(listar_herrajes(espec, metodo, herrajes)),
                 "advertencias": [p.mensaje for p in problemas]}
 
-    async def listar_herrajes_tool(a: EsperArgs):
+    async def listar_herrajes_tool(a: EspecArgs):
         espec, metodo = _parsear_espec(a.espec)
         herrajes = await _resolver_herrajes(catalogo, espec)
         return _dump(listar_herrajes(espec, metodo, herrajes))
@@ -215,16 +222,16 @@ def crear_registro(catalogo: CatalogoAsync) -> ToolRegistry:
         ("validar_diseno",
          "Revisa si un diseño (espec en JSON) es factible y devuelve la lista de problemas con "
          "severidad error o advertencia. Usala antes de calcular el despiece y ante cualquier cambio.",
-         EsperArgs, validar_diseno),
+         EspecArgs, validar_diseno),
         ("calcular_despiece",
          "Calcula el despiece completo (piezas con medidas finales y herrajes) de un diseño. Falla "
          "con el detalle si el diseño no es factible. Usala cuando el diseño esté validado; nunca "
          "calcules medidas vos mismo.",
-         EsperArgs, calcular_despiece),
+         EspecArgs, calcular_despiece),
         ("listar_herrajes",
          "Lista los herrajes necesarios (correderas, bisagras, kits, gola, barral) con cantidades "
          "para un diseño. Usala para responder qué herrajes hay que comprar.",
-         EsperArgs, listar_herrajes_tool),
+         EspecArgs, listar_herrajes_tool),
         ("sugerir_colores",
          "Sugiere combinaciones de placa de cuerpo y frentes del catálogo según ambiente (cocina, "
          "baño, dormitorio) y estilo (nordico, moderno, calido, clasico). Usala cuando el usuario "
