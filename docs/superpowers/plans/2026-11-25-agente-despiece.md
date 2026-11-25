@@ -71,7 +71,7 @@ tests/        espejo de src/ (tests/despiece/..., tests/agents/..., ...)
 
 ## Fase 1 — Núcleo determinista
 
-### Tarea 1: Proyecto base, medidas y modelo de pieza
+### Task 1: Proyecto base, medidas y modelo de pieza
 
 **Files:**
 - Create: `requirements.txt`, `pytest.ini`, `.env.example`, `src/__init__.py` y `__init__.py` en cada subpaquete de `src/`
@@ -115,7 +115,7 @@ def test_lateral_con_canto_frontal_solo_descuenta_ancho():
 - [ ] **Step 5:** `pytest tests/despiece -v` → PASS.
 - [ ] **Step 6:** Commit `feat: proyecto base, normalización de medidas y modelo de pieza` + push.
 
-### Tarea 2: Catálogo de materiales y herrajes (datos + repositorio local)
+### Task 2: Catálogo de materiales y herrajes (datos + repositorio local)
 
 **Files:**
 - Create: `src/catalogo/modelos.py`, `src/catalogo/repositorio.py`, `data/catalogo/placas.json`, `data/catalogo/cantos.json`, `data/catalogo/herrajes.json`
@@ -151,7 +151,7 @@ def test_codigo_inexistente(cat):
 - [ ] **Step 5:** `pytest tests/catalogo -v` → PASS.
 - [ ] **Step 6:** Commit `feat: catálogo local de placas, cantos y herrajes` + push.
 
-### Tarea 3: Método de construcción y bajo mesada (casco, puertas, estante, zócalo)
+### Task 3: Método de construcción y bajo mesada (casco, puertas, estante, zócalo)
 
 **Files:**
 - Create: `src/despiece/especs.py`, `src/despiece/metodo.py`, `src/despiece/bajo_mesada.py`, `src/skills/bajo-mesada/metodo.yaml`
@@ -190,7 +190,7 @@ def test_dividir_en_modulos():
 - [ ] **Step 3:** Implementar `especs.py`, `metodo.py`, `metodo.yaml` (con `fuente:` por clave: U/R según base de conocimiento) y `generar_bajo_mesada` (frente `cajones` lanza `NotImplementedError` hasta T4).
 - [ ] **Step 4:** → PASS. Commit `feat: método de construcción y despiece de bajo mesada` + push.
 
-### Tarea 4: Cajones y correderas
+### Task 4: Cajones y correderas
 
 **Files:**
 - Create: `src/despiece/cajones.py`
@@ -231,7 +231,7 @@ def test_corredera_no_entra(cat):
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS (incluye T3).
 - [ ] **Step 5:** Commit `feat: cajones con regla por modelo de corredera` + push.
 
-### Tarea 5: Gola de melamina y vanitory
+### Task 5: Gola de melamina y vanitory
 
 **Files:**
 - Modify: `src/despiece/bajo_mesada.py`
@@ -266,7 +266,7 @@ def test_vanitory_admite_modulo_de_1200(cat):
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS.
 - [ ] **Step 5:** Commit `feat: gola de melamina y vanitory` + push.
 
-### Tarea 6: Placard
+### Task 6: Placard
 
 **Files:**
 - Create: `src/despiece/placard.py`, `src/skills/placard/metodo.yaml`
@@ -303,7 +303,7 @@ def test_cantidad_de_cuerpos():
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS.
 - [ ] **Step 5:** Commit `feat: despiece de placard (corredizas y batientes)` + push.
 
-### Tarea 7: Validación de factibilidad
+### Task 7: Validación de factibilidad
 
 **Files:**
 - Create: `src/despiece/validacion.py`
@@ -328,7 +328,7 @@ Más un test por cada código listado (módulo 950; frentes 400+400 en H 800; pr
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS.
 - [ ] **Step 5:** Commit `feat: validación de factibilidad con errores y advertencias` + push.
 
-### Tarea 8: Lista de herrajes
+### Task 8: Lista de herrajes
 
 **Files:**
 - Create: `src/despiece/herrajes.py`
@@ -350,7 +350,7 @@ def test_bajo_mesada_dos_puertas_y_tres_cajones(cat): ...
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS.
 - [ ] **Step 5:** Commit `feat: lista de herrajes` + push.
 
-### Tarea 9: Optimizador de corte (guillotina con veta)
+### Task 9: Optimizador de corte (guillotina con veta)
 
 **Files:**
 - Create: `src/optimizador/guillotina.py`
@@ -399,7 +399,7 @@ def test_cota_inferior_por_area():
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS.
 - [ ] **Step 5:** Commit `feat: optimizador de corte guillotina con veta` + push.
 
-### Tarea 10: Exportación (planilla, herrajes, resumen, plano)
+### Task 10: Exportación (planilla, herrajes, resumen, plano)
 
 **Files:**
 - Create: `src/tools/exportar.py`
@@ -434,7 +434,7 @@ def test_plano_svg_contiene_cada_pieza(): ...   # una <rect> por Ubicacion y su 
 
 ## Fase 2 — Agente
 
-### Tarea 11: Servidor MCP del catálogo y cliente
+### Task 11: Servidor MCP del catálogo y cliente
 
 **Files:**
 - Create: `mcp_catalogo/__init__.py`, `mcp_catalogo/server.py`, `src/tools/catalogo_mcp.py`
@@ -449,7 +449,7 @@ def test_plano_svg_contiene_cada_pieza(): ...   # una <rect> por Ubicacion y su 
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** `pytest tests/mcp -v -m "integration or not integration"` → PASS.
 - [ ] **Step 5:** Commit `feat: servidor MCP del catálogo y cliente` + push.
 
-### Tarea 12: Skills de muebles y sugerencia de colores
+### Task 12: Skills de muebles y sugerencia de colores
 
 **Files:**
 - Create: `src/skills/{bajo-mesada,placard,vanitory,combinacion-colores}/skill.yaml`, `instructions.md`, `examples.json`, `resources/opciones.md` (las de mueble), `src/skills/combinacion-colores/resources/reglas_color.yaml`
@@ -482,7 +482,7 @@ def test_colores_nordico_en_cocina_son_productos_reales(cat):
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS.
 - [ ] **Step 5:** Commit `feat: skills de muebles y sugerencia de colores` + push.
 
-### Tarea 13: Tools del agente y registro
+### Task 13: Tools del agente y registro
 
 **Files:**
 - Create: `src/tools/contratos.py`, `src/tools/registro.py`
@@ -496,7 +496,7 @@ def test_colores_nordico_en_cocina_son_productos_reales(cat):
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS.
 - [ ] **Step 5:** Commit `feat: tools del agente con contratos y registro` + push.
 
-### Tarea 14: Adaptador LLM y trazas
+### Task 14: Adaptador LLM y trazas
 
 **Files:**
 - Create: `src/agents/llm.py`, `src/observabilidad/trazas.py`
@@ -510,7 +510,7 @@ def test_colores_nordico_en_cocina_son_productos_reales(cat):
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS.
 - [ ] **Step 5:** Commit `feat: adaptador LLM con reintento y trazas JSONL` + push.
 
-### Tarea 15: Grafo del agente con HITL y memoria
+### Task 15: Grafo del agente con HITL y memoria
 
 **Files:**
 - Create: `src/agents/acciones.py`, `src/agents/estado.py`, `src/agents/grafo.py`, `src/memory/proyectos.py`
@@ -537,7 +537,7 @@ def test_colores_nordico_en_cocina_son_productos_reales(cat):
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS.
 - [ ] **Step 5:** Commit `feat: grafo LangGraph con HITL, checkpointer SQLite y proyectos` + push.
 
-### Tarea 16: API FastAPI
+### Task 16: API FastAPI
 
 **Files:**
 - Create: `src/agents/servicio.py`, `app/__init__.py`, `app/api.py`
@@ -552,7 +552,7 @@ def test_colores_nordico_en_cocina_son_productos_reales(cat):
 - [ ] **Step 2:** → FAIL. **Step 3:** Implementar. **Step 4:** → PASS. Prueba manual: `python -m mcp_catalogo.server` + `uvicorn app.api:app --port 8000` + `curl -X POST localhost:8000/api/chat -H "Content-Type: application/json" -d "{\"mensaje\":\"quiero un bajo mesada de 1,80 m\"}"` responde con una pregunta (requiere `GEMINI_API_KEY`).
 - [ ] **Step 5:** Commit `feat: API FastAPI del agente` + push.
 
-### Tarea 17: Interfaz Streamlit
+### Task 17: Interfaz Streamlit
 
 **Files:**
 - Create: `app/cliente_api.py`, `app/ui.py`
@@ -570,7 +570,7 @@ def test_colores_nordico_en_cocina_son_productos_reales(cat):
 
 ## Fase 3 — Calidad y entrega
 
-### Tarea 18: Dataset de evaluación, métricas y resultados
+### Task 18: Dataset de evaluación, métricas y resultados
 
 **Files:**
 - Create: `evals/__init__.py`, `evals/metricas.py`, `evals/run_eval.py`, `evals/dataset/casos_despiece.json`, `evals/dataset/conversaciones.json`
@@ -586,7 +586,7 @@ def test_colores_nordico_en_cocina_son_productos_reales(cat):
 - [ ] **Step 4:** → FAIL. **Step 5:** Implementar. **Step 6:** → PASS. Correr `python -m evals.run_eval --modo todo --llm real` y versionar `resumen.md`.
 - [ ] **Step 7:** Commit `feat: dataset de evaluación, métricas y resultados` + push.
 
-### Tarea 19: Docker, README y release
+### Task 19: Docker, README y release
 
 **Files:**
 - Create: `Dockerfile`, `docker-compose.yml`, `README.md`
