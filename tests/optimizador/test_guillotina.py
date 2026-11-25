@@ -77,3 +77,10 @@ def test_aprovechamiento_y_determinismo():
     assert r.placas[0].aprovechamiento == pytest.approx(4 * 1360 * 900 / (2750 * 1830))
     assert r.aprovechamiento_global == pytest.approx(r.placas[0].aprovechamiento)
     assert optimizar(piezas, placa()) == r
+
+
+def test_optimizador_ubica_medidas_de_corte():
+    p = Pieza(designacion="puerta", cantidad=1, largo_final=798, ancho_final=398, espesor=18, material="M",
+              canto_l1=True, canto_l2=True, canto_a1=True, canto_a2=True)
+    u = optimizar([p], placa()).placas[0].ubicaciones
+    assert len(u) == 1 and sorted((u[0].largo, u[0].ancho)) == [394, 794]
