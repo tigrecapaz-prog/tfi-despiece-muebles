@@ -33,11 +33,3 @@ def test_modulos_iguales_se_agrupan():
     piezas = {p.designacion: p for p in generar_bajo_mesada(espec, Metodo(), {})}
     assert piezas["lateral"].cantidad == 4 and piezas["puerta"].cantidad == 2
     assert "fondo" not in piezas and "estante" not in piezas
-
-
-def test_cajones_pendiente():
-    espec = EspecBajoMesada(tipo="bajo_mesada", ancho_total=600, alto_total=900, profundidad=600,
-        material_cuerpo="BL", material_frentes="BL",
-        modulos=[ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[200, 200])])
-    with pytest.raises(NotImplementedError):
-        generar_bajo_mesada(espec, Metodo(), {})

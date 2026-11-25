@@ -15,6 +15,8 @@ ancho_max_modulo_mm: 900
 luz_max_estante_mm: 900
 retiro_estante_mm: 20
 holgura_estante_mm: 2
+alto_caja_menos_frente_mm: 20
+margen_corredera_mm: 10
 
 fuentes:
   espesor_placa: "estandares-diseno-muebles §1 [U/R]"
@@ -31,3 +33,5 @@ fuentes:
   luz_max_estante_mm: "estandares-diseno-muebles §1 [U]"
   retiro_estante_mm: "estandares-diseno-muebles §1 [W]"
   holgura_estante_mm: "estandares-diseno-muebles §1 [W]"
+  alto_caja_menos_frente_mm: "estandares-diseno-muebles §1 y §5.1 [U]; [R] placard usa 130 en lugar de 150 (ref. usuario)"
+  margen_corredera_mm: "estandares-diseno-muebles §5.1 [U] (profundidad útil = D - fondo - margen; largo = mayor nominal <= útil)"

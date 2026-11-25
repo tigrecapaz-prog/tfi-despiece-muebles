@@ -1,8 +1,9 @@
 """Generador de despiece de bajo mesada (casco, puertas, estante, zócalo)."""
 from src.catalogo.modelos import Herraje
+from src.despiece.cajones import generar_cajones
 from src.despiece.especs import EspecBajoMesada, ModuloBajo
 from src.despiece.metodo import Metodo
-from src.despiece.modelos import Pieza
+from src.despiece.modelos import DisenoInvalido, Pieza, Problema
 
 
 def _agrupar(piezas: list[Pieza]) -> list[Pieza]:
@@ -17,9 +18,8 @@ def _agrupar(piezas: list[Pieza]) -> list[Pieza]:
     return list(grupos.values())
 
 
-def _modulo(espec: EspecBajoMesada, mod: ModuloBajo, metodo: Metodo) -> list[Pieza]:
-    if mod.frente == "cajones":
-        raise NotImplementedError("Módulos con cajones: se implementan en la Tarea 4")
+def _modulo(espec: EspecBajoMesada, mod: ModuloBajo, metodo: Metodo,
+            herrajes: dict[str, Herraje]) -> list[Pieza]:
     e = metodo.espesor_placa
     luz = metodo.luz_frentes_mm
     W, D = mod.ancho, espec.profundidad
@@ -39,6 +39,18 @@ def _modulo(espec: EspecBajoMesada, mod: ModuloBajo, metodo: Metodo) -> list[Pie
     ]
     if espec.con_fondo:
         piezas.append(pz("fondo", 1, H, W, mat=espec.material_fondo, esp=metodo.espesor_fondo))
+    if mod.frente == "cajones":
+        corredera = herrajes.get(mod.corredera or "")
+        if corredera is None:
+            raise DisenoInvalido([Problema(
+                codigo="herraje_faltante", severidad="error",
+                mensaje=f"Falta la corredera {mod.corredera!r} para el módulo con cajones.")])
+        fondo = metodo.espesor_fondo if espec.con_fondo else 0
+        piezas += generar_cajones(
+            ancho_interior=interior, profundidad_util=D - fondo - metodo.margen_corredera_mm,
+            alturas_frentes=list(mod.alturas_cajones), ancho_frente=W - luz, corredera=corredera,
+            metodo=metodo, material_cuerpo=cuerpo, material_frente=espec.material_frentes,
+            material_fondo=espec.material_fondo)
     n = mod.n_puertas
     if n > 0:
         ancho_puerta = (W - luz - luz * (n - 1)) / n
@@ -56,5 +68,5 @@ def generar_bajo_mesada(espec: EspecBajoMesada, metodo: Metodo,
     """Despiece del bajo mesada. Las bisagras no se exigen aquí (van a la lista de herrajes)."""
     piezas: list[Pieza] = []
     for mod in espec.modulos:
-        piezas.extend(_modulo(espec, mod, metodo))
+        piezas.extend(_modulo(espec, mod, metodo, herrajes))
     return _agrupar(piezas)
