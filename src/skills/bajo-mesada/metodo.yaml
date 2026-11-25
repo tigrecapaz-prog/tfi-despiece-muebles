@@ -1,0 +1,33 @@
+# Método de construcción del bajo mesada. Las claves pisan los defaults de Metodo.
+# Confianza: [U] usual de taller, [R] referencia del usuario, [W] fuente web.
+# Base: docs/investigacion/2026-11-16-estandares-diseno-muebles.md (§1 y §2).
+espesor_placa: 18
+descuento_canto_mm: 2
+luz_frentes_mm: 2
+espesor_fondo: 5.5
+fondo_cajon_espesor: 5.5
+fondo_cajon_penetracion_mm: 4
+zocalo_mm: 100
+travesano_superior_mm: 80
+travesanos_superiores: 2
+travesano_frontal_mm: 40
+ancho_max_modulo_mm: 900
+luz_max_estante_mm: 900
+retiro_estante_mm: 20
+holgura_estante_mm: 2
+
+fuentes:
+  espesor_placa: "estandares-diseno-muebles §1 [U/R]"
+  descuento_canto_mm: "estandares-diseno-muebles §1 [U]"
+  luz_frentes_mm: "estandares-diseno-muebles §1 [U]"
+  espesor_fondo: "estandares-diseno-muebles §1 [U]"
+  fondo_cajon_espesor: "estandares-diseno-muebles §1 [U]"
+  fondo_cajon_penetracion_mm: "estandares-diseno-muebles §1 [U]"
+  zocalo_mm: "estandares-diseno-muebles §2 [U]"
+  travesano_superior_mm: "estandares-diseno-muebles §2 [R]"
+  travesanos_superiores: "estandares-diseno-muebles §2 [R] (adelante y atrás)"
+  travesano_frontal_mm: "estandares-diseno-muebles §2 [R]"
+  ancho_max_modulo_mm: "estandares-diseno-muebles §1 [U]"
+  luz_max_estante_mm: "estandares-diseno-muebles §1 [U]"
+  retiro_estante_mm: "estandares-diseno-muebles §1 [W]"
+  holgura_estante_mm: "estandares-diseno-muebles §1 [W]"
