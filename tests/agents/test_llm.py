@@ -1,4 +1,6 @@
 import json
+from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -20,6 +22,7 @@ def _val_error():
         Resp.model_validate({"n": "x"})
     except ValidationError as e:
         return e
+    raise AssertionError("debia fallar")
 
 
 async def test_reintento_recupera():
@@ -54,6 +57,16 @@ async def test_fake_registra_llamadas():
     await llm.decidir("ins", {"a": 1}, Resp)
     assert llm.llamadas[0]["instrucciones"] == "ins"
     assert llm.llamadas[0]["payload"] == {"a": 1}
+
+
+def test_crear_desde_env_usa_traces_dir(monkeypatch, tmp_path):
+    monkeypatch.setenv("TRACES_DIR", str(tmp_path / "tr"))
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    llm = crear_llm_desde_env()
+    assert llm.trazador is not None
+    assert llm.trazador.directorio == Path(tmp_path / "tr")
+    monkeypatch.delenv("TRACES_DIR")
+    assert crear_llm_desde_env().trazador.directorio == Path("traces")
 
 
 def test_crear_desde_env(monkeypatch):
@@ -93,8 +106,10 @@ class _Gen:
 
 class _GeminiClient:
     def __init__(self, gen):
+        self.cerrado = False
+
         async def aclose():
-            pass
+            self.cerrado = True
         self.aio = SimpleNamespace(models=gen, aclose=aclose)
 
 
@@ -105,7 +120,6 @@ async def test_gemini_con_cliente_stub_traza(tmp_path, monkeypatch):
     llm = GeminiLLM(client_factory=lambda key: _GeminiClient(gen), trazador=t)
     assert (await llm.decidir("ins", {"a": 1}, Resp)).n == 3
     assert gen.kw["config"]["response_mime_type"] == "application/json"
-    from datetime import datetime, timezone
     ev = t.leer(datetime.now(timezone.utc).date())[0]
     assert ev["evento"] == "llm_called"
     assert ev["input_tokens"] == 11 and ev["output_tokens"] == 7
@@ -118,7 +132,6 @@ async def test_gemini_error_traza_llm_error(tmp_path, monkeypatch):
     llm = GeminiLLM(client_factory=lambda key: _GeminiClient(_Gen("", fail=True)), trazador=t)
     with pytest.raises(ConnectionError):
         await llm.decidir("i", {}, Resp)
-    from datetime import datetime, timezone
     assert t.leer(datetime.now(timezone.utc).date())[0]["evento"] == "llm_error"
 
 
@@ -140,7 +153,6 @@ async def test_anthropic_con_cliente_stub(tmp_path, monkeypatch):
     t = Trazador(tmp_path)
     llm = AnthropicLLM(client_factory=lambda key: SimpleNamespace(messages=msgs), trazador=t)
     assert (await llm.decidir("i", {}, Resp)).n == 9
-    from datetime import datetime, timezone
     ev = t.leer(datetime.now(timezone.utc).date())[0]
     assert ev["input_tokens"] == 5 and ev["output_tokens"] == 2
 
@@ -150,3 +162,39 @@ async def test_anthropic_json_invalido_es_jsondecode(monkeypatch):
     llm = AnthropicLLM(client_factory=lambda key: SimpleNamespace(messages=_Msgs("no es json")))
     with pytest.raises((ValidationError, json.JSONDecodeError)):
         await llm.decidir("i", {}, Resp)
+
+
+async def test_gemini_cierra_cliente_en_exito_y_error(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    for gen, exc in ((_Gen('{"n": 1}'), None), (_Gen("", fail=True), ConnectionError)):
+        cliente = _GeminiClient(gen)
+        llm = GeminiLLM(client_factory=lambda key, c=cliente: c)
+        if exc:
+            with pytest.raises(exc):
+                await llm.decidir("i", {}, Resp)
+        else:
+            await llm.decidir("i", {}, Resp)
+        assert cliente.cerrado
+
+
+async def test_anthropic_cierra_cliente_en_exito_y_error(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+
+    class Boom(_Msgs):
+        async def create(self, **kw):
+            raise ConnectionError("red")
+
+    for msgs, exc in ((_Msgs('{"n": 1}'), None), (Boom(""), ConnectionError)):
+        estado = {"cerrado": False}
+
+        async def close():
+            estado["cerrado"] = True
+
+        cliente = SimpleNamespace(messages=msgs, close=close)
+        llm = AnthropicLLM(client_factory=lambda key, c=cliente: c)
+        if exc:
+            with pytest.raises(exc):
+                await llm.decidir("i", {}, Resp)
+        else:
+            await llm.decidir("i", {}, Resp)
+        assert estado["cerrado"]

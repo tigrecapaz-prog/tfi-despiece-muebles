@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from pathlib import Path
 from typing import Any, Callable, Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -142,6 +143,8 @@ class AnthropicLLM(_LLMReal):
 
 def crear_llm_desde_env(trazador: Trazador | None = None) -> LLM:
     proveedor = os.getenv("LLM_PROVIDER", "gemini").lower().strip()
+    if trazador is None:
+        trazador = Trazador(Path(os.getenv("TRACES_DIR", "traces")))
     if proveedor == "gemini":
         return GeminiLLM(trazador=trazador)
     if proveedor == "anthropic":
