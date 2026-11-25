@@ -52,3 +52,30 @@ def test_plano_svg_contiene_cada_pieza():
     assert "794 × 394" in svg
     assert 'viewBox="0 0 2750 1830"' in svg
     assert "Placa 1 · BL" in svg
+
+
+def test_formato_numerico_fijo():
+    from src.tools.exportar import _num
+    assert _num(1234.567) == "1234,57"
+    assert _num(1234567.5) == "1234567,5"
+    assert _num(0.1 + 0.2) == "0,3"
+    assert _num(764.0000001) == "764"
+    assert _num(0.00001) == "0"
+    import pytest
+    with pytest.raises(ValueError):
+        _num(float("nan"))
+
+
+def test_svg_con_punto_decimal():
+    import re
+    placa = PlacaUsada(material="BL", numero=1, largo=2750, ancho=1830, aprovechamiento=0.1, ubicaciones=[
+        Ubicacion(designacion="x", x=10, y=10, largo=795, ancho=395, rotada=False)])
+    svg = plano_svg(placa)
+    assert 'x="407.5"' in svg  # centro del texto: 10 + 397.5
+    assert not re.search(r'="[^"]*,[^"]*"', svg)
+    assert "795 × 395" in svg
+
+
+def test_punto_y_coma_en_designacion_se_entrecomilla():
+    csv = exportar_planilla_csv([puerta(designacion="a;b")], 2)
+    assert csv.splitlines()[1].startswith('1;"a;b";2;')
