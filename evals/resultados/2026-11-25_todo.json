@@ -1,0 +1,353 @@
+{
+ "modo": "todo",
+ "llm": "fake",
+ "fecha": "2026-11-25",
+ "despiece": {
+  "n_casos": 17,
+  "exactitud_piezas": 1.0,
+  "exactitud_cantos": 1.0,
+  "exactitud_piezas_golden": 1.0,
+  "placas_vs_cota": {
+   "placas": 43,
+   "cota": 40,
+   "exceso": 3,
+   "razon": 1.075
+  },
+  "casos_calculados": 17,
+  "casos": [
+   {
+    "id": "G01_cocina_bajo_800_puertas",
+    "derivado_del_motor": false,
+    "estado": "pendiente_confirmacion",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "G02_cocina_bajo_600_cajones",
+    "derivado_del_motor": false,
+    "estado": "pendiente_confirmacion",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "G03_placard_corredizas_1800",
+    "derivado_del_motor": false,
+    "estado": "pendiente_confirmacion",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 3
+   },
+   {
+    "id": "G04_placard_batiente_1200",
+    "derivado_del_motor": false,
+    "estado": "pendiente_confirmacion",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 3
+   },
+   {
+    "id": "G05_vanitory_1200_gola",
+    "derivado_del_motor": false,
+    "estado": "pendiente_confirmacion",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "G06_bajo_1500_gola_dos_modulos",
+    "derivado_del_motor": false,
+    "estado": "pendiente_confirmacion",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 2
+   },
+   {
+    "id": "S01_bajo_300_una_puerta",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S02_bajo_400_puerta_estante",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S03_bajo_450_cajones_oculta",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S04_bajo_500_dos_cajones",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S05_bajo_700_gola",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S06_bajo_900_dos_puertas",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S07_bajo_1500_mixto_matrix",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 3
+   },
+   {
+    "id": "S08_placard_corredizas_2400_barral",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 5,
+    "cota": 4
+   },
+   {
+    "id": "S09_placard_batiente_1500_cajones",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 3
+   },
+   {
+    "id": "S10_vanitory_900_puertas",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S11_placard_corredizas_900",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 2
+   }
+  ],
+  "errores_tools": {
+   "llamadas": 34,
+   "fallidas": 0,
+   "por_tool": {},
+   "tasa": 0.0
+  }
+ },
+ "conversacion": {
+  "n_conversaciones": 10,
+  "task_success": 1.0,
+  "turnos_promedio": 2.1,
+  "latencia_ms": {
+   "fuente": "turno (bucle del agente)",
+   "p50": 18.5,
+   "p95": 21.699999999999996,
+   "n": 12
+  },
+  "latencia_turno_ms": {
+   "p50": 18.5,
+   "p95": 21.699999999999996,
+   "n": 12
+  },
+  "tokens": {
+   "input": 0,
+   "output": 0,
+   "llamadas": 0
+  },
+  "errores_tools": {
+   "llamadas": 37,
+   "fallidas": 1,
+   "por_tool": {
+    "calcular_despiece": 1
+   },
+   "tasa": 0.02702702702702703
+  },
+  "errores_llm": 0,
+  "conversaciones": [
+   {
+    "id": "C01_bajo_aprobar",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 2,
+    "error": null
+   },
+   {
+    "id": "C02_medidas_en_cm",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 2,
+    "error": null
+   },
+   {
+    "id": "C03_modificar",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 3,
+    "error": null
+   },
+   {
+    "id": "C04_rechazar",
+    "exito": true,
+    "estado_final": "descartado",
+    "estado_esperado": "descartado",
+    "espec_ok": true,
+    "interacciones": 2,
+    "error": null
+   },
+   {
+    "id": "C05_placard_corredizas",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 2,
+    "error": null
+   },
+   {
+    "id": "C06_placard_batiente",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 2,
+    "error": null
+   },
+   {
+    "id": "C07_vanitory_gola",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 2,
+    "error": null
+   },
+   {
+    "id": "C08_multiturno",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 3,
+    "error": null
+   },
+   {
+    "id": "C09_error_de_tool_y_correccion",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 2,
+    "error": null
+   },
+   {
+    "id": "C10_consulta_catalogo",
+    "exito": true,
+    "estado_final": "conversando",
+    "estado_esperado": "conversando",
+    "espec_ok": true,
+    "interacciones": 1,
+    "error": null
+   }
+  ]
+ },
+ "costo_estimado_usd": null
+}

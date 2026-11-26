@@ -1,0 +1,2331 @@
+{
+ "version": 1,
+ "unidades": "mm",
+ "convencion": "largo/ancho finales; cantos l1,l2 (a lo largo del largo, descuentan del ancho) y a1,a2 (descuentan del largo); largo_corte/ancho_corte con 2 mm por lado con canto",
+ "casos": [
+  {
+   "id": "G01_cocina_bajo_800_puertas",
+   "descripcion": "Bajo de cocina 800 x 900 x 600, 2 puertas y 1 estante",
+   "fuente": "data/referencias/cocina listado.csv: modulo de 800 con 2 puertas (laterales, puerta 2, refuerzos, fondo 5)",
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 800,
+    "alto_total": 900,
+    "profundidad": 600,
+    "modulos": [
+     {
+      "ancho": 800,
+      "frente": "puertas",
+      "n_puertas": 2,
+      "estante": true,
+      "bisagra": "BIS-35-SUP"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "tirador"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 800,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 764,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 764,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 764,
+     "ancho": 80,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 764,
+     "ancho_corte": 80
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 764,
+     "ancho": 40,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 764,
+     "ancho_corte": 40
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800,
+     "ancho": 800,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800,
+     "ancho_corte": 800
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 2,
+     "largo": 798,
+     "ancho": 398,
+     "espesor": 18,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 794,
+     "ancho_corte": 394
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 1,
+     "largo": 762,
+     "ancho": 580,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 762,
+     "ancho_corte": 578
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 800,
+     "ancho": 100,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 800,
+     "ancho_corte": 100
+    }
+   ],
+   "estado": "pendiente_confirmacion",
+   "derivado_del_motor": false
+  },
+  {
+   "id": "G02_cocina_bajo_600_cajones",
+   "descripcion": "Bajo de cocina 600 x 900 x 600 con 3 cajones (200, 296 y 296) y correderas telescopicas",
+   "fuente": "data/referencias/cocina listado.csv: cajonera de 600 (frente cajon 598, lateral cajon 550, frente cajon 502, fondo cajones)",
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 600,
+    "alto_total": 900,
+    "profundidad": 600,
+    "modulos": [
+     {
+      "ancho": 600,
+      "frente": "cajones",
+      "alturas_cajones": [
+       200,
+       296,
+       296
+      ],
+      "corredera": "TEL-GEN"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "tirador"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 800,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 564,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 564,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 564,
+     "ancho": 80,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 564,
+     "ancho_corte": 80
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 564,
+     "ancho": 40,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 564,
+     "ancho_corte": 40
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800,
+     "ancho": 600,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800,
+     "ancho_corte": 600
+    },
+    {
+     "designacion": "frente cajón",
+     "cantidad": 1,
+     "largo": 598,
+     "ancho": 200,
+     "espesor": 18,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 594,
+     "ancho_corte": 196
+    },
+    {
+     "designacion": "frente cajón",
+     "cantidad": 2,
+     "largo": 598,
+     "ancho": 296,
+     "espesor": 18,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 594,
+     "ancho_corte": 292
+    },
+    {
+     "designacion": "lateral cajón",
+     "cantidad": 2,
+     "largo": 550,
+     "ancho": 180,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 550,
+     "ancho_corte": 180
+    },
+    {
+     "designacion": "lateral cajón",
+     "cantidad": 4,
+     "largo": 550,
+     "ancho": 276,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 550,
+     "ancho_corte": 276
+    },
+    {
+     "designacion": "frente interior cajón",
+     "cantidad": 2,
+     "largo": 502,
+     "ancho": 180,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 502,
+     "ancho_corte": 180
+    },
+    {
+     "designacion": "frente interior cajón",
+     "cantidad": 4,
+     "largo": 502,
+     "ancho": 276,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 502,
+     "ancho_corte": 276
+    },
+    {
+     "designacion": "fondo cajón",
+     "cantidad": 3,
+     "largo": 510,
+     "ancho": 522,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 510,
+     "ancho_corte": 522
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 600,
+     "ancho": 100,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 600,
+     "ancho_corte": 100
+    }
+   ],
+   "estado": "pendiente_confirmacion",
+   "derivado_del_motor": false
+  },
+  {
+   "id": "G03_placard_corredizas_1800",
+   "descripcion": "Placard 1800 x 2600 x 560, 2 hojas corredizas, baulera, 2 cuerpos (3 y 2 estantes)",
+   "fuente": "data/referencias/Placares habitaciones consolidado.xlsx: laterales 2582x560, divisor 2582x480, tapa baulera, piso baulera, estantes, puertas",
+   "espec": {
+    "tipo": "placard",
+    "ancho_total": 1800,
+    "alto_total": 2600,
+    "profundidad": 560,
+    "puertas": "corredizas",
+    "n_hojas": 2,
+    "kit_corrediza": "KIT-CORR-GEN",
+    "baulera": true,
+    "piso": false,
+    "cuerpos": [
+     {
+      "estantes": 3
+     },
+     {
+      "estantes": 2
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18"
+   },
+   "esperado": [
+    {
+     "designacion": "tapa superior",
+     "cantidad": 1,
+     "largo": 1800,
+     "ancho": 560,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 1800,
+     "ancho_corte": 558
+    },
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 2582,
+     "ancho": 560,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2582,
+     "ancho_corte": 558
+    },
+    {
+     "designacion": "divisor",
+     "cantidad": 1,
+     "largo": 2582,
+     "ancho": 480,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2582,
+     "ancho_corte": 478
+    },
+    {
+     "designacion": "piso baulera",
+     "cantidad": 2,
+     "largo": 873,
+     "ancho": 480,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 873,
+     "ancho_corte": 478
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 5,
+     "largo": 873,
+     "ancho": 480,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 873,
+     "ancho_corte": 478
+    },
+    {
+     "designacion": "hoja corrediza",
+     "cantidad": 2,
+     "largo": 899.5,
+     "ancho": 2552,
+     "espesor": 18,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 895.5,
+     "ancho_corte": 2548
+    }
+   ],
+   "estado": "pendiente_confirmacion",
+   "derivado_del_motor": false
+  },
+  {
+   "id": "G04_placard_batiente_1200",
+   "descripcion": "Placard 1200 x 2400 x 600, 2 puertas batientes, sin baulera, con piso, 2 cuerpos (2 y 3 estantes)",
+   "fuente": "data/referencias/Placares habitaciones consolidado.xlsx: placard de 2 cuerpos (laterales, divisor, estantes); variante batiente con las reglas confirmadas",
+   "espec": {
+    "tipo": "placard",
+    "ancho_total": 1200,
+    "alto_total": 2400,
+    "profundidad": 600,
+    "puertas": "batientes",
+    "n_hojas": 2,
+    "bisagra": "BIS-35-SUP",
+    "baulera": false,
+    "piso": true,
+    "cuerpos": [
+     {
+      "estantes": 2
+     },
+     {
+      "estantes": 3
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 2400,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2400,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "techo",
+     "cantidad": 1,
+     "largo": 1164,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 1164,
+     "ancho_corte": 600
+    },
+    {
+     "designacion": "divisor",
+     "cantidad": 1,
+     "largo": 2364,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2364,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "piso inferior",
+     "cantidad": 2,
+     "largo": 573,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 573,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 5,
+     "largo": 573,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 573,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 2,
+     "largo": 2398,
+     "ancho": 598,
+     "espesor": 18,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 2394,
+     "ancho_corte": 594
+    }
+   ],
+   "estado": "pendiente_confirmacion",
+   "derivado_del_motor": false
+  },
+  {
+   "id": "G05_vanitory_1200_gola",
+   "descripcion": "Vanitory 1200 x 810 x 570 con gola de melamina y 1 cajon de 342 (frente visible 280)",
+   "fuente": "data/referencias/cortes vanitory habitacion ppal.xlsx: piso 1164x570, soporte sup 1164x100/50, gola inferior 1164x62, lateral 710x570, lateral cajon 500x200",
+   "espec": {
+    "tipo": "vanitory",
+    "ancho_total": 1200,
+    "alto_total": 810,
+    "profundidad": 570,
+    "modulos": [
+     {
+      "ancho": 1200,
+      "frente": "cajones",
+      "alturas_cajones": [
+       342
+      ],
+      "corredera": "TEL-GEN"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "gola_melamina"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 710,
+     "ancho": 570,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 710,
+     "ancho_corte": 568
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 1164,
+     "ancho": 570,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 1164,
+     "ancho_corte": 568
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 1164,
+     "ancho": 80,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 1164,
+     "ancho_corte": 80
+    },
+    {
+     "designacion": "gola horizontal",
+     "cantidad": 1,
+     "largo": 1164,
+     "ancho": 50,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 1164,
+     "ancho_corte": 50
+    },
+    {
+     "designacion": "gola vertical",
+     "cantidad": 1,
+     "largo": 1164,
+     "ancho": 62,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 1164,
+     "ancho_corte": 62
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 710,
+     "ancho": 1200,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 710,
+     "ancho_corte": 1200
+    },
+    {
+     "designacion": "frente cajón",
+     "cantidad": 1,
+     "largo": 1198,
+     "ancho": 280,
+     "espesor": 18,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 1194,
+     "ancho_corte": 276
+    },
+    {
+     "designacion": "lateral cajón",
+     "cantidad": 2,
+     "largo": 550,
+     "ancho": 260,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 550,
+     "ancho_corte": 260
+    },
+    {
+     "designacion": "frente interior cajón",
+     "cantidad": 2,
+     "largo": 1102,
+     "ancho": 260,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 1102,
+     "ancho_corte": 260
+    },
+    {
+     "designacion": "fondo cajón",
+     "cantidad": 1,
+     "largo": 1110,
+     "ancho": 522,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 1110,
+     "ancho_corte": 522
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 1200,
+     "ancho": 100,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 1200,
+     "ancho_corte": 100
+    }
+   ],
+   "estado": "pendiente_confirmacion",
+   "derivado_del_motor": false
+  },
+  {
+   "id": "G06_bajo_1500_gola_dos_modulos",
+   "descripcion": "Bajo 1500 x 900 x 600 con gola de melamina: modulo de 900 (2 puertas) y modulo de 600 (1 puerta)",
+   "fuente": "data/referencias/cocina listado.csv: puertas de 798 de alto y gola; combinacion de modulos de 900 y 600",
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 1500,
+    "alto_total": 900,
+    "profundidad": 600,
+    "modulos": [
+     {
+      "ancho": 900,
+      "frente": "puertas",
+      "n_puertas": 2,
+      "estante": false,
+      "bisagra": "BIS-35-SUP"
+     },
+     {
+      "ancho": 600,
+      "frente": "puertas",
+      "n_puertas": 1,
+      "estante": false,
+      "bisagra": "BIS-35-SUP"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "gola_melamina"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 4,
+     "largo": 800,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 864,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 864,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 864,
+     "ancho": 80,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 864,
+     "ancho_corte": 80
+    },
+    {
+     "designacion": "gola horizontal",
+     "cantidad": 1,
+     "largo": 864,
+     "ancho": 50,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 864,
+     "ancho_corte": 50
+    },
+    {
+     "designacion": "gola vertical",
+     "cantidad": 1,
+     "largo": 864,
+     "ancho": 62,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 864,
+     "ancho_corte": 62
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800,
+     "ancho": 900,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800,
+     "ancho_corte": 900
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 2,
+     "largo": 736,
+     "ancho": 448,
+     "espesor": 18,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 732,
+     "ancho_corte": 444
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 900,
+     "ancho": 100,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 900,
+     "ancho_corte": 100
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 564,
+     "ancho": 600,
+     "espesor": 18,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 564,
+     "ancho_corte": 598
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 564,
+     "ancho": 80,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 564,
+     "ancho_corte": 80
+    },
+    {
+     "designacion": "gola horizontal",
+     "cantidad": 1,
+     "largo": 564,
+     "ancho": 50,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 564,
+     "ancho_corte": 50
+    },
+    {
+     "designacion": "gola vertical",
+     "cantidad": 1,
+     "largo": 564,
+     "ancho": 62,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 564,
+     "ancho_corte": 62
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800,
+     "ancho": 600,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800,
+     "ancho_corte": 600
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 1,
+     "largo": 736,
+     "ancho": 598,
+     "espesor": 18,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 732,
+     "ancho_corte": 594
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 600,
+     "ancho": 100,
+     "espesor": 18,
+     "cantos": [],
+     "largo_corte": 600,
+     "ancho_corte": 100
+    }
+   ],
+   "estado": "pendiente_confirmacion",
+   "derivado_del_motor": false
+  },
+  {
+   "id": "S01_bajo_300_una_puerta",
+   "descripcion": "Bajo 300 x 900 x 560, 1 puerta",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 300,
+    "alto_total": 900,
+    "profundidad": 560,
+    "modulos": [
+     {
+      "ancho": 300,
+      "frente": "puertas",
+      "n_puertas": 1,
+      "estante": false,
+      "bisagra": "BIS-35-SUP"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "tirador"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 800.0,
+     "ancho": 560.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800.0,
+     "ancho_corte": 558.0
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 264.0,
+     "ancho": 560.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 264.0,
+     "ancho_corte": 558.0
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 264.0,
+     "ancho": 80.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 264.0,
+     "ancho_corte": 80.0
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 264.0,
+     "ancho": 40.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 264.0,
+     "ancho_corte": 40.0
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800.0,
+     "ancho": 300.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800.0,
+     "ancho_corte": 300.0
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 1,
+     "largo": 798.0,
+     "ancho": 298.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 794.0,
+     "ancho_corte": 294.0
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 300.0,
+     "ancho": 100.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 300.0,
+     "ancho_corte": 100.0
+    }
+   ]
+  },
+  {
+   "id": "S02_bajo_400_puerta_estante",
+   "descripcion": "Bajo 400 x 900 x 600, 1 puerta y estante",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 400,
+    "alto_total": 900,
+    "profundidad": 600,
+    "modulos": [
+     {
+      "ancho": 400,
+      "frente": "puertas",
+      "n_puertas": 1,
+      "estante": true,
+      "bisagra": "BIS-35-SUP"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "tirador"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 800.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 364.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 364.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 364.0,
+     "ancho": 80.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 364.0,
+     "ancho_corte": 80.0
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 364.0,
+     "ancho": 40.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 364.0,
+     "ancho_corte": 40.0
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800.0,
+     "ancho": 400.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800.0,
+     "ancho_corte": 400.0
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 1,
+     "largo": 798.0,
+     "ancho": 398.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 794.0,
+     "ancho_corte": 394.0
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 1,
+     "largo": 362.0,
+     "ancho": 580.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 362.0,
+     "ancho_corte": 578.0
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 400.0,
+     "ancho": 100.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 400.0,
+     "ancho_corte": 100.0
+    }
+   ]
+  },
+  {
+   "id": "S03_bajo_450_cajones_oculta",
+   "descripcion": "Bajo 450 x 900 x 600, 3 cajones de 150 con corredera oculta",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 450,
+    "alto_total": 900,
+    "profundidad": 600,
+    "modulos": [
+     {
+      "ancho": 450,
+      "frente": "cajones",
+      "alturas_cajones": [
+       150,
+       150,
+       150
+      ],
+      "corredera": "HET-QUADRO-V6"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "tirador"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 800.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 414.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 414.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 414.0,
+     "ancho": 80.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 414.0,
+     "ancho_corte": 80.0
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 414.0,
+     "ancho": 40.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 414.0,
+     "ancho_corte": 40.0
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800.0,
+     "ancho": 450.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800.0,
+     "ancho_corte": 450.0
+    },
+    {
+     "designacion": "frente cajón",
+     "cantidad": 3,
+     "largo": 448.0,
+     "ancho": 150.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 444.0,
+     "ancho_corte": 146.0
+    },
+    {
+     "designacion": "lateral cajón",
+     "cantidad": 6,
+     "largo": 550.0,
+     "ancho": 130.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 550.0,
+     "ancho_corte": 130.0
+    },
+    {
+     "designacion": "frente interior cajón",
+     "cantidad": 6,
+     "largo": 357.0,
+     "ancho": 130.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 357.0,
+     "ancho_corte": 130.0
+    },
+    {
+     "designacion": "fondo cajón",
+     "cantidad": 3,
+     "largo": 365.0,
+     "ancho": 522.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 365.0,
+     "ancho_corte": 522.0
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 450.0,
+     "ancho": 100.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 450.0,
+     "ancho_corte": 100.0
+    }
+   ]
+  },
+  {
+   "id": "S04_bajo_500_dos_cajones",
+   "descripcion": "Bajo 500 x 900 x 600, 2 cajones (200 y 300) telescopica",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 500,
+    "alto_total": 900,
+    "profundidad": 600,
+    "modulos": [
+     {
+      "ancho": 500,
+      "frente": "cajones",
+      "alturas_cajones": [
+       200,
+       300
+      ],
+      "corredera": "TEL-GEN"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "tirador"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 800.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 464.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 464.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 464.0,
+     "ancho": 80.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 464.0,
+     "ancho_corte": 80.0
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 464.0,
+     "ancho": 40.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 464.0,
+     "ancho_corte": 40.0
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800.0,
+     "ancho": 500.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800.0,
+     "ancho_corte": 500.0
+    },
+    {
+     "designacion": "frente cajón",
+     "cantidad": 1,
+     "largo": 498.0,
+     "ancho": 200.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 494.0,
+     "ancho_corte": 196.0
+    },
+    {
+     "designacion": "lateral cajón",
+     "cantidad": 2,
+     "largo": 550.0,
+     "ancho": 180.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 550.0,
+     "ancho_corte": 180.0
+    },
+    {
+     "designacion": "frente interior cajón",
+     "cantidad": 2,
+     "largo": 402.0,
+     "ancho": 180.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 402.0,
+     "ancho_corte": 180.0
+    },
+    {
+     "designacion": "fondo cajón",
+     "cantidad": 2,
+     "largo": 410.0,
+     "ancho": 522.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 410.0,
+     "ancho_corte": 522.0
+    },
+    {
+     "designacion": "frente cajón",
+     "cantidad": 1,
+     "largo": 498.0,
+     "ancho": 300.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 494.0,
+     "ancho_corte": 296.0
+    },
+    {
+     "designacion": "lateral cajón",
+     "cantidad": 2,
+     "largo": 550.0,
+     "ancho": 280.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 550.0,
+     "ancho_corte": 280.0
+    },
+    {
+     "designacion": "frente interior cajón",
+     "cantidad": 2,
+     "largo": 402.0,
+     "ancho": 280.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 402.0,
+     "ancho_corte": 280.0
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 500.0,
+     "ancho": 100.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 500.0,
+     "ancho_corte": 100.0
+    }
+   ]
+  },
+  {
+   "id": "S05_bajo_700_gola",
+   "descripcion": "Bajo 700 x 900 x 600, 2 puertas con estante y gola de melamina",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 700,
+    "alto_total": 900,
+    "profundidad": 600,
+    "modulos": [
+     {
+      "ancho": 700,
+      "frente": "puertas",
+      "n_puertas": 2,
+      "estante": true,
+      "bisagra": "BIS-35-SUP"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "gola_melamina"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 800.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 664.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 664.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 664.0,
+     "ancho": 80.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 664.0,
+     "ancho_corte": 80.0
+    },
+    {
+     "designacion": "gola horizontal",
+     "cantidad": 1,
+     "largo": 664.0,
+     "ancho": 50.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 664.0,
+     "ancho_corte": 50.0
+    },
+    {
+     "designacion": "gola vertical",
+     "cantidad": 1,
+     "largo": 664.0,
+     "ancho": 62.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 664.0,
+     "ancho_corte": 62.0
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800.0,
+     "ancho": 700.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800.0,
+     "ancho_corte": 700.0
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 2,
+     "largo": 736.0,
+     "ancho": 348.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 732.0,
+     "ancho_corte": 344.0
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 1,
+     "largo": 662.0,
+     "ancho": 580.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 662.0,
+     "ancho_corte": 578.0
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 700.0,
+     "ancho": 100.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 700.0,
+     "ancho_corte": 100.0
+    }
+   ]
+  },
+  {
+   "id": "S06_bajo_900_dos_puertas",
+   "descripcion": "Bajo 900 x 900 x 600, 2 puertas y estante",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 900,
+    "alto_total": 900,
+    "profundidad": 600,
+    "modulos": [
+     {
+      "ancho": 900,
+      "frente": "puertas",
+      "n_puertas": 2,
+      "estante": true,
+      "bisagra": "BIS-35-SUP"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "tirador"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 800.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 864.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 864.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 864.0,
+     "ancho": 80.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 864.0,
+     "ancho_corte": 80.0
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 864.0,
+     "ancho": 40.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 864.0,
+     "ancho_corte": 40.0
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800.0,
+     "ancho": 900.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800.0,
+     "ancho_corte": 900.0
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 2,
+     "largo": 798.0,
+     "ancho": 448.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 794.0,
+     "ancho_corte": 444.0
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 1,
+     "largo": 862.0,
+     "ancho": 580.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 862.0,
+     "ancho_corte": 578.0
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 900.0,
+     "ancho": 100.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 900.0,
+     "ancho_corte": 100.0
+    }
+   ]
+  },
+  {
+   "id": "S07_bajo_1500_mixto_matrix",
+   "descripcion": "Bajo 1500 x 900 x 600: 900 con 2 puertas y 600 con 2 cajones Matrix Box",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "bajo_mesada",
+    "ancho_total": 1500,
+    "alto_total": 900,
+    "profundidad": 600,
+    "modulos": [
+     {
+      "ancho": 900,
+      "frente": "puertas",
+      "n_puertas": 2,
+      "estante": false,
+      "bisagra": "BIS-35-SUP"
+     },
+     {
+      "ancho": 600,
+      "frente": "cajones",
+      "alturas_cajones": [
+       300,
+       300
+      ],
+      "corredera": "HAF-MATRIX-S"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "tirador"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 4,
+     "largo": 800.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 800.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 864.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 864.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 864.0,
+     "ancho": 80.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 864.0,
+     "ancho_corte": 80.0
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 864.0,
+     "ancho": 40.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 864.0,
+     "ancho_corte": 40.0
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800.0,
+     "ancho": 900.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800.0,
+     "ancho_corte": 900.0
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 2,
+     "largo": 798.0,
+     "ancho": 448.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 794.0,
+     "ancho_corte": 444.0
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 900.0,
+     "ancho": 100.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 900.0,
+     "ancho_corte": 100.0
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 564.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 564.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 564.0,
+     "ancho": 80.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 564.0,
+     "ancho_corte": 80.0
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 564.0,
+     "ancho": 40.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 564.0,
+     "ancho_corte": 40.0
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 800.0,
+     "ancho": 600.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 800.0,
+     "ancho_corte": 600.0
+    },
+    {
+     "designacion": "frente cajón",
+     "cantidad": 2,
+     "largo": 598.0,
+     "ancho": 300.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 594.0,
+     "ancho_corte": 296.0
+    },
+    {
+     "designacion": "lateral cajón",
+     "cantidad": 4,
+     "largo": 550.0,
+     "ancho": 280.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 550.0,
+     "ancho_corte": 280.0
+    },
+    {
+     "designacion": "frente interior cajón",
+     "cantidad": 4,
+     "largo": 453.0,
+     "ancho": 280.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 453.0,
+     "ancho_corte": 280.0
+    },
+    {
+     "designacion": "fondo cajón",
+     "cantidad": 2,
+     "largo": 461.0,
+     "ancho": 522.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 461.0,
+     "ancho_corte": 522.0
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 600.0,
+     "ancho": 100.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 600.0,
+     "ancho_corte": 100.0
+    }
+   ]
+  },
+  {
+   "id": "S08_placard_corredizas_2400_barral",
+   "descripcion": "Placard 2400 x 2400 x 600, 3 hojas corredizas, 3 cuerpos (uno con barral)",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "placard",
+    "ancho_total": 2400,
+    "alto_total": 2400,
+    "profundidad": 600,
+    "puertas": "corredizas",
+    "n_hojas": 3,
+    "kit_corrediza": "KIT-CORR-GEN",
+    "baulera": true,
+    "piso": false,
+    "cuerpos": [
+     {
+      "estantes": 2
+     },
+     {
+      "barral": true
+     },
+     {
+      "estantes": 3
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18"
+   },
+   "esperado": [
+    {
+     "designacion": "tapa superior",
+     "cantidad": 1,
+     "largo": 2400.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2400.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 2382.0,
+     "ancho": 600.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2382.0,
+     "ancho_corte": 598.0
+    },
+    {
+     "designacion": "divisor",
+     "cantidad": 2,
+     "largo": 2382.0,
+     "ancho": 520.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2382.0,
+     "ancho_corte": 518.0
+    },
+    {
+     "designacion": "piso baulera",
+     "cantidad": 3,
+     "largo": 776.0,
+     "ancho": 520.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 776.0,
+     "ancho_corte": 518.0
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 5,
+     "largo": 776.0,
+     "ancho": 520.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 776.0,
+     "ancho_corte": 518.0
+    },
+    {
+     "designacion": "hoja corrediza",
+     "cantidad": 3,
+     "largo": 811.3333333333334,
+     "ancho": 2352.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 807.3333333333334,
+     "ancho_corte": 2348.0
+    }
+   ]
+  },
+  {
+   "id": "S09_placard_batiente_1500_cajones",
+   "descripcion": "Placard 1500 x 2400 x 560, 3 puertas batientes, 2 cuerpos (el segundo con 2 cajones)",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "placard",
+    "ancho_total": 1500,
+    "alto_total": 2400,
+    "profundidad": 560,
+    "puertas": "batientes",
+    "n_hojas": 3,
+    "bisagra": "BIS-35-SUP",
+    "baulera": true,
+    "piso": false,
+    "cuerpos": [
+     {
+      "estantes": 3
+     },
+     {
+      "alturas_cajones": [
+       150,
+       150
+      ],
+      "corredera": "TEL-GEN",
+      "estantes": 1
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18"
+   },
+   "esperado": [
+    {
+     "designacion": "tapa superior",
+     "cantidad": 1,
+     "largo": 1500.0,
+     "ancho": 560.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 1500.0,
+     "ancho_corte": 558.0
+    },
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 2382.0,
+     "ancho": 560.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2382.0,
+     "ancho_corte": 558.0
+    },
+    {
+     "designacion": "divisor",
+     "cantidad": 1,
+     "largo": 2382.0,
+     "ancho": 560.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2382.0,
+     "ancho_corte": 558.0
+    },
+    {
+     "designacion": "piso baulera",
+     "cantidad": 2,
+     "largo": 723.0,
+     "ancho": 560.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 723.0,
+     "ancho_corte": 558.0
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 4,
+     "largo": 723.0,
+     "ancho": 560.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 723.0,
+     "ancho_corte": 558.0
+    },
+    {
+     "designacion": "frente cajón",
+     "cantidad": 2,
+     "largo": 719.0,
+     "ancho": 150.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 715.0,
+     "ancho_corte": 146.0
+    },
+    {
+     "designacion": "lateral cajón",
+     "cantidad": 4,
+     "largo": 550.0,
+     "ancho": 130.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 550.0,
+     "ancho_corte": 130.0
+    },
+    {
+     "designacion": "frente interior cajón",
+     "cantidad": 4,
+     "largo": 661.0,
+     "ancho": 130.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 661.0,
+     "ancho_corte": 130.0
+    },
+    {
+     "designacion": "fondo cajón",
+     "cantidad": 2,
+     "largo": 669.0,
+     "ancho": 522.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 669.0,
+     "ancho_corte": 522.0
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 3,
+     "largo": 2398.0,
+     "ancho": 498.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 2394.0,
+     "ancho_corte": 494.0
+    }
+   ]
+  },
+  {
+   "id": "S10_vanitory_900_puertas",
+   "descripcion": "Vanitory 900 x 800 x 460, 2 puertas y estante",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "vanitory",
+    "ancho_total": 900,
+    "alto_total": 800,
+    "profundidad": 460,
+    "modulos": [
+     {
+      "ancho": 900,
+      "frente": "puertas",
+      "n_puertas": 2,
+      "estante": true,
+      "bisagra": "BIS-35-SUP"
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18",
+    "tirador": "tirador"
+   },
+   "esperado": [
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 700.0,
+     "ancho": 460.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 700.0,
+     "ancho_corte": 458.0
+    },
+    {
+     "designacion": "piso",
+     "cantidad": 1,
+     "largo": 864.0,
+     "ancho": 460.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 864.0,
+     "ancho_corte": 458.0
+    },
+    {
+     "designacion": "travesaño superior",
+     "cantidad": 2,
+     "largo": 864.0,
+     "ancho": 80.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 864.0,
+     "ancho_corte": 80.0
+    },
+    {
+     "designacion": "travesaño frontal",
+     "cantidad": 1,
+     "largo": 864.0,
+     "ancho": 40.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 864.0,
+     "ancho_corte": 40.0
+    },
+    {
+     "designacion": "fondo",
+     "cantidad": 1,
+     "largo": 700.0,
+     "ancho": 900.0,
+     "espesor": 5.5,
+     "cantos": [],
+     "largo_corte": 700.0,
+     "ancho_corte": 900.0
+    },
+    {
+     "designacion": "puerta",
+     "cantidad": 2,
+     "largo": 698.0,
+     "ancho": 448.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 694.0,
+     "ancho_corte": 444.0
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 1,
+     "largo": 862.0,
+     "ancho": 440.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 862.0,
+     "ancho_corte": 438.0
+    },
+    {
+     "designacion": "zócalo",
+     "cantidad": 1,
+     "largo": 900.0,
+     "ancho": 100.0,
+     "espesor": 18.0,
+     "cantos": [],
+     "largo_corte": 900.0,
+     "ancho_corte": 100.0
+    }
+   ]
+  },
+  {
+   "id": "S11_placard_corredizas_900",
+   "descripcion": "Placard 900 x 2600 x 560, 2 hojas corredizas, 1 cuerpo con piso",
+   "fuente": "sintetico (regresion; esperado derivado del motor)",
+   "estado": "sintetico",
+   "derivado_del_motor": true,
+   "espec": {
+    "tipo": "placard",
+    "ancho_total": 900,
+    "alto_total": 2600,
+    "profundidad": 560,
+    "puertas": "corredizas",
+    "n_hojas": 2,
+    "kit_corrediza": "KIT-CORR-GEN",
+    "baulera": true,
+    "piso": true,
+    "cuerpos": [
+     {
+      "estantes": 4
+     }
+    ],
+    "material_cuerpo": "180TXTMDF18",
+    "material_frentes": "180TXTMDF18"
+   },
+   "esperado": [
+    {
+     "designacion": "tapa superior",
+     "cantidad": 1,
+     "largo": 900.0,
+     "ancho": 560.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 900.0,
+     "ancho_corte": 558.0
+    },
+    {
+     "designacion": "lateral",
+     "cantidad": 2,
+     "largo": 2582.0,
+     "ancho": 560.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 2582.0,
+     "ancho_corte": 558.0
+    },
+    {
+     "designacion": "piso baulera",
+     "cantidad": 1,
+     "largo": 864.0,
+     "ancho": 480.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 864.0,
+     "ancho_corte": 478.0
+    },
+    {
+     "designacion": "piso inferior",
+     "cantidad": 1,
+     "largo": 864.0,
+     "ancho": 480.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 864.0,
+     "ancho_corte": 478.0
+    },
+    {
+     "designacion": "estante",
+     "cantidad": 4,
+     "largo": 864.0,
+     "ancho": 480.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1"
+     ],
+     "largo_corte": 864.0,
+     "ancho_corte": 478.0
+    },
+    {
+     "designacion": "hoja corrediza",
+     "cantidad": 2,
+     "largo": 449.5,
+     "ancho": 2552.0,
+     "espesor": 18.0,
+     "cantos": [
+      "l1",
+      "l2",
+      "a1",
+      "a2"
+     ],
+     "largo_corte": 445.5,
+     "ancho_corte": 2548.0
+    }
+   ]
+  }
+ ]
+}

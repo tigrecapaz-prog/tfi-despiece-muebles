@@ -1,0 +1,706 @@
+{
+ "version": 1,
+ "nota": "turnos: 'usuario' = mensaje al chat; 'decision' = respuesta a la revision (aprobar/modificar/rechazar). fake_script = acciones del FakeLLM (solo --llm fake). Con --llm real se usan solo los turnos. esperado.espec es un subconjunto de la espec final (medidas normalizadas a mm).",
+ "conversaciones": [
+  {
+   "id": "C01_bajo_aprobar",
+   "descripcion": "Bajo mesada de 80 cm con 2 puertas, aprobado a la primera",
+   "turnos": [
+    {
+     "usuario": "Quiero un bajo mesada de 80 cm de ancho, 90 de alto y 60 de fondo, con 2 puertas y un estante."
+    },
+    {
+     "decision": "aprobar",
+     "comentario": ""
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "usar_tool",
+     "tool": "seleccionar_mueble",
+     "args": {
+      "tipo": "bajo_mesada"
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "bajo_mesada",
+       "ancho_total": 800,
+       "alto_total": 900,
+       "profundidad": 600,
+       "modulos": [
+        {
+         "ancho": 800,
+         "frente": "puertas",
+         "n_puertas": 2,
+         "estante": true,
+         "bisagra": "BIS-35-SUP"
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "¿Te parece bien así?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "finalizado",
+    "espec": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 800,
+     "alto_total": 900,
+     "profundidad": 600,
+     "modulos": [
+      {
+       "ancho": 800,
+       "frente": "puertas",
+       "n_puertas": 2
+      }
+     ]
+    },
+    "tipo": "bajo_mesada"
+   }
+  },
+  {
+   "id": "C02_medidas_en_cm",
+   "descripcion": "Medidas dadas en centimetros ('120 cm'): el sistema las normaliza a mm",
+   "turnos": [
+    {
+     "usuario": "Necesito un bajo mesada de 120 cm de ancho, 90 cm de alto y 60 cm de fondo, dos módulos de 60 cm con una puerta cada uno."
+    },
+    {
+     "decision": "aprobar",
+     "comentario": ""
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "usar_tool",
+     "tool": "seleccionar_mueble",
+     "args": {
+      "tipo": "bajo_mesada"
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "bajo_mesada",
+       "ancho_total": "120 cm",
+       "alto_total": "90 cm",
+       "profundidad": "60 cm",
+       "modulos": [
+        {
+         "ancho": "60 cm",
+         "frente": "puertas",
+         "n_puertas": 1,
+         "estante": false,
+         "bisagra": "BIS-35-SUP"
+        },
+        {
+         "ancho": "60 cm",
+         "frente": "puertas",
+         "n_puertas": 1,
+         "estante": false,
+         "bisagra": "BIS-35-SUP"
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "¿Te parece bien así?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "finalizado",
+    "espec": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 1200,
+     "alto_total": 900,
+     "profundidad": 600,
+     "modulos": [
+      {
+       "ancho": 600,
+       "n_puertas": 1
+      },
+      {
+       "ancho": 600,
+       "n_puertas": 1
+      }
+     ]
+    },
+    "tipo": "bajo_mesada"
+   }
+  },
+  {
+   "id": "C03_modificar",
+   "descripcion": "El usuario modifica el diseno (de puertas a 3 cajones) y luego aprueba",
+   "turnos": [
+    {
+     "usuario": "Quiero un bajo mesada de 80 cm de ancho, 90 de alto y 60 de fondo con 2 puertas."
+    },
+    {
+     "decision": "modificar",
+     "comentario": "Mejor con 3 cajones en lugar de puertas."
+    },
+    {
+     "decision": "aprobar",
+     "comentario": ""
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "usar_tool",
+     "tool": "seleccionar_mueble",
+     "args": {
+      "tipo": "bajo_mesada"
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "bajo_mesada",
+       "ancho_total": 800,
+       "alto_total": 900,
+       "profundidad": 600,
+       "modulos": [
+        {
+         "ancho": 800,
+         "frente": "puertas",
+         "n_puertas": 2,
+         "estante": false,
+         "bisagra": "BIS-35-SUP"
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "¿Te parece bien así?"
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "bajo_mesada",
+       "ancho_total": 800,
+       "alto_total": 900,
+       "profundidad": 600,
+       "modulos": [
+        {
+         "ancho": 800,
+         "frente": "cajones",
+         "alturas_cajones": [
+          200,
+          250,
+          300
+         ],
+         "corredera": "TEL-GEN"
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "Cambié las puertas por 3 cajones. ¿Está bien?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "finalizado",
+    "espec": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 800,
+     "modulos": [
+      {
+       "ancho": 800,
+       "frente": "cajones",
+       "alturas_cajones": [
+        200,
+        250,
+        300
+       ]
+      }
+     ]
+    },
+    "tipo": "bajo_mesada"
+   }
+  },
+  {
+   "id": "C04_rechazar",
+   "descripcion": "El usuario rechaza el despiece: el proyecto queda descartado",
+   "turnos": [
+    {
+     "usuario": "Quiero un bajo mesada de 80 cm de ancho, 90 de alto y 60 de fondo con 2 puertas."
+    },
+    {
+     "decision": "rechazar",
+     "comentario": ""
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "usar_tool",
+     "tool": "seleccionar_mueble",
+     "args": {
+      "tipo": "bajo_mesada"
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "bajo_mesada",
+       "ancho_total": 800,
+       "alto_total": 900,
+       "profundidad": 600,
+       "modulos": [
+        {
+         "ancho": 800,
+         "frente": "puertas",
+         "n_puertas": 2,
+         "estante": true,
+         "bisagra": "BIS-35-SUP"
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "¿Te parece bien así?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "descartado",
+    "espec": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 800
+    },
+    "tipo": "bajo_mesada"
+   }
+  },
+  {
+   "id": "C05_placard_corredizas",
+   "descripcion": "Placard de 1,80 m con puertas corredizas",
+   "turnos": [
+    {
+     "usuario": "Quiero un placard de 1,80 m de ancho, 2,60 m de alto y 56 cm de fondo, con 2 puertas corredizas y baulera."
+    },
+    {
+     "decision": "aprobar",
+     "comentario": ""
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "usar_tool",
+     "tool": "seleccionar_mueble",
+     "args": {
+      "tipo": "placard"
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "placard",
+       "ancho_total": 1800,
+       "alto_total": 2600,
+       "profundidad": 560,
+       "puertas": "corredizas",
+       "n_hojas": 2,
+       "kit_corrediza": "KIT-CORR-GEN",
+       "baulera": true,
+       "piso": false,
+       "cuerpos": [
+        {
+         "estantes": 3
+        },
+        {
+         "estantes": 2
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "¿Te parece bien así?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "finalizado",
+    "espec": {
+     "tipo": "placard",
+     "ancho_total": 1800,
+     "alto_total": 2600,
+     "profundidad": 560,
+     "puertas": "corredizas",
+     "n_hojas": 2
+    },
+    "tipo": "placard"
+   }
+  },
+  {
+   "id": "C06_placard_batiente",
+   "descripcion": "Placard de 1,20 m con puertas batientes",
+   "turnos": [
+    {
+     "usuario": "Necesito un placard de 1,20 m de ancho, 2,40 m de alto y 60 cm de fondo con dos puertas batientes, sin baulera."
+    },
+    {
+     "decision": "aprobar",
+     "comentario": ""
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "usar_tool",
+     "tool": "seleccionar_mueble",
+     "args": {
+      "tipo": "placard"
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "placard",
+       "ancho_total": 1200,
+       "alto_total": 2400,
+       "profundidad": 600,
+       "puertas": "batientes",
+       "n_hojas": 2,
+       "bisagra": "BIS-35-SUP",
+       "baulera": false,
+       "piso": true,
+       "cuerpos": [
+        {
+         "estantes": 2
+        },
+        {
+         "estantes": 3
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "¿Te parece bien así?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "finalizado",
+    "espec": {
+     "tipo": "placard",
+     "ancho_total": 1200,
+     "alto_total": 2400,
+     "profundidad": 600,
+     "puertas": "batientes",
+     "n_hojas": 2
+    },
+    "tipo": "placard"
+   }
+  },
+  {
+   "id": "C07_vanitory_gola",
+   "descripcion": "Vanitory de 1,20 m con un cajon y gola de melamina",
+   "turnos": [
+    {
+     "usuario": "Quiero un vanitory de 1,20 m de ancho, 81 cm de alto y 57 de fondo, con un cajón grande y sin tiradores (gola)."
+    },
+    {
+     "decision": "aprobar",
+     "comentario": ""
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "usar_tool",
+     "tool": "seleccionar_mueble",
+     "args": {
+      "tipo": "vanitory"
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "vanitory",
+       "ancho_total": 1200,
+       "alto_total": 810,
+       "profundidad": 570,
+       "modulos": [
+        {
+         "ancho": 1200,
+         "frente": "cajones",
+         "alturas_cajones": [
+          342
+         ],
+         "corredera": "TEL-GEN"
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18",
+       "tirador": "gola_melamina"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "¿Te parece bien así?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "finalizado",
+    "espec": {
+     "tipo": "vanitory",
+     "ancho_total": 1200,
+     "alto_total": 810,
+     "profundidad": 570,
+     "tirador": "gola_melamina"
+    },
+    "tipo": "vanitory"
+   }
+  },
+  {
+   "id": "C08_multiturno",
+   "descripcion": "El usuario arranca sin datos; el asistente pregunta y recien en el 2do turno hay diseno",
+   "turnos": [
+    {
+     "usuario": "Hola, quiero hacer un mueble para la cocina."
+    },
+    {
+     "usuario": "Un bajo mesada de 60 cm de ancho, 90 de alto y 60 de fondo, con 3 cajones."
+    },
+    {
+     "decision": "aprobar",
+     "comentario": ""
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "preguntar",
+     "mensaje": "¡Hola! ¿Qué mueble querés armar?"
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "seleccionar_mueble",
+     "args": {
+      "tipo": "bajo_mesada"
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "bajo_mesada",
+       "ancho_total": 600,
+       "alto_total": 900,
+       "profundidad": 600,
+       "modulos": [
+        {
+         "ancho": 600,
+         "frente": "cajones",
+         "alturas_cajones": [
+          200,
+          296,
+          296
+         ],
+         "corredera": "TEL-GEN"
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "¿Te parece bien así?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "finalizado",
+    "espec": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 600,
+     "alto_total": 900,
+     "profundidad": 600,
+     "modulos": [
+      {
+       "ancho": 600,
+       "frente": "cajones",
+       "alturas_cajones": [
+        200,
+        296,
+        296
+       ]
+      }
+     ]
+    },
+    "tipo": "bajo_mesada"
+   }
+  },
+  {
+   "id": "C09_error_de_tool_y_correccion",
+   "descripcion": "Un modulo de 1000 mm supera el maximo: la tool falla y el agente corrige dividiendo en dos",
+   "turnos": [
+    {
+     "usuario": "Quiero un bajo mesada de 100 cm de ancho, 90 de alto y 60 de fondo, un solo módulo con 2 puertas."
+    },
+    {
+     "decision": "aprobar",
+     "comentario": ""
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "usar_tool",
+     "tool": "seleccionar_mueble",
+     "args": {
+      "tipo": "bajo_mesada"
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "bajo_mesada",
+       "ancho_total": 1000,
+       "alto_total": 900,
+       "profundidad": 600,
+       "modulos": [
+        {
+         "ancho": 1000,
+         "frente": "puertas",
+         "n_puertas": 2,
+         "estante": false,
+         "bisagra": "BIS-35-SUP"
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "usar_tool",
+     "tool": "calcular_despiece",
+     "args": {
+      "espec": {
+       "tipo": "bajo_mesada",
+       "ancho_total": 1000,
+       "alto_total": 900,
+       "profundidad": 600,
+       "modulos": [
+        {
+         "ancho": 500,
+         "frente": "puertas",
+         "n_puertas": 1,
+         "estante": false,
+         "bisagra": "BIS-35-SUP"
+        },
+        {
+         "ancho": 500,
+         "frente": "puertas",
+         "n_puertas": 1,
+         "estante": false,
+         "bisagra": "BIS-35-SUP"
+        }
+       ],
+       "material_cuerpo": "180TXTMDF18",
+       "material_frentes": "180TXTMDF18"
+      }
+     }
+    },
+    {
+     "accion": "proponer_revision",
+     "mensaje": "El módulo de 100 cm no es posible; lo dividí en dos de 50 cm. ¿Va?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "finalizado",
+    "espec": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 1000,
+     "alto_total": 900,
+     "profundidad": 600,
+     "modulos": [
+      {
+       "ancho": 500,
+       "n_puertas": 1
+      },
+      {
+       "ancho": 500,
+       "n_puertas": 1
+      }
+     ]
+    },
+    "tipo": "bajo_mesada"
+   }
+  },
+  {
+   "id": "C10_consulta_catalogo",
+   "descripcion": "El usuario solo consulta el catalogo: no se llega a un diseno (estado final conversando)",
+   "turnos": [
+    {
+     "usuario": "¿Qué placas tienen en tonos claros?"
+    }
+   ],
+   "fake_script": [
+    {
+     "accion": "usar_tool",
+     "tool": "buscar_catalogo",
+     "args": {
+      "tipo": "placas",
+      "filtros": {
+       "familia": "liso"
+      }
+     }
+    },
+    {
+     "accion": "preguntar",
+     "mensaje": "Tengo varios lisos claros. ¿Para qué mueble los querés?"
+    }
+   ],
+   "esperado": {
+    "estado_final": "conversando"
+   }
+  }
+ ]
+}

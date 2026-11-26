@@ -1,0 +1,313 @@
+"""Runner de evaluacion: python -m evals.run_eval --modo {despiece,conversacion,todo} --llm {fake,real}.
+
+Escribe <salida>/<fecha>_<modo>.json y <salida>/resumen.md. Las trazas de la corrida van a
+TRACES_DIR/evals (un run_id por caso o conversacion) y de ahi salen latencia, tokens y errores.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import math
+import os
+import tempfile
+import time
+import uuid
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from langgraph.checkpoint.memory import InMemorySaver
+
+from evals.metricas import comparar_piezas, espec_contiene, percentil
+from src.agents.acciones import AccionAgente
+from src.agents.grafo import construir_grafo
+from src.agents.llm import FakeLLM, crear_llm_desde_env
+from src.agents.servicio import ServicioDiseno
+from src.catalogo.repositorio import CatalogoLocal
+from src.despiece.modelos import Pieza
+from src.memory.proyectos import ProyectosRepo
+from src.observabilidad.trazas import Trazador, usar_run_id
+from src.tools.catalogo_mcp import CatalogoLocalAsync
+from src.tools.registro import crear_registro
+
+DATASET = Path(__file__).resolve().parent / "dataset"
+SALIDA = Path(__file__).resolve().parent / "resultados"
+CATALOGO = Path("data/catalogo")
+CLAVES_API = {"gemini": "GEMINI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
+
+
+# ------------------------------------------------------------------------------ trazas
+def _eventos(trazador: Trazador, run_ids: set[str], desde: date) -> list[dict]:
+    hoy = datetime.now(timezone.utc).date()
+    dias = [desde + timedelta(days=i) for i in range((hoy - desde).days + 1)]
+    return [e for d in dias for e in trazador.leer(d) if e.get("run_id") in run_ids]
+
+
+def _metricas_trazas(eventos: list[dict]) -> dict:
+    llm = [e for e in eventos if e["evento"] == "llm_called"]
+    lat_llm = [e["latency_ms"] for e in llm if e.get("latency_ms") is not None]
+    lat_turno = [e["ms"] for e in eventos if e["evento"] == "turno" and e.get("ms") is not None]
+    tools = [e for e in eventos if e["evento"] == "tool"]
+    fallidas = [e for e in tools if not e.get("ok")]
+    por_tool: dict[str, int] = {}
+    for e in fallidas:
+        por_tool[e["tool"]] = por_tool.get(e["tool"], 0) + 1
+    usar_llm = bool(lat_llm)
+    lat = lat_llm if usar_llm else lat_turno
+    return {
+        "latencia_ms": {"fuente": "llm_called" if usar_llm else "turno (bucle del agente)",
+                        "p50": percentil(lat, 50), "p95": percentil(lat, 95), "n": len(lat)},
+        "latencia_turno_ms": {"p50": percentil(lat_turno, 50), "p95": percentil(lat_turno, 95),
+                              "n": len(lat_turno)},
+        "tokens": {"input": sum(e.get("input_tokens") or 0 for e in llm),
+                   "output": sum(e.get("output_tokens") or 0 for e in llm), "llamadas": len(llm)},
+        "errores_tools": {"llamadas": len(tools), "fallidas": len(fallidas), "por_tool": por_tool,
+                          "tasa": len(fallidas) / len(tools) if tools else 0.0},
+        "errores_llm": sum(1 for e in eventos if e["evento"] in ("llm_error", "llm_fallo")),
+    }
+
+
+def costo_estimado(tokens: dict) -> float | None:
+    """USD con PRECIO_INPUT_USD_MTOK / PRECIO_OUTPUT_USD_MTOK (por millon de tokens); None si faltan."""
+    try:
+        pin = float(os.environ["PRECIO_INPUT_USD_MTOK"])
+        pout = float(os.environ["PRECIO_OUTPUT_USD_MTOK"])
+    except (KeyError, ValueError):
+        return None
+    return round(tokens["input"] * pin / 1e6 + tokens["output"] * pout / 1e6, 6)
+
+
+# ------------------------------------------------------------------------------ despiece
+def _media(rs: list[dict], clave: str) -> float | None:
+    return sum(r[clave] for r in rs) / len(rs) if rs else None
+
+
+async def evaluar_despiece(casos: list[dict], registro, catalogo, trazador: Trazador) -> dict:
+    resultados = []
+    ids: set[str] = set()
+    for caso in casos:
+        rid = uuid.uuid4().hex
+        ids.add(rid)
+        with usar_run_id(rid):
+            resultados.append(await _caso_despiece(caso, registro, catalogo, trazador))
+    n = len(resultados)
+    placas = sum(r["placas"] for r in resultados)
+    cota = sum(r["cota"] for r in resultados)
+    return {
+        "n_casos": n,
+        "exactitud_piezas": _media(resultados, "exactitud_piezas") or 0.0,
+        "exactitud_cantos": _media(resultados, "exactitud_cantos") or 0.0,
+        "exactitud_piezas_golden": _media([r for r in resultados if not r["derivado_del_motor"]],
+                                          "exactitud_piezas"),
+        "placas_vs_cota": {"placas": placas, "cota": cota, "exceso": placas - cota,
+                           "razon": placas / cota if cota else None},
+        "casos_calculados": sum(1 for r in resultados if r["calculado"]),
+        "casos": resultados,
+        "_run_ids": ids,
+    }
+
+
+async def _llamar(registro, trazador: Trazador, nombre: str, args: dict, allowed: list[str]):
+    inicio = time.perf_counter()
+    res = await registro.execute(nombre, args, allowed)
+    trazador.registrar("tool", tool=nombre, ok=res.ok, ms=round((time.perf_counter() - inicio) * 1000),
+                       **({} if res.ok else {"error": res.error}))
+    return res
+
+
+async def _caso_despiece(caso: dict, registro, catalogo, trazador: Trazador) -> dict:
+    base = {"id": caso["id"], "derivado_del_motor": caso["derivado_del_motor"],
+            "estado": caso.get("estado"), "calculado": False, "exactitud_piezas": 0.0,
+            "exactitud_cantos": 0.0, "faltantes": [], "sobrantes": [], "placas": 0, "cota": 0}
+    res = await _llamar(registro, trazador, "calcular_despiece", {"espec": caso["espec"]},
+                        ["calcular_despiece"])
+    if not res.ok:
+        return {**base, "error": res.error, "faltantes": caso["esperado"]}
+    piezas = [Pieza.model_validate(p) for p in res.datos["piezas"]]
+    cmp = comparar_piezas(piezas, caso["esperado"])
+    corte = await _llamar(registro, trazador, "optimizar_corte", {"piezas": res.datos["piezas"]},
+                          ["optimizar_corte"])
+    placas = cota = 0
+    if corte.ok:
+        placas = sum(corte.datos["placas_por_material"].values())
+        cota = await _cota_por_area(piezas, catalogo)
+    return {**base, "calculado": True, **cmp, "placas": placas, "cota": cota,
+            **({} if corte.ok else {"error_corte": corte.error})}
+
+
+async def _cota_por_area(piezas: list[Pieza], catalogo, descuento_mm: float = 2) -> int:
+    """Cota inferior de placas: sum(area de corte) / area de la placa, por material, redondeado arriba."""
+    area: dict[str, float] = {}
+    for p in piezas:
+        a = p.largo_corte(descuento_mm) * p.ancho_corte(descuento_mm) * p.cantidad
+        area[p.material] = area.get(p.material, 0.0) + a
+    total = 0
+    for material, a in area.items():
+        placa = await catalogo.obtener_placa(material)
+        total += max(1, math.ceil(a / (placa.largo * placa.ancho) - 1e-9))
+    return total
+
+
+# ------------------------------------------------------------------------------ conversaciones
+def _verificar_clave_real() -> None:
+    proveedor = os.getenv("LLM_PROVIDER", "gemini").lower().strip()
+    var = CLAVES_API.get(proveedor)
+    if var and not os.getenv(var):
+        raise SystemExit(f"Falta {var}: la evaluacion con --llm real necesita la API key de "
+                         f"{proveedor} (configurala en el entorno o en .env). "
+                         "Para una corrida offline usa --llm fake.")
+
+
+async def _correr_conversacion(conv: dict, llm_modo: str, registro, trazador: Trazador,
+                               tmp: Path) -> dict:
+    if llm_modo == "fake":
+        llm = FakeLLM([AccionAgente(**a) for a in conv["fake_script"]])
+    else:
+        llm = crear_llm_desde_env(trazador)
+    grafo = construir_grafo(llm, registro, InMemorySaver(), trazador)
+    servicio = ServicioDiseno(grafo, ProyectosRepo(tmp / f"{conv['id']}.sqlite"))
+    pid, estado, interacciones, error = None, "conversando", 0, None
+    for turno in conv["turnos"]:
+        try:
+            if "usuario" in turno:
+                r = await servicio.chatear(pid, turno["usuario"])
+            elif estado == "esperando_aprobacion":
+                r = await servicio.decidir(pid, turno["decision"], turno.get("comentario", ""))
+            else:
+                error = "decision_sin_revision"
+                break
+            pid, estado = r.proyecto_id, r.estado
+            interacciones += 1
+        except Exception as e:  # noqa: BLE001 - un fallo se registra como conversacion fallida
+            error = f"{type(e).__name__}: {e}"
+            break
+    espec = None
+    if pid:
+        espec = (await grafo.aget_state({"configurable": {"thread_id": pid}})).values.get("espec")
+    esperado = conv["esperado"]
+    espec_ok = espec_contiene(espec, esperado["espec"]) if esperado.get("espec") else True
+    exito = estado == esperado["estado_final"] and espec_ok and error is None
+    return {"id": conv["id"], "exito": exito, "estado_final": estado,
+            "estado_esperado": esperado["estado_final"], "espec_ok": espec_ok,
+            "interacciones": interacciones, "error": error}
+
+
+async def evaluar_conversaciones(convs: list[dict], llm_modo: str, registro, trazador: Trazador,
+                                 desde: date) -> dict:
+    resultados, ids = [], set()
+    with tempfile.TemporaryDirectory() as tmp:
+        for conv in convs:
+            rid = uuid.uuid4().hex
+            ids.add(rid)
+            with usar_run_id(rid):
+                resultados.append(await _correr_conversacion(conv, llm_modo, registro, trazador,
+                                                             Path(tmp)))
+    n = len(resultados)
+    m = _metricas_trazas(_eventos(trazador, ids, desde))
+    return {"n_conversaciones": n,
+            "task_success": sum(r["exito"] for r in resultados) / n if n else 0.0,
+            "turnos_promedio": sum(r["interacciones"] for r in resultados) / n if n else 0.0,
+            **m, "conversaciones": resultados}
+
+
+# ------------------------------------------------------------------------------ salida
+def _fmt(v, nd=1, suf="") -> str:
+    return "n/d" if v is None else f"{v:.{nd}f}{suf}"
+
+
+def _pct(v) -> str:
+    return "n/d" if v is None else f"{v * 100:.1f} %"
+
+
+def armar_resumen(res: dict) -> str:
+    fake = res["llm"] == "fake"
+    L = [f"# Resumen de evaluacion ({res['fecha']}, modo {res['modo']}, llm {res['llm']})", ""]
+    if fake:
+        L += ["> Corrida **fake/offline**: las decisiones del agente salen de un guion de FakeLLM "
+              "(sin red ni tokens). Valida el motor, el grafo, las tools y las metricas, no la "
+              "calidad del modelo. La corrida real (`--llm real`) esta pendiente de la API key.", ""]
+    else:
+        L += [f"Corrida real con `{os.getenv('LLM_PROVIDER', 'gemini')}`.", ""]
+    d, c = res.get("despiece"), res.get("conversacion")
+    if d:
+        pc = d["placas_vs_cota"]
+        L += ["## Despiece (motor + optimizador)", "",
+              f"- Casos: {d['n_casos']} ({d['casos_calculados']} calculados sin error)",
+              f"- Exactitud de piezas: {_pct(d['exactitud_piezas'])} "
+              f"(casos golden hechos a mano: {_pct(d['exactitud_piezas_golden'])})",
+              f"- Exactitud de cantos: {_pct(d['exactitud_cantos'])}",
+              f"- Placas usadas vs. cota por area: {pc['placas']} vs. {pc['cota']} "
+              f"(exceso {pc['exceso']}, razon {_fmt(pc['razon'], 2)})",
+              f"- Errores de tools: {d['errores_tools']['fallidas']} de {d['errores_tools']['llamadas']}", ""]
+        mal = [r for r in d["casos"] if r["exactitud_piezas"] < 1 or not r["calculado"]]
+        if mal:
+            L += ["Casos con diferencias: " + ", ".join(r["id"] for r in mal), ""]
+        L += ["| Caso | Piezas | Cantos | Placas / cota |", "|---|---|---|---|"]
+        L += [f"| {r['id']} | {_pct(r['exactitud_piezas'])} | {_pct(r['exactitud_cantos'])} | "
+              f"{r['placas']} / {r['cota']} |" for r in d["casos"]]
+        L.append("")
+    if c:
+        lat, tok, et = c["latencia_ms"], c["tokens"], c["errores_tools"]
+        L += ["## Conversaciones (agente)", "",
+              f"- Conversaciones: {c['n_conversaciones']}",
+              f"- Task success (llega al estado esperado con la espec esperada): {_pct(c['task_success'])}",
+              f"- Turnos promedio: {_fmt(c['turnos_promedio'], 2)}",
+              f"- Latencia p50 / p95: {_fmt(lat['p50'], 0, ' ms')} / {_fmt(lat['p95'], 0, ' ms')} "
+              f"(fuente: {lat['fuente']}, n={lat['n']})",
+              f"- Tokens: {tok['input']} entrada / {tok['output']} salida en {tok['llamadas']} llamadas al LLM",
+              f"- Errores de tools: {et['fallidas']} de {et['llamadas']} llamadas "
+              f"({_pct(et['tasa'])}); errores del LLM: {c['errores_llm']}", ""]
+        L += ["| Conversacion | Exito | Estado final | Interacciones |", "|---|---|---|---|"]
+        L += [f"| {r['id']} | {'si' if r['exito'] else 'NO'} | {r['estado_final']} | "
+              f"{r['interacciones']} |" for r in c["conversaciones"]]
+        L.append("")
+    costo = res["costo_estimado_usd"]
+    if fake:
+        L.append("Costo estimado: n/a en corrida fake (no consume tokens).")
+    elif costo is None:
+        L.append("Costo estimado: n/d. Defini PRECIO_INPUT_USD_MTOK y PRECIO_OUTPUT_USD_MTOK "
+                 "(USD por millon de tokens) para calcularlo.")
+    else:
+        L.append(f"Costo estimado: USD {costo:.4f}")
+    L += ["", "Los casos golden (G*) estan `pendiente_confirmacion`: ver "
+          "`docs/evaluacion/casos-golden-para-confirmar.md`.", ""]
+    return "\n".join(L)
+
+
+async def main(argv: list[str] | None = None) -> dict:
+    ap = argparse.ArgumentParser(prog="evals.run_eval")
+    ap.add_argument("--modo", choices=["despiece", "conversacion", "todo"], default="todo")
+    ap.add_argument("--llm", choices=["fake", "real"], default="fake")
+    ap.add_argument("--limite", type=int, default=None, help="usar solo los primeros N casos")
+    ap.add_argument("--salida", type=Path, default=SALIDA)
+    ap.add_argument("--dataset", type=Path, default=DATASET)
+    a = ap.parse_args(argv)
+    if a.llm == "real" and a.modo != "despiece":
+        _verificar_clave_real()
+
+    trazador = Trazador(Path(os.getenv("TRACES_DIR", "traces")) / "evals")
+    desde = datetime.now(timezone.utc).date()
+    catalogo = CatalogoLocalAsync(CatalogoLocal(CATALOGO))
+    registro = crear_registro(catalogo)
+    res: dict = {"modo": a.modo, "llm": a.llm, "fecha": date.today().isoformat()}
+    if a.modo in ("despiece", "todo"):
+        casos = json.loads((a.dataset / "casos_despiece.json").read_text(encoding="utf-8"))["casos"]
+        d = await evaluar_despiece(casos[:a.limite], registro, catalogo, trazador)
+        d["errores_tools"] = _metricas_trazas(_eventos(trazador, d.pop("_run_ids"), desde))["errores_tools"]
+        res["despiece"] = d
+    tokens = {"input": 0, "output": 0, "llamadas": 0}
+    if a.modo in ("conversacion", "todo"):
+        convs = json.loads((a.dataset / "conversaciones.json").read_text(encoding="utf-8"))["conversaciones"]
+        c = await evaluar_conversaciones(convs[:a.limite], a.llm, registro, trazador, desde)
+        res["conversacion"] = c
+        tokens = c["tokens"]
+    res["costo_estimado_usd"] = costo_estimado(tokens) if "conversacion" in res else None
+    a.salida.mkdir(parents=True, exist_ok=True)
+    (a.salida / f"{res['fecha']}_{a.modo}.json").write_text(
+        json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    (a.salida / "resumen.md").write_text(armar_resumen(res), encoding="utf-8")
+    return res
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
