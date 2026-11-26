@@ -21,7 +21,7 @@ def test_placard_1800_corredizas_con_baulera(cat):
     assert m("divisor") == (1, 2582, 480)
     assert m("piso baulera") == (2, 873, 480)
     assert m("estante") == (3, 873, 480)
-    assert m("hoja corrediza") == (2, 899.5, 2552)
+    assert m("hoja corrediza") == (2, 2552, 899.5)
     assert ps["lateral cajón"].largo_final == 450
     assert "fondo" not in ps and "zócalo" not in ps and "techo" not in ps
 

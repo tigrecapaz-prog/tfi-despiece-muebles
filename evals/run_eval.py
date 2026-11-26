@@ -102,6 +102,8 @@ async def evaluar_despiece(casos: list[dict], registro, catalogo, trazador: Traz
         "placas_vs_cota": {"placas": placas, "cota": cota, "exceso": placas - cota,
                            "razon": placas / cota if cota else None},
         "casos_calculados": sum(1 for r in resultados if r["calculado"]),
+        "sobrantes_total": sum(len(r["sobrantes"]) for r in resultados),
+        "casos_con_sobrantes": [r["id"] for r in resultados if r["sobrantes"]],
         "casos": resultados,
         "_run_ids": ids,
     }
@@ -239,9 +241,11 @@ def armar_resumen(res: dict) -> str:
               f"- Placas usadas vs. cota por area: {pc['placas']} vs. {pc['cota']} "
               f"(exceso {pc['exceso']}, razon {_fmt(pc['razon'], 2)})",
               f"- Errores de tools: {d['errores_tools']['fallidas']} de {d['errores_tools']['llamadas']}", ""]
-        mal = [r for r in d["casos"] if r["exactitud_piezas"] < 1 or not r["calculado"]]
+        L += [f"- Piezas sobrantes (obtenidas que no estaban en el esperado): {d['sobrantes_total']}", ""]
+        mal = [r for r in d["casos"] if r["exactitud_piezas"] < 1 or not r["calculado"] or r["sobrantes"]]
         if mal:
-            L += ["Casos con diferencias: " + ", ".join(r["id"] for r in mal), ""]
+            L += ["Casos con diferencias: " + ", ".join(
+                r["id"] + (f" ({len(r['sobrantes'])} sobrantes)" if r["sobrantes"] else "") for r in mal), ""]
         L += ["| Caso | Piezas | Cantos | Placas / cota |", "|---|---|---|---|"]
         L += [f"| {r['id']} | {_pct(r['exactitud_piezas'])} | {_pct(r['exactitud_cantos'])} | "
               f"{r['placas']} / {r['cota']} |" for r in d["casos"]]
@@ -289,7 +293,7 @@ async def main(argv: list[str] | None = None) -> dict:
     desde = datetime.now(timezone.utc).date()
     catalogo = CatalogoLocalAsync(CatalogoLocal(CATALOGO))
     registro = crear_registro(catalogo)
-    res: dict = {"modo": a.modo, "llm": a.llm, "fecha": date.today().isoformat()}
+    res: dict = {"modo": a.modo, "llm": a.llm, "fecha": desde.isoformat()}
     if a.modo in ("despiece", "todo"):
         casos = json.loads((a.dataset / "casos_despiece.json").read_text(encoding="utf-8"))["casos"]
         d = await evaluar_despiece(casos[:a.limite], registro, catalogo, trazador)

@@ -35,6 +35,23 @@ def test_medida_a_2_mm_es_faltante():
     assert [s["designacion"] for s in r["sobrantes"]] == ["lateral"]
 
 
+def test_pieza_extra_es_sobrante_y_se_marca_en_el_resumen():
+    from evals.run_eval import armar_resumen
+    obt = piezas() + [Pieza(designacion="espuria", cantidad=1, largo_final=100, ancho_final=50,
+                            espesor=18, material="m")]
+    r = comparar_piezas(obt, ESPERADAS)
+    assert r["exactitud_piezas"] == 1.0
+    assert [s["designacion"] for s in r["sobrantes"]] == ["espuria"]
+    caso = dict(id="X1", derivado_del_motor=True, calculado=True, exactitud_piezas=1.0,
+                exactitud_cantos=1.0, faltantes=[], sobrantes=r["sobrantes"], placas=1, cota=1)
+    res = dict(modo="despiece", llm="fake", fecha="2026-01-01", costo_estimado_usd=None,
+               despiece=dict(n_casos=1, casos_calculados=1, exactitud_piezas=1.0, exactitud_piezas_golden=None,
+                             exactitud_cantos=1.0, sobrantes_total=1, casos_con_sobrantes=["X1"],
+                             placas_vs_cota=dict(placas=1, cota=1, exceso=0, razon=1.0),
+                             errores_tools=dict(fallidas=0, llamadas=1), casos=[caso]))
+    assert "X1 (1 sobrantes)" in armar_resumen(res)
+
+
 def test_tolerancia_de_1_mm_se_acepta():
     obt = piezas()
     obt[0] = obt[0].model_copy(update={"largo_final": 800.9})
@@ -91,6 +108,7 @@ async def test_run_eval_despiece_fake_genera_json(tmp_path, monkeypatch):
     for clave in ("exactitud_piezas", "exactitud_cantos", "placas_vs_cota", "casos", "errores_tools"):
         assert clave in r
     assert len(r["casos"]) == 2 and r["exactitud_piezas"] == 1.0
+    assert r["sobrantes_total"] == 0 and r["casos_con_sobrantes"] == []
     assert r["placas_vs_cota"]["placas"] >= r["placas_vs_cota"]["cota"] >= 1
     assert d["costo_estimado_usd"] is None
     resumen = (salida / "resumen.md").read_text(encoding="utf-8")
@@ -124,6 +142,8 @@ def test_datasets_cumplen_el_minimo():
     base = Path("evals/dataset")
     casos = json.loads((base / "casos_despiece.json").read_text(encoding="utf-8"))["casos"]
     assert len(casos) >= 15
+    ids = [c["id"] for c in casos]
+    assert len(set(ids)) == len(ids) and all(c["esperado"] for c in casos)
     assert sum(1 for c in casos if not c["derivado_del_motor"]) >= 6
     assert all(c["estado"] == "pendiente_confirmacion" and c["fuente"]
                for c in casos if c["id"].startswith("G"))

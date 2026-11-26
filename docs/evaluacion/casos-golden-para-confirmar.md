@@ -73,15 +73,15 @@ Cada caso esta en `evals/dataset/casos_despiece.json` con `"estado": "pendiente_
 | divisor | 1 | 2582 x 480 | 2582 x 478 | 18 | L1 |
 | piso baulera | 2 | 873 x 480 | 873 x 478 | 18 | L1 |
 | estante | 5 | 873 x 480 | 873 x 478 | 18 | L1 |
-| hoja corrediza | 2 | 899.5 x 2552 | 895.5 x 2548 | 18 | L1 L2 A1 A2 |
+| hoja corrediza | 2 | 2552 x 899.5 | 2548 x 895.5 | 18 | L1 L2 A1 A2 |
 
 **Diferencias con tu planilla original:**
 
 - Laterales 2582 x 560, divisor 2582 x 480 y piso de baulera/estantes de 480 de profundidad coinciden con tu planilla de placares.
 - La **tapa de baulera** es de 1800 x 560 (un solo paño); en tu planilla estaba partida en 950,1 x 560.
-- Hojas corredizas de **899,5 x 2552** (4 lados con canto): (1764 + 35) / 2 de ancho y 2600 - 18 - 30 de alto. En tu planilla las puertas eran 930 x 2550.
+- Hojas corredizas de **2552 x 899,5** (largo = alto, ancho = ancho de hoja, igual que las puertas batientes: la veta corre vertical) (4 lados con canto): (1764 + 35) / 2 de ancho y 2600 - 18 - 30 de alto. En tu planilla las puertas eran 930 x 2550.
 - Los cantos son de **2 mm**; en tus exportaciones figuran de 1 mm.
-- El generador guarda la hoja corrediza con largo = ancho horizontal (899,5) y ancho = alto (2552); en las puertas batientes es al reves. Es solo una convencion de orientacion.
+- Correccion: el generador guardaba la hoja corrediza con la orientacion invertida (899,5 x 2552); ahora sigue la misma convencion que la puerta batiente, asi la veta corre vertical.
 
 ## G04_placard_batiente_1200
 

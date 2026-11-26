@@ -87,8 +87,9 @@ def generar_placard(espec: EspecPlacard, metodo: Metodo, herrajes: dict[str, Her
     k = espec.n_hojas
     if corredizas:
         r = kit.regla_corrediza
-        piezas.append(pz("hoja corrediza", k, ((W - 2 * e) + (k - 1) * r.solape_mm) / k,
-                         H - e - r.descuento_alto_mm, mat=espec.material_frentes, **cuatro))
+        # Igual que la puerta batiente: largo = alto, ancho = ancho de hoja (veta vertical).
+        piezas.append(pz("hoja corrediza", k, H - e - r.descuento_alto_mm,
+                         ((W - 2 * e) + (k - 1) * r.solape_mm) / k, mat=espec.material_frentes, **cuatro))
     else:
         piezas.append(pz("puerta", k, alto_puerta_batiente(espec), (W - 2 - 2 * (k - 1)) / k,
                          mat=espec.material_frentes, **cuatro))

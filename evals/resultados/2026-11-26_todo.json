@@ -1,7 +1,7 @@
 {
  "modo": "todo",
  "llm": "fake",
- "fecha": "2026-11-25",
+ "fecha": "2026-11-26",
  "despiece": {
   "n_casos": 17,
   "exactitud_piezas": 1.0,
@@ -14,6 +14,8 @@
    "razon": 1.075
   },
   "casos_calculados": 17,
+  "sobrantes_total": 0,
+  "casos_con_sobrantes": [],
   "casos": [
    {
     "id": "G01_cocina_bajo_800_puertas",
@@ -233,13 +235,13 @@
   "turnos_promedio": 2.1,
   "latencia_ms": {
    "fuente": "turno (bucle del agente)",
-   "p50": 18.5,
-   "p95": 21.699999999999996,
+   "p50": 18.0,
+   "p95": 27.74999999999999,
    "n": 12
   },
   "latencia_turno_ms": {
-   "p50": 18.5,
-   "p95": 21.699999999999996,
+   "p50": 18.0,
+   "p95": 27.74999999999999,
    "n": 12
   },
   "tokens": {

@@ -1,4 +1,4 @@
-# Resumen de evaluacion (2026-11-25, modo todo, llm fake)
+# Resumen de evaluacion (2026-11-26, modo todo, llm fake)
 
 > Corrida **fake/offline**: las decisiones del agente salen de un guion de FakeLLM (sin red ni tokens). Valida el motor, el grafo, las tools y las metricas, no la calidad del modelo. La corrida real (`--llm real`) esta pendiente de la API key.
 
@@ -9,6 +9,8 @@
 - Exactitud de cantos: 100.0 %
 - Placas usadas vs. cota por area: 43 vs. 40 (exceso 3, razon 1.07)
 - Errores de tools: 0 de 34
+
+- Piezas sobrantes (obtenidas que no estaban en el esperado): 0
 
 | Caso | Piezas | Cantos | Placas / cota |
 |---|---|---|---|
@@ -35,7 +37,7 @@
 - Conversaciones: 10
 - Task success (llega al estado esperado con la espec esperada): 100.0 %
 - Turnos promedio: 2.10
-- Latencia p50 / p95: 18 ms / 22 ms (fuente: turno (bucle del agente), n=12)
+- Latencia p50 / p95: 18 ms / 28 ms (fuente: turno (bucle del agente), n=12)
 - Tokens: 0 entrada / 0 salida en 0 llamadas al LLM
 - Errores de tools: 1 de 37 llamadas (2.7 %); errores del LLM: 0
 

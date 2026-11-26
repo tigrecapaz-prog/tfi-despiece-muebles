@@ -384,8 +384,8 @@
     {
      "designacion": "hoja corrediza",
      "cantidad": 2,
-     "largo": 899.5,
-     "ancho": 2552,
+     "largo": 2552,
+     "ancho": 899.5,
      "espesor": 18,
      "cantos": [
       "l1",
@@ -393,8 +393,8 @@
       "a1",
       "a2"
      ],
-     "largo_corte": 895.5,
-     "ancho_corte": 2548
+     "largo_corte": 2548,
+     "ancho_corte": 895.5
     }
    ],
    "estado": "pendiente_confirmacion",
@@ -1938,8 +1938,8 @@
     {
      "designacion": "hoja corrediza",
      "cantidad": 3,
-     "largo": 811.3333333333334,
-     "ancho": 2352.0,
+     "largo": 2352.0,
+     "ancho": 811.3333333333334,
      "espesor": 18.0,
      "cantos": [
       "l1",
@@ -1947,8 +1947,8 @@
       "a1",
       "a2"
      ],
-     "largo_corte": 807.3333333333334,
-     "ancho_corte": 2348.0
+     "largo_corte": 2348.0,
+     "ancho_corte": 807.3333333333334
     }
    ]
   },
@@ -2313,8 +2313,8 @@
     {
      "designacion": "hoja corrediza",
      "cantidad": 2,
-     "largo": 449.5,
-     "ancho": 2552.0,
+     "largo": 2552.0,
+     "ancho": 449.5,
      "espesor": 18.0,
      "cantos": [
       "l1",
@@ -2322,8 +2322,8 @@
       "a1",
       "a2"
      ],
-     "largo_corte": 445.5,
-     "ancho_corte": 2548.0
+     "largo_corte": 2548.0,
+     "ancho_corte": 445.5
     }
    ]
   }
