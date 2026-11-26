@@ -143,6 +143,18 @@ async def _resolver_herrajes(catalogo: CatalogoAsync, espec) -> dict[str, Herraj
     return out
 
 
+async def _aplicar_veta(catalogo: CatalogoAsync, piezas: list[Pieza]) -> None:
+    """Cada pieza hereda `veta` de la placa de su material; material fuera del catálogo: sin veta."""
+    for m in sorted({p.material for p in piezas}):
+        try:
+            veta = (await catalogo.obtener_placa(m)).tiene_veta
+        except NoEncontradoError:
+            continue  # otros errores de catálogo propagan
+        for p in piezas:
+            if p.material == m:
+                p.veta = veta
+
+
 def _dump(items) -> list[dict]:
     return [i.model_dump() for i in items]
 
@@ -176,6 +188,7 @@ def crear_registro(catalogo: CatalogoAsync) -> ToolRegistry:
             raise ErrorDeTool("El diseño no es factible: " + "; ".join(errores))
         gen = generar_placard if isinstance(espec, EspecPlacard) else generar_bajo_mesada
         piezas = gen(espec, metodo, herrajes)
+        await _aplicar_veta(catalogo, piezas)
         return {"piezas": _dump(piezas),
                 "herrajes": _dump(listar_herrajes(espec, metodo, herrajes)),
                 "advertencias": [p.mensaje for p in problemas]}

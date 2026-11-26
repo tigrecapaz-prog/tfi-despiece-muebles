@@ -142,3 +142,30 @@ async def test_codigo_inexistente_sigue_siendo_herraje_faltante(reg):
     e = espec_bajo(modulos=[dict(ancho=800, frente="cajones", alturas_cajones=[200], corredera="NO-EXISTE")])
     res = await reg.execute("validar_diseno", {"espec": e}, TODAS)
     assert res.ok and any(p["codigo"] == "herraje_faltante" for p in res.datos)
+
+
+MADERA = "097NORMDF18"  # familia madera, tiene_veta true
+LISO = "180TXTMDF18"
+
+
+async def test_piezas_heredan_la_veta_de_su_placa(reg):
+    spec = espec_bajo(material_cuerpo=MADERA, material_frentes=LISO)
+    cd = await reg.execute("calcular_despiece", {"espec": spec}, TODAS)
+    assert cd.ok, cd.error
+    piezas = cd.datos["piezas"]
+    cuerpo = [p for p in piezas if p["material"] == MADERA]
+    frentes = [p for p in piezas if p["material"] == LISO]
+    assert cuerpo and frentes
+    assert all(p["veta"] is True for p in cuerpo)
+    assert all(p["veta"] is False for p in frentes)
+
+    r = await reg.execute("optimizar_corte", {"piezas": piezas}, TODAS)
+    assert r.ok, r.error
+    for placa in r.datos["placas"]:
+        if placa["material"] == MADERA:
+            assert placa["ubicaciones"]
+            assert not any(u["rotada"] for u in placa["ubicaciones"])
+
+    x = await reg.execute("exportar_planilla", {"piezas": piezas}, TODAS)
+    filas = x.datos["planilla_csv"].splitlines()
+    assert any(MADERA in f and "sí" in f for f in filas)
