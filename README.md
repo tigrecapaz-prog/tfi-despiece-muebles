@@ -1,0 +1,274 @@
+# Agente de despiece de muebles de melamina
+
+Trabajo Final Integrador (TFI) de la *Certificación Profesional en Desarrollador de Agentes de IA* (ITBA Educación Ejecutiva, cohorte 2026). Entrega: 14/12/2026.
+
+## 1. Nombre del proyecto
+
+**Agente de despiece de muebles de melamina** (repositorio `tfi-despiece-muebles`): un agente conversacional que convierte el hueco de un mueble en una planilla de corte, un plan de optimización de placas y una lista de herrajes.
+
+## 2. Integrantes
+
+<!-- COMPLETAR: nombre y apellido -->
+
+## 3. Problema
+
+Diseñar un mueble de melamina exige hoy un programa especializado (PolyBoard, SketchUp + OpenCutList) lleno de opciones con nomenclatura técnica que una persona común no entiende. Además el despiece depende de detalles que el usuario desconoce: un cajón con corredera telescópica no tiene el mismo ancho que uno con guía oculta, los cantos sólo van en lo visible y se descuentan del corte, el fondo se clava o se ranura según el caso, etc. Un error de pocos milímetros arruina la compra de placas.
+
+## 4. Usuario / Destinatario
+
+- **Principal:** una persona sin conocimientos de carpintería que quiere un mueble a medida y necesita saber qué materiales pedir y cómo se corta.
+- **Secundario:** el propio autor, que conoce el oficio y quiere acelerar sus despieces.
+
+Con la salida del sistema el usuario puede pedir cotización a un proveedor o a un carpintero sin depender de nadie para entender qué necesita.
+
+## 5. Descripción
+
+El usuario describe en lenguaje llano el mueble (tipo, medidas del hueco, ambiente). El agente va preguntando, una cosa por vez, sólo lo que falta y explica cada opción técnica cuando importa. Soporta **bajo mesada de cocina**, **placard** (puertas corredizas o batientes) y **vanitory** (incluye variante con gola).
+
+Flujo principal:
+
+1. El usuario indica tipo de mueble, medidas y ambiente.
+2. El agente carga la *skill* del mueble y completa los datos faltantes preguntando en lenguaje simple.
+3. Valida factibilidad (`validar_diseno`): medidas mínimas, largo de corredera según la profundidad, etc.
+4. Sugiere combinación de colores con placas reales del catálogo.
+5. Calcula despiece y herrajes con funciones deterministas (`calcular_despiece`, `listar_herrajes`).
+6. **Human-in-the-Loop:** muestra el resumen y el usuario **aprueba, modifica o rechaza**.
+7. Tras aprobar, optimiza el corte (`optimizar_corte`) y exporta la planilla CSV, el plano de corte y la lista de herrajes.
+8. El proyecto queda guardado en SQLite y puede retomarse en otra sesión.
+
+Principio de diseño: **el razonamiento está en la conversación; el cálculo, en tools deterministas.** El LLM nunca calcula medidas.
+
+![Flujo: del hueco a la planilla de corte, con aprobación humana](docs/arquitectura/flujo.svg)
+
+## 6. Arquitectura
+
+![Arquitectura del sistema](docs/arquitectura/arquitectura.svg)
+
+| Componente | Qué es | Dónde |
+|---|---|---|
+| **UI** | Chat Streamlit, usable sin tocar código | `app/ui.py`, `app/cliente_api.py` |
+| **API** | FastAPI: `POST /api/chat`, `POST /api/proyectos/{id}/aprobacion`, `GET /api/proyectos`, `GET /api/proyectos/{id}`, `GET /api/proyectos/{id}/planilla.csv`, `GET /api/proyectos/{id}/planos` | `app/api.py`, `src/agents/servicio.py` |
+| **Agente** | Grafo LangGraph de agente único, con `interrupt`/`Command` para el HITL | `src/agents/grafo.py` |
+| **LLM** | Adaptador configurable (Gemini por defecto, Anthropic alternativo) y un `FakeLLM` para pruebas offline | `src/agents/llm.py` |
+| **Skills** | Carpetas con manifiesto, instrucciones, recursos, ejemplos y método (`metodo.yaml`): `bajo-mesada`, `placard`, `vanitory`, `combinacion-colores` | `src/skills/*`, `src/agents/skills.py` |
+| **Tools** | Registro con contratos Pydantic, validación de entradas y salidas y manejo de errores: `validar_diseno`, `calcular_despiece`, `listar_herrajes`, `optimizar_corte`, `sugerir_colores`, `exportar_planilla` + las del catálogo | `src/tools/registro.py` |
+| **Motor de despiece** | Reglas con fuente citada (descuento de cantos, luces, fondos, zócalo) | `src/despiece/` |
+| **Optimizador** | Corte guillotina con respeto de veta | `src/optimizador/guillotina.py` |
+| **Integración externa** | Servidor MCP del catálogo (placas, cantos, herrajes) por streamable-http | `mcp_catalogo/server.py`, `src/tools/catalogo_mcp.py` |
+| **Memoria / estado** | Checkpointer SQLite de LangGraph + tabla de proyectos | `src/memory/proyectos.py` |
+| **Trazabilidad** | Trazas JSONL por turno, llamada al LLM y tool (latencia, tokens, errores) | `src/observabilidad/trazas.py` |
+
+## 7. Decisiones técnicas
+
+- **Agente único (opción A de las pautas), no multiagente.** El despiece y el corte son matemática pura: un "agente" sólo envolvería funciones. Un agente con tools deterministas tiene menos puntos de falla y es más fácil de evaluar.
+- **Gemini como LLM por defecto** (`gemini-3.1-flash-lite`): bajo costo y latencia para un chat de preguntas cortas. El adaptador permite cambiar a Anthropic con `LLM_PROVIDER=anthropic`.
+- **Sin RAG.** El conocimiento del dominio cabe en las skills (instrucciones y reglas con fuente) y en un catálogo estructurado consultado por MCP; no hay documentos privados extensos que recuperar. Se incorporaría si el catálogo creciera a documentos no estructurados.
+- **SQLite** para checkpoints y proyectos: persistencia entre sesiones sin infraestructura extra, adecuada para un prototipo de un solo usuario.
+- **HITL antes de optimizar.** Aprobar el despiece es la acción crítica: lo que sigue (optimización y exportación) se calcula sobre lo aprobado. El usuario puede aprobar, modificar (vuelve a la conversación con el estado conservado) o rechazar.
+- **MCP para el catálogo:** el catálogo es un sistema externo con contrato propio, reutilizable por otros clientes.
+- **Medidas en milímetros** (`float`), descuento de 2 mm por lado con canto, fondo trasero 5,5 mm, luz de frentes 2 mm, zócalo 100 mm; cada regla cita su fuente (`fuente:` en YAML/JSON). Base de conocimiento en `docs/investigacion/2026-11-16-estandares-diseno-muebles.md`; diseño completo en `docs/superpowers/specs/2026-11-16-agente-despiece-design.md`.
+
+## 8. Instalación
+
+Requisitos: Python 3.12 o superior (se probó en 3.14) y git. Docker es opcional.
+
+PowerShell (Windows):
+
+```powershell
+git clone https://github.com/tigrecapaz-prog/tfi-despiece-muebles.git
+cd tfi-despiece-muebles
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Bash (Linux / macOS / Git Bash):
+
+```bash
+git clone https://github.com/tigrecapaz-prog/tfi-despiece-muebles.git
+cd tfi-despiece-muebles
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt   # en Git Bash: .venv/Scripts/python.exe
+```
+
+Verificar la instalación (216 tests, sin red ni claves):
+
+```powershell
+.venv\Scripts\python.exe -m pytest
+```
+
+```bash
+.venv/bin/python -m pytest
+```
+
+## 9. Configuración
+
+Copiar `.env.example` a `.env` y completar la clave del proveedor elegido. **`.env` está en `.gitignore`; nunca se versiona.**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Para qué sirve | Valor por defecto |
+|---|---|---|
+| `LLM_PROVIDER` | Proveedor del LLM: `gemini` o `anthropic` | `gemini` |
+| `GEMINI_API_KEY` | Clave de Gemini (obligatoria si `LLM_PROVIDER=gemini`) | vacío |
+| `GEMINI_MODEL` | Modelo de Gemini | `gemini-3.1-flash-lite` |
+| `ANTHROPIC_API_KEY` | Clave de Anthropic (sólo si `LLM_PROVIDER=anthropic`) | vacío |
+| `ANTHROPIC_MODEL` | Modelo de Anthropic | `claude-sonnet-5-5` |
+| `MCP_CATALOGO_URL` | URL del servidor MCP del catálogo que usa la API | `http://127.0.0.1:8001/mcp` |
+| `MCP_HOST` / `MCP_PORT` | Dónde escucha el servidor MCP | `127.0.0.1` / `8001` |
+| `CATALOGO_DIR` | Carpeta con `placas.json`, `cantos.json`, `herrajes.json` | `data/catalogo` |
+| `DB_PATH` | Base SQLite de proyectos y checkpoints | `data/app.sqlite` |
+| `TRACES_DIR` | Carpeta de trazas JSONL | `traces` |
+| `API_URL` | URL de la API que usa la UI | `http://127.0.0.1:8000` |
+| `PRECIO_INPUT_USD_MTOK` / `PRECIO_OUTPUT_USD_MTOK` | Precio por millón de tokens, para estimar el costo en la evaluación (opcional) | vacío |
+
+Los tests y la evaluación offline no necesitan ninguna clave.
+
+## 10. Ejecución
+
+### Local (guía verificada)
+
+Se necesitan **tres procesos**, cada uno en su terminal y desde la raíz del repo. Orden: MCP, API, UI.
+
+PowerShell:
+
+```powershell
+# Terminal 1: catálogo MCP (puerto 8001)
+.venv\Scripts\python.exe -m mcp_catalogo.server
+# Terminal 2: API (puerto 8000)
+.venv\Scripts\python.exe -m uvicorn app.api:app --port 8000
+# Terminal 3: interfaz (puerto 8501)
+.venv\Scripts\python.exe -m streamlit run app/ui.py --server.port 8501
+```
+
+Bash:
+
+```bash
+python -m mcp_catalogo.server                          # terminal 1
+python -m uvicorn app.api:app --port 8000              # terminal 2
+python -m streamlit run app/ui.py --server.port 8501   # terminal 3
+```
+
+(Con el entorno virtual activado, o anteponiendo `.venv/bin/` o `.venv\Scripts\`.) Abrir <http://localhost:8501>.
+
+### Docker
+
+```bash
+cp .env.example .env     # completar GEMINI_API_KEY
+docker compose up --build
+```
+
+Levanta `mcp` (8001), `api` (8000) y `ui` (8501); `./data` se monta como volumen para conservar la base SQLite. Abrir <http://localhost:8501>.
+
+> **Nota de honestidad:** `Dockerfile` y `docker-compose.yml` están escritos y su YAML se validó, pero **no se ejecutaron** porque Docker no está instalado en la máquina de desarrollo. La vía verificada de punta a punta es la guía local de arriba, probada desde un clon limpio.
+
+## 11. Uso
+
+Recorrido principal (bajo mesada de cocina, el caso base del motor):
+
+1. Abrir <http://localhost:8501> y escribir, por ejemplo: *"Necesito un mueble bajo mesada de cocina de 800 de ancho, 900 de alto y 600 de profundidad, con dos puertas y un estante."*
+2. El agente confirma lo que entendió, ofrece valores por defecto para lo que falta (placa, bisagras, zócalo) y explica las opciones técnicas en lenguaje llano.
+3. Opcionalmente pide sugerencias de color ("es una cocina chica y luminosa") y elegís una placa del catálogo.
+4. El agente calcula el despiece y muestra un **resumen para revisar**: piezas, cantos, herrajes y placas elegidas.
+5. Elegís **Aprobar**, **Modificar** (por ejemplo, "que sean tres estantes") o **Rechazar**.
+6. Al aprobar, el sistema optimiza el corte y ofrece la planilla CSV, los planos de corte y la lista de herrajes.
+7. El proyecto queda guardado: en la barra lateral se puede retomar o iniciar uno nuevo.
+
+También se puede usar la API directamente (documentación interactiva en <http://localhost:8000/docs>).
+
+## 12. Evaluación
+
+Se evalúa en tres niveles: **tests automáticos** (216, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos sintéticos) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
+
+> **Corrida offline con LLM simulado** (2026-11-26, `--modo todo --llm fake`): las decisiones del agente salen de un guion de `FakeLLM`, sin red ni tokens. Valida el motor, el grafo, las tools y las métricas, **no la calidad del modelo**. La corrida con el LLM real está **pendiente** de la API key.
+
+| Métrica | Resultado |
+|---|---|
+| Casos de despiece | 17 (17 calculados sin error) |
+| Exactitud de piezas | 100,0 % (casos golden hechos a mano: 100,0 %) |
+| Exactitud de cantos | 100,0 % |
+| Placas usadas vs. cota por área | 43 vs. 40 (exceso 3, razón 1,07) |
+| Errores de tools (despiece) | 0 de 34 |
+| Conversaciones | 10 |
+| Task success | 100,0 % |
+| Turnos promedio | 2,10 |
+| Latencia p50 / p95 | 16 ms / 22 ms (turno, n=12) |
+| Tokens | 0 entrada / 0 salida (corrida fake) |
+| Errores de tools (conversaciones) | 1 de 37 llamadas (2,7 %), el caso C09 lo provoca a propósito |
+| Costo estimado | n/a en corrida fake |
+
+El detalle por caso está en [`evals/resultados/resumen.md`](evals/resultados/resumen.md). Los casos golden están en estado `pendiente_confirmacion` hasta que el autor los confirme (ver [`docs/evaluacion/casos-golden-para-confirmar.md`](docs/evaluacion/casos-golden-para-confirmar.md)).
+
+Reproducir:
+
+```bash
+python -m evals.run_eval --modo todo --llm fake    # offline, sin clave
+python -m evals.run_eval --modo todo --llm real    # requiere GEMINI_API_KEY en .env
+```
+
+## 13. Limitaciones
+
+No-objetivos del diseño (trabajo futuro):
+
+- **Sin precios ni cotización:** sólo cantidades de materiales.
+- Sin conexión con proveedores ni carpinteros por zona.
+- No sugiere colores a partir de una foto del ambiente.
+- Sólo bajo mesada, placard y vanitory; alacena, cajonera suelta y otros muebles serían nuevas skills.
+- Sin integración ni automatización de PolyBoard/SketchUp.
+- Bacha y mesada del vanitory fuera de alcance.
+
+Limitaciones conocidas:
+
+- La evaluación con LLM real todavía no se ejecutó; las métricas de calidad del modelo (task success real, latencia, costo) están pendientes.
+- Los casos golden aún no fueron confirmados por el autor.
+- Prototipo de un solo usuario (SQLite); sin autenticación.
+- El catálogo es una selección acotada de placas, cantos y herrajes.
+- El agente depende de la disponibilidad de la API del LLM; el motor y los tests funcionan sin ella.
+- Docker no se probó en la máquina de desarrollo.
+
+---
+
+## Cumplimiento de requisitos del TFI
+
+| # | Requisito | Cómo se cumple | Archivos |
+|---|---|---|---|
+| 1 | Capacidad agéntica (≥ 2 tools, validación, errores) | Agente LangGraph que decide qué tool usar; 6 tools propias + catálogo MCP; contratos Pydantic y errores devueltos al modelo | `src/agents/grafo.py`, `src/tools/registro.py`, `src/tools/contratos.py` |
+| 2 | Skill reutilizable | 4 skills con manifiesto, instrucciones, recursos y ejemplos | `src/skills/`, `src/agents/skills.py` |
+| 3 | Estado y memoria | Estado del grafo, checkpointer SQLite y tabla de proyectos retomables | `src/agents/estado.py`, `src/memory/proyectos.py` |
+| 4 | HITL | `interrupt` antes de optimizar: aprobar, modificar o rechazar | `src/agents/grafo.py`, `app/api.py` |
+| 5 | Integración externa | Servidor MCP del catálogo (streamable-http) | `mcp_catalogo/server.py`, `src/tools/catalogo_mcp.py` |
+| 6 | Interfaz accesible | Chat Streamlit + API FastAPI | `app/ui.py`, `app/api.py` |
+| 7 | Ejecución reproducible | `README.md`, `.env.example`, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, guía local verificada | este archivo, `.env.example`, `Dockerfile`, `docker-compose.yml` |
+| 8 | Evidencia de calidad | 216 tests, datasets de evaluación, métricas y trazas | `tests/`, `evals/`, `src/observabilidad/trazas.py` |
+
+## Checklist de verificación antes de entregar
+
+- [ ] Repositorio público o accesible para el equipo docente con tag `v1.0-tfi`. **Pendiente:** el tag y la visibilidad se definen cuando el autor confirme los casos golden y corra la evaluación real.
+- [x] `README.md` con las 13 secciones obligatorias (completar "Integrantes").
+- [x] `.env.example` presente y sin credenciales reales.
+- [x] Al menos 2 tools y decisión agéntica real.
+- [x] Al menos 1 skill reutilizable del dominio.
+- [x] Estado, memoria e HITL funcionando.
+- [x] Integración externa (servidor MCP).
+- [x] Interfaz ejecutable probada (API y Streamlit arrancan desde un clon limpio).
+- [ ] Tests automáticos y dataset de evaluación ejecutados con resultados documentados. **Parcial:** tests y corrida offline hechos; la corrida con LLM real y la confirmación de los casos golden están pendientes.
+- [x] Diagramas de arquitectura y cronograma actualizados (`docs/arquitectura/`).
+- [ ] Formulario de entrega enviado. **Pendiente** (el autor lo envía; esta entrega no incluye video).
+- [ ] Docker ejecutado de punta a punta. **No verificado:** Docker no está instalado en la máquina de desarrollo.
+
+## Estructura del repositorio
+
+```text
+app/            API FastAPI y UI Streamlit
+mcp_catalogo/   servidor MCP del catálogo
+src/            agents, tools, skills, memory, despiece, optimizador, catalogo, observabilidad
+data/           catálogo y listados de referencia
+tests/          216 tests
+evals/          datasets, métricas y resultados
+docs/           diseño, investigación, arquitectura (SVG + HTML editable), evaluación
+```
