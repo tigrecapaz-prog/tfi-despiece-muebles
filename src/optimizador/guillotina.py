@@ -9,6 +9,9 @@ from pydantic import BaseModel
 from src.catalogo.modelos import Placa
 from src.despiece.modelos import DisenoInvalido, Pieza, Problema
 
+KERF_MM = 4.0       # ancho de la sierra
+REFILADO_MM = 10.0  # se descarta en cada borde de la placa
+
 
 class Ubicacion(BaseModel):
     designacion: str
@@ -37,6 +40,27 @@ class ResultadoCorte(BaseModel):
 class PiezaNoEntraError(DisenoInvalido):
     def __init__(self, mensaje: str):
         super().__init__([Problema(codigo="pieza_no_entra", mensaje=mensaje, severidad="error")])
+
+
+def area_util(placa: Placa, refilado_mm: float = REFILADO_MM) -> tuple[float, float]:
+    """Largo y ancho aprovechables de la placa (sin el refilado de los bordes)."""
+    return placa.largo - 2 * refilado_mm, placa.ancho - 2 * refilado_mm
+
+
+def entra_en_placa(largo: float, ancho: float, placa: Placa, veta: bool,
+                   refilado_mm: float = REFILADO_MM) -> bool:
+    """Si una pieza (medidas de corte) entra sola en la placa; con veta no se puede girar."""
+    util_l, util_a = area_util(placa, refilado_mm)
+    return any(l <= util_l and a <= util_a
+               for l, a, _ in _orientaciones(largo, ancho, placa.tiene_veta and veta))
+
+
+def mensaje_no_entra(designacion: str, largo: float, ancho: float, placa: Placa, veta: bool,
+                     refilado_mm: float = REFILADO_MM) -> str:
+    util_l, util_a = area_util(placa, refilado_mm)
+    return (f"La pieza {designacion} ({largo:g} x {ancho:g} mm de corte) no entra en la placa "
+            f"{placa.codigo}: tamaño útil {util_l:g} x {util_a:g} mm"
+            + (" (con veta no se puede rotar)." if placa.tiene_veta and veta else "."))
 
 
 class _Placa:
@@ -81,8 +105,8 @@ def optimizar(
     piezas: list[Pieza],
     placas: dict[str, Placa],
     descuento_canto_mm: float = 2,
-    kerf_mm: float = 4,
-    refilado_mm: float = 10,
+    kerf_mm: float = KERF_MM,
+    refilado_mm: float = REFILADO_MM,
 ) -> ResultadoCorte:
     por_material: dict[str, list[Pieza]] = {}
     for p in piezas:
@@ -97,8 +121,6 @@ def optimizar(
     conteo: dict[str, int] = {}
     for material, lista in por_material.items():
         placa = placas[material]
-        util_l = placa.largo - 2 * refilado_mm
-        util_a = placa.ancho - 2 * refilado_mm
         items = []
         for p in lista:
             l, a = p.largo_corte(descuento_canto_mm), p.ancho_corte(descuento_canto_mm)
@@ -117,10 +139,7 @@ def optimizar(
                 nueva = _Placa(len(abiertas) + 1, placa.largo, placa.ancho, refilado_mm)
                 m = _mejor_en(nueva, ori)
                 if m is None:
-                    raise PiezaNoEntraError(
-                        f"La pieza {des} ({l:g} x {a:g} mm de corte) no entra en la placa "
-                        f"{material}: tamaño útil {util_l:g} x {util_a:g} mm"
-                        + (" (con veta no se puede rotar)." if placa.tiene_veta and veta else "."))
+                    raise PiezaNoEntraError(mensaje_no_entra(des, l, a, placa, veta, refilado_mm))
                 abiertas.append(nueva)
                 mejor = (m[0], nueva, m[1], m[2])
             _, pl, idx, (ol, oa, rot) = mejor

@@ -169,3 +169,80 @@ async def test_piezas_heredan_la_veta_de_su_placa(reg):
     x = await reg.execute("exportar_planilla", {"piezas": piezas}, TODAS)
     filas = x.datos["planilla_csv"].splitlines()
     assert any(MADERA in f and "sí" in f for f in filas)
+
+
+# --------------------------------------------------------------- A: validación antes de aprobar
+def _codigos(res):
+    assert res.ok, res.error
+    return {p["codigo"]: p for p in res.datos}
+
+
+async def test_placa_faltante_se_detecta_al_validar_y_al_calcular(reg):
+    e = espec_bajo(material_frentes="NO-EXISTE")
+    c = _codigos(await reg.execute("validar_diseno", {"espec": e}, TODAS))
+    assert c["placa_faltante"]["severidad"] == "error" and "NO-EXISTE" in c["placa_faltante"]["mensaje"]
+    r = await reg.execute("calcular_despiece", {"espec": e}, TODAS)
+    assert not r.ok and "NO-EXISTE" in r.error
+
+
+async def test_placa_de_fondo_faltante(reg):
+    c = _codigos(await reg.execute("validar_diseno", {"espec": espec_bajo(material_fondo="FONDO-X")}, TODAS))
+    assert "FONDO-X" in c["placa_faltante"]["mensaje"]
+    # Sin fondo ni cajones el material de fondo no se usa: no se exige.
+    c = _codigos(await reg.execute("validar_diseno", {"espec": espec_bajo(
+        material_fondo="FONDO-X", con_fondo=False)}, TODAS))
+    assert "placa_faltante" not in c
+
+
+async def test_pieza_que_no_entra_en_la_placa_se_detecta_al_validar(reg):
+    e = espec_bajo(alto_total=3000)  # laterales de 2900 mm: la placa útil mide 2730
+    res = await reg.execute("validar_diseno", {"espec": e}, TODAS)
+    no_entran = [p for p in res.datos if p["codigo"] == "pieza_no_entra"]
+    lateral = [p for p in no_entran if "pieza lateral " in p["mensaje"]][0]
+    assert lateral["severidad"] == "error" and "no entra" in lateral["mensaje"]
+    assert "2730 x 1810" in lateral["mensaje"]
+    r = await reg.execute("calcular_despiece", {"espec": e}, TODAS)
+    assert not r.ok and "no entra" in r.error
+
+
+async def test_pieza_que_solo_entra_rotada_no_entra_con_veta(reg):
+    # Laterales de 800 x 1900: sólo entran girados, y con veta no se puede.
+    c = _codigos(await reg.execute("validar_diseno", {"espec": espec_bajo(
+        profundidad=1900, material_cuerpo=MADERA)}, TODAS))
+    assert "veta" in c["pieza_no_entra"]["mensaje"]
+    c = _codigos(await reg.execute("validar_diseno", {"espec": espec_bajo(profundidad=1900)}, TODAS))
+    assert "pieza_no_entra" not in c
+
+
+async def test_medida_minima_se_informa_sin_romper(reg):
+    e = espec_bajo(modulos=[dict(ancho=800, frente="cajones", alturas_cajones=[70, 300],
+                                 corredera="TEL-GEN")])
+    c = _codigos(await reg.execute("validar_diseno", {"espec": e}, TODAS))
+    assert c["medida_minima"]["severidad"] == "error" and "70" in c["medida_minima"]["mensaje"]
+    r = await reg.execute("calcular_despiece", {"espec": e}, TODAS)
+    assert not r.ok and "no es factible" in r.error
+
+
+async def test_puertas_sin_bisagra_usan_la_superpuesta(reg):
+    e = espec_bajo(modulos=[dict(ancho=800, frente="puertas", n_puertas=2)])
+    assert _codigos(await reg.execute("validar_diseno", {"espec": e}, TODAS)) == {}
+    r = await reg.execute("calcular_despiece", {"espec": e}, TODAS)
+    assert r.ok, r.error
+    assert {h["codigo"]: h["cantidad"] for h in r.datos["herrajes"]} == {"BIS-35-SUP": 4}
+    placard = dict(tipo="placard", ancho_total=900, alto_total=2400, profundidad=600,
+                   puertas="batientes", n_hojas=2, material_cuerpo=LISO, material_frentes=LISO)
+    r = await reg.execute("calcular_despiece", {"espec": placard}, TODAS)
+    assert r.ok, r.error
+    assert any(h["codigo"] == "BIS-35-SUP" for h in r.datos["herrajes"])
+
+
+async def test_bisagra_inexistente_es_herraje_faltante_al_validar(reg):
+    e = espec_bajo(modulos=[dict(ancho=800, frente="puertas", n_puertas=2, bisagra="BIS-X")])
+    c = _codigos(await reg.execute("validar_diseno", {"espec": e}, TODAS))
+    assert "BIS-X" in c["herraje_faltante"]["mensaje"]
+
+
+async def test_corredera_sigue_siendo_obligatoria(reg):
+    e = espec_bajo(modulos=[dict(ancho=800, frente="cajones", alturas_cajones=[200])])
+    c = _codigos(await reg.execute("validar_diseno", {"espec": e}, TODAS))
+    assert c["herraje_faltante"]["severidad"] == "error"

@@ -1,7 +1,7 @@
 """Modelos de dominio del despiece. Unidades: milímetros."""
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 
 class Pieza(BaseModel):
@@ -22,6 +22,19 @@ class Pieza(BaseModel):
     canto_a1: bool = False
     canto_a2: bool = False
     veta: bool = False
+
+    @model_validator(mode="after")
+    def _medidas_positivas(self):
+        # Red de seguridad: ningún generador puede emitir una pieza sin tamaño.
+        for campo in ("largo_final", "ancho_final", "espesor"):
+            valor = getattr(self, campo)
+            if not valor > 0:
+                raise ValueError(f"La pieza {self.designacion!r} tendría {campo} = {valor:g} mm; "
+                                 "las medidas deben ser mayores que cero.")
+        if self.cantidad < 1:
+            raise ValueError(f"La pieza {self.designacion!r} tendría cantidad {self.cantidad}; "
+                             "debe ser al menos 1.")
+        return self
 
     def largo_corte(self, descuento_mm: float) -> float:
         lados = int(self.canto_a1) + int(self.canto_a2)

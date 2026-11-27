@@ -4,15 +4,15 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ValidationError
 
-from src.catalogo.modelos import Herraje
+from src.catalogo.modelos import Herraje, Placa
 from src.catalogo.repositorio import CatalogoError, NoEncontradoError
 from src.despiece.bajo_mesada import generar_bajo_mesada
 from src.despiece.especs import EspecBajoMesada, EspecPlacard
 from src.despiece.herrajes import listar_herrajes
 from src.despiece.metodo import Metodo, cargar_metodo
-from src.despiece.modelos import DisenoInvalido, ItemHerraje, Pieza
+from src.despiece.modelos import DisenoInvalido, ItemHerraje, Pieza, Problema
 from src.despiece.placard import generar_placard
-from src.despiece.validacion import validar
+from src.despiece.validacion import chequear_piezas, chequear_placas, materiales_del_espec, validar
 from src.optimizador.guillotina import ResultadoCorte, optimizar
 from src.tools.catalogo_mcp import CatalogoAsync
 from src.tools.colores import sugerir_colores as _sugerir_colores
@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
 
 GOLA_POR_DEFECTO = "HAF-GOLA-J-126.25.900"
 BARRAL_POR_DEFECTO = "BARRAL-OVAL"
+BISAGRA_POR_DEFECTO = "BIS-35-SUP"  # las puertas son superpuestas (regla confirmada)
 _SKILLS = {"bajo_mesada": "bajo-mesada", "vanitory": "vanitory", "placard": "placard"}
 
 
@@ -115,6 +116,16 @@ def _parsear_espec(espec: dict) -> tuple[EspecBajoMesada | EspecPlacard, Metodo]
     raise ErrorDeTool(f"Tipo de mueble desconocido: {tipo!r}. Usá bajo_mesada, vanitory o placard.")
 
 
+def _bisagra_por_defecto(espec) -> None:
+    """Puertas sin bisagra indicada: superpuesta (las correderas, en cambio, las elige el usuario)."""
+    if isinstance(espec, EspecBajoMesada):
+        for m in espec.modulos:
+            if m.frente == "puertas" and m.n_puertas > 0 and not m.bisagra:
+                m.bisagra = BISAGRA_POR_DEFECTO
+    elif espec.puertas == "batientes" and not espec.bisagra:
+        espec.bisagra = BISAGRA_POR_DEFECTO
+
+
 def _codigos(espec) -> set[str]:
     cods: set[str] = set()
     if isinstance(espec, EspecBajoMesada):
@@ -127,7 +138,9 @@ def _codigos(espec) -> set[str]:
 
 
 async def _resolver_herrajes(catalogo: CatalogoAsync, espec) -> dict[str, Herraje]:
-    """Códigos del espec + gola/barral por defecto; los desconocidos se omiten (validar los reporta)."""
+    """Códigos del espec + bisagra/gola/barral por defecto; los desconocidos se omiten (validar los
+    reporta). Completa en el espec la bisagra por defecto."""
+    _bisagra_por_defecto(espec)
     cods = _codigos(espec)
     if isinstance(espec, EspecBajoMesada):
         if espec.tirador == "gola_aluminio":
@@ -143,16 +156,55 @@ async def _resolver_herrajes(catalogo: CatalogoAsync, espec) -> dict[str, Herraj
     return out
 
 
-async def _aplicar_veta(catalogo: CatalogoAsync, piezas: list[Pieza]) -> None:
-    """Cada pieza hereda `veta` de la placa de su material; material fuera del catálogo: sin veta."""
-    for m in sorted({p.material for p in piezas}):
+async def _resolver_placas(catalogo: CatalogoAsync, codigos) -> dict[str, Placa]:
+    out: dict[str, Placa] = {}
+    for c in sorted(set(codigos)):
         try:
-            veta = (await catalogo.obtener_placa(m)).tiene_veta
+            out[c] = await catalogo.obtener_placa(c)
         except NoEncontradoError:
-            continue  # otros errores de catálogo propagan
-        for p in piezas:
-            if p.material == m:
-                p.veta = veta
+            pass  # lo reporta chequear_placas como placa_faltante; otros errores propagan
+    return out
+
+
+class Analisis(BaseModel):
+    """Resultado de revisar un diseño completo, igual para validar_diseno y calcular_despiece."""
+    problemas: list[Problema]
+    piezas: list[Pieza] = []
+    herrajes: list[ItemHerraje] = []
+    placas: dict[str, Placa] = {}
+
+    @property
+    def errores(self) -> list[str]:
+        return [p.mensaje for p in self.problemas if p.severidad == "error"]
+
+
+async def _analizar(catalogo: CatalogoAsync, espec, metodo: Metodo) -> Analisis:
+    """Valida, genera las piezas y chequea placas y tamaños: todo error aparece antes del HITL."""
+    herrajes = await _resolver_herrajes(catalogo, espec)
+    usos = materiales_del_espec(espec)
+    placas = await _resolver_placas(catalogo, usos)
+    problemas = validar(espec, metodo, herrajes) + chequear_placas(usos, placas)
+    if any(p.severidad == "error" for p in problemas):
+        return Analisis(problemas=problemas, placas=placas)
+    gen = generar_placard if isinstance(espec, EspecPlacard) else generar_bajo_mesada
+    try:
+        piezas = gen(espec, metodo, herrajes)
+        items = listar_herrajes(espec, metodo, herrajes)
+    except DisenoInvalido as e:
+        return Analisis(problemas=problemas + e.problemas, placas=placas)
+    except ValidationError as e:  # una pieza sin tamaño: la red de seguridad de Pieza
+        msg = "; ".join(str(x.get("ctx", {}).get("error") or x["msg"]) for x in e.errors())
+        return Analisis(problemas=problemas + [Problema(
+            codigo="medida_minima", severidad="error",
+            mensaje=f"Con estas medidas alguna pieza queda sin tamaño: {msg}")], placas=placas)
+    faltan = await _resolver_placas(catalogo, {p.material for p in piezas} - placas.keys())
+    placas.update(faltan)
+    problemas += chequear_placas({p.material: ["una pieza"] for p in piezas}, placas)
+    for p in piezas:  # cada pieza hereda la veta de su placa
+        if p.material in placas:
+            p.veta = placas[p.material].tiene_veta
+    problemas += chequear_piezas(piezas, placas, metodo.descuento_canto_mm)
+    return Analisis(problemas=problemas, piezas=piezas, herrajes=items, placas=placas)
 
 
 def _dump(items) -> list[dict]:
@@ -176,22 +228,16 @@ def crear_registro(catalogo: CatalogoAsync) -> ToolRegistry:
 
     async def validar_diseno(a: EspecArgs):
         espec, metodo = _parsear_espec(a.espec)
-        herrajes = await _resolver_herrajes(catalogo, espec)
-        return _dump(validar(espec, metodo, herrajes))
+        return _dump((await _analizar(catalogo, espec, metodo)).problemas)
 
     async def calcular_despiece(a: EspecArgs):
         espec, metodo = _parsear_espec(a.espec)
-        herrajes = await _resolver_herrajes(catalogo, espec)
-        problemas = validar(espec, metodo, herrajes)
-        errores = [p.mensaje for p in problemas if p.severidad == "error"]
-        if errores:
-            raise ErrorDeTool("El diseño no es factible: " + "; ".join(errores))
-        gen = generar_placard if isinstance(espec, EspecPlacard) else generar_bajo_mesada
-        piezas = gen(espec, metodo, herrajes)
-        await _aplicar_veta(catalogo, piezas)
-        return {"piezas": _dump(piezas),
-                "herrajes": _dump(listar_herrajes(espec, metodo, herrajes)),
-                "advertencias": [p.mensaje for p in problemas]}
+        an = await _analizar(catalogo, espec, metodo)
+        if an.errores:
+            raise ErrorDeTool("El diseño no es factible: " + "; ".join(an.errores))
+        return {"piezas": _dump(an.piezas),
+                "herrajes": _dump(an.herrajes),
+                "advertencias": [p.mensaje for p in an.problemas]}
 
     async def listar_herrajes_tool(a: EspecArgs):
         espec, metodo = _parsear_espec(a.espec)

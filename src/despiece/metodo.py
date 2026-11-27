@@ -31,6 +31,8 @@ class Metodo(BaseModel):
     reserva_corredizas_mm: float = 80
     altura_baulera_mm: float = 450
     holgura_frente_interior_mm: float = 2
+    alto_min_caja_cajon_mm: float = 60    # alto mínimo de la caja (frente - alto_caja_menos_frente)
+    ancho_min_caja_cajon_mm: float = 100  # ancho interior mínimo de la caja del cajón
 
 
 def cargar_metodo(tipo: Literal["bajo_mesada", "placard", "vanitory"]) -> Metodo:

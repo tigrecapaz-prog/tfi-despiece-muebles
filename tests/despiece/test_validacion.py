@@ -123,3 +123,54 @@ def test_puerta_batiente_ancha_bajo(cat):
     c = _codigos(_bajo([_puertas(650, n=1)]), cat)
     assert c["puerta_batiente_ancha"].severidad == "advertencia"
     assert "puerta_batiente_ancha" not in _codigos(_bajo([_puertas(650, n=2)]), cat)
+
+
+# --------------------------------------------------------------- medidas mínimas
+def test_modulo_mas_angosto_que_sus_laterales(cat):
+    c = _codigos(_bajo([_puertas(30, n=1)]), cat)
+    assert c["medida_minima"].severidad == "error"
+
+
+def test_alto_que_no_deja_puerta(cat):
+    c = _codigos(_bajo([_puertas(600)], alto=101), cat)
+    assert c["medida_minima"].severidad == "error"
+
+
+def test_frente_de_cajon_demasiado_bajo(cat):
+    m = cargar_metodo("bajo_mesada")
+    assert m.alto_min_caja_cajon_mm == 60
+    minimo = m.alto_caja_menos_frente_mm + m.alto_min_caja_cajon_mm
+    bajo = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[minimo - 1], corredera="TEL-GEN")
+    assert _codigos(_bajo([bajo]), cat)["medida_minima"].severidad == "error"
+    justo = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[minimo], corredera="TEL-GEN")
+    assert "medida_minima" not in _codigos(_bajo([justo]), cat)
+
+
+def test_frente_con_gola_descuenta_el_hueco_para_el_minimo(cat):
+    m = cargar_metodo("bajo_mesada")
+    alto = m.alto_caja_menos_frente_mm + m.alto_min_caja_cajon_mm + 10  # entra sin gola, no con gola
+    mod = ModuloBajo(ancho=600, frente="cajones", alturas_cajones=[alto, 300], corredera="TEL-GEN")
+    assert "medida_minima" not in _codigos(_bajo([mod]), cat)
+    assert "medida_minima" in _codigos(_bajo([mod], tirador="gola_melamina"), cat)
+
+
+def test_cajon_sin_ancho_para_la_caja(cat):
+    mod = ModuloBajo(ancho=120, frente="cajones", alturas_cajones=[200], corredera="TEL-GEN")
+    assert _codigos(_bajo([mod]), cat)["medida_minima"].severidad == "error"
+
+
+def test_placard_demasiado_angosto(cat):
+    c = _codigos(_placard(ancho_total=30, puertas="batientes", n_hojas=1, bisagra="BIS-35-SUP"),
+                 cat, "placard")
+    assert c["medida_minima"].severidad == "error"
+
+
+def test_placard_cajon_demasiado_bajo(cat):
+    c = _codigos(_placard(ancho_total=900, cuerpos=[CuerpoPlacard(alturas_cajones=[50], corredera="TEL-GEN")]),
+                 cat, "placard")
+    assert c["medida_minima"].severidad == "error"
+
+
+def test_bisagra_indicada_que_no_esta_en_el_catalogo(cat):
+    mod = ModuloBajo(ancho=600, frente="puertas", n_puertas=1, bisagra="BIS-X")
+    assert "herraje_faltante" in _codigos(_bajo([mod]), cat)

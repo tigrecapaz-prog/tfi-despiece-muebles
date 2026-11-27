@@ -218,3 +218,18 @@ def test_tools_permitidas_excluye_finales_aunque_la_skill_las_liste(monkeypatch)
     monkeypatch.setattr(grafo, "load_skill", lambda t: SimpleNamespace(
         allowed_tools=["calcular_despiece", "optimizar_corte", "exportar_planilla"]))
     assert grafo.tools_permitidas("bajo_mesada") == ["calcular_despiece", "seleccionar_mueble"]
+
+
+async def test_placa_faltante_o_pieza_gigante_frenan_antes_de_la_revision(reg):
+    for espec in (espec_bajo(material_frentes="NO-EXISTE"), espec_bajo(alto_total=3000)):
+        llm = FakeLLM([tool("seleccionar_mueble", tipo="bajo_mesada"),
+                       tool("validar_diseno", espec=espec),
+                       tool("calcular_despiece", espec=espec),
+                       AccionAgente(accion="proponer_revision"),
+                       preguntar("Hay que cambiar algo del diseño.")])
+        g = construir_grafo(llm, reg, InMemorySaver())
+        r = await g.ainvoke(entrada("bajo mesada"), cfg())
+        assert "__interrupt__" not in r and r["estado"] == "conversando"
+        validacion = [m for m in r["mensajes"] if m.get("tool") == "validar_diseno"][0]
+        assert any(p["severidad"] == "error" for p in validacion["contenido"])
+        assert r["despiece"] is None
