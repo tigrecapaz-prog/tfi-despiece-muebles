@@ -13,7 +13,7 @@ def _h(cat):
 
 
 def _bajo(modulos, alto=900, prof=600, ancho=None, **kw):
-    ancho = ancho if ancho is not None else sum(m.ancho for m in modulos)
+    ancho = ancho if ancho is not None else sum(m.ancho or 0 for m in modulos)
     return EspecBajoMesada(tipo="bajo_mesada", ancho_total=ancho, alto_total=alto, profundidad=prof,
                            material_cuerpo="BL", material_frentes="BL", modulos=modulos, **kw)
 
@@ -174,3 +174,10 @@ def test_placard_cajon_demasiado_bajo(cat):
 def test_bisagra_indicada_que_no_esta_en_el_catalogo(cat):
     mod = ModuloBajo(ancho=600, frente="puertas", n_puertas=1, bisagra="BIS-X")
     assert "herraje_faltante" in _codigos(_bajo([mod]), cat)
+
+
+def test_modulos_sin_ancho_se_completan_al_validar(cat):
+    espec = _bajo([ModuloBajo(frente="puertas", n_puertas=1, bisagra="BIS-35-SUP"),
+                   ModuloBajo(frente="puertas", n_puertas=1, bisagra="BIS-35-SUP")], ancho=1000)
+    assert validar(espec, cargar_metodo("bajo_mesada"), _h(cat)) == []
+    assert [m.ancho for m in espec.modulos] == [500, 500]

@@ -246,3 +246,34 @@ async def test_corredera_sigue_siendo_obligatoria(reg):
     e = espec_bajo(modulos=[dict(ancho=800, frente="cajones", alturas_cajones=[200])])
     c = _codigos(await reg.execute("validar_diseno", {"espec": e}, TODAS))
     assert c["herraje_faltante"]["severidad"] == "error"
+
+
+# --------------------------------------------------------------- B: el LLM no calcula medidas
+def _puerta(**kw):
+    return {"frente": "puertas", "n_puertas": 1, **kw}
+
+
+async def test_anchos_de_modulo_vacios_se_reparten_y_acepta_unidades(reg):
+    e = espec_bajo(ancho_total="1,2 m", alto_total="90 cm", profundidad="600 mm",
+                   modulos=[_puerta(), _puerta()])
+    r = await reg.execute("calcular_despiece", {"espec": e}, TODAS)
+    assert r.ok, r.error
+    assert [m["ancho"] for m in r.datos["espec"]["modulos"]] == [600, 600]
+    pisos = [p for p in r.datos["piezas"] if p["designacion"] == "piso"]
+    assert pisos[0]["cantidad"] == 2 and pisos[0]["largo_final"] == 564
+
+
+async def test_anchos_mezclados_reparten_el_resto(reg):
+    e = espec_bajo(ancho_total=1500, modulos=[_puerta(ancho="60 cm"), _puerta(), _puerta()])
+    r = await reg.execute("calcular_despiece", {"espec": e}, TODAS)
+    assert r.ok, r.error
+    assert [m["ancho"] for m in r.datos["espec"]["modulos"]] == [600, 450, 450]
+
+
+async def test_anchos_repartidos_siguen_validandose(reg):
+    c = _codigos(await reg.execute("validar_diseno", {"espec": espec_bajo(
+        ancho_total=1000, modulos=[_puerta(n_puertas=2)])}, TODAS))
+    assert c["modulo_muy_ancho"]["severidad"] == "error"
+    c = _codigos(await reg.execute("validar_diseno", {"espec": espec_bajo(
+        ancho_total=800, modulos=[_puerta(ancho=800), _puerta()])}, TODAS))
+    assert c["anchos_no_suman"]["severidad"] == "error"

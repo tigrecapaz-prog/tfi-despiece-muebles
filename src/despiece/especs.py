@@ -7,7 +7,7 @@ from src.despiece.medidas import Medida
 
 
 class ModuloBajo(BaseModel):
-    ancho: Medida
+    ancho: Medida | None = None  # vacío: se reparte el resto del ancho total (repartir_anchos)
     frente: Literal["puertas", "cajones"]
     n_puertas: int = 0
     alturas_cajones: list[Medida] = []
@@ -35,6 +35,21 @@ def dividir_en_modulos(ancho_total: float, ancho_max: float) -> list[float]:
     while ancho_total / n > ancho_max + 1e-9:
         n += 1
     return [ancho_total / n] * n
+
+
+def repartir_anchos(ancho_total: float, anchos: list[float | None]) -> list[float] | None:
+    """Reparte en partes iguales lo que queda del ancho total entre los módulos sin ancho.
+
+    Devuelve None si no queda lugar (los anchos indicados ya cubren o superan el total).
+    """
+    faltan = sum(1 for a in anchos if a is None)
+    if not faltan:
+        return list(anchos)
+    resto = ancho_total - sum(a for a in anchos if a is not None)
+    if resto <= 0:
+        return None
+    cada = round(resto / faltan, 6)
+    return [cada if a is None else a for a in anchos]
 
 
 class CuerpoPlacard(BaseModel):

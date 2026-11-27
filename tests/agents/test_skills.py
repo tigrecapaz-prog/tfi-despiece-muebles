@@ -1,3 +1,4 @@
+import json
 import pytest
 
 from src.agents.skills import SKILLS, available_skills, load_skill
@@ -46,3 +47,44 @@ def test_ejemplos_placard_son_espec_validas():
     for ej in load_skill("placard").examples:
         e = EspecPlacard(**ej["espec"])
         assert all(isinstance(c, CuerpoPlacard) for c in e.cuerpos)
+
+
+# --------------------------------------------------------------- B: el LLM copia, no calcula
+from pathlib import Path
+
+from src.agents.grafo import PROMPT_BASE
+from src.catalogo.repositorio import CatalogoLocal
+from src.tools.catalogo_mcp import CatalogoLocalAsync
+from src.tools.registro import crear_registro
+
+MUEBLES = ["bajo_mesada", "placard", "vanitory"]
+
+
+def test_prompt_pide_copiar_medidas_sin_calcular():
+    assert "tal como" in PROMPT_BASE and "con su unidad" in PROMPT_BASE
+    assert "Todas las medidas van en milímetros" not in PROMPT_BASE
+    assert "anchos" in PROMPT_BASE
+
+
+@pytest.mark.parametrize("clave", MUEBLES)
+def test_instrucciones_piden_copiar_medidas(clave):
+    texto = load_skill(clave).instructions
+    assert "tal como" in texto
+
+
+@pytest.mark.parametrize("clave", MUEBLES)
+async def test_ejemplos_son_factibles_para_las_tools(clave):
+    reg = crear_registro(CatalogoLocalAsync(CatalogoLocal(Path("data/catalogo"))))
+    for ej in load_skill(clave).examples:
+        r = await reg.execute("validar_diseno", {"espec": ej["espec"]}, ["validar_diseno"])
+        assert r.ok and not [p for p in r.datos if p["severidad"] == "error"], (ej, r)
+
+
+def test_ejemplos_de_modulos_no_traen_anchos_calculados():
+    for clave in ("bajo_mesada", "vanitory"):
+        for ej in load_skill(clave).examples:
+            mods = ej["espec"]["modulos"]
+            if len(mods) > 1:
+                assert all("ancho" not in m for m in mods), ej
+    textos = [json.dumps(ej, ensure_ascii=False) for c in MUEBLES for ej in load_skill(c).examples]
+    assert any('"1,2 m"' in t or '"1,80 m"' in t for t in textos)

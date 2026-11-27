@@ -2,7 +2,7 @@
 from src.catalogo.modelos import Herraje, Placa
 from src.despiece.bajo_mesada import alto_puerta, profundidad_util_cajon
 from src.despiece.cajones import ancho_caja_exterior, elegir_largo_corredera
-from src.despiece.especs import EspecBajoMesada, EspecPlacard
+from src.despiece.especs import EspecBajoMesada, EspecPlacard, repartir_anchos
 from src.despiece.metodo import Metodo
 from src.despiece.modelos import DisenoInvalido, Pieza, Problema
 from src.despiece.placard import alto_puerta_batiente, cantidad_cuerpos
@@ -73,6 +73,23 @@ def _chequear_bisagra(codigo: str | None, herrajes: dict[str, Herraje], donde: s
     return []
 
 
+def completar_anchos(espec: EspecBajoMesada) -> list[Problema]:
+    """Completa en el espec los módulos sin ancho (reparto igual del resto); el LLM no calcula."""
+    anchos = [m.ancho for m in espec.modulos]
+    nuevos = repartir_anchos(espec.ancho_total, anchos)
+    if nuevos is None:
+        dados = sum(a for a in anchos if a is not None)
+        faltan = sum(1 for a in anchos if a is None)
+        return [_err("anchos_no_suman",
+                     f"Los módulos con ancho indicado ya suman {dados:g} mm de los "
+                     f"{espec.ancho_total:g} mm del total: no queda lugar para "
+                     f"{'el módulo' if faltan == 1 else f'los {faltan} módulos'} sin ancho. "
+                     "Revisá los anchos o el ancho total.")]
+    for m, a in zip(espec.modulos, nuevos):
+        m.ancho = a
+    return []
+
+
 def _anchos(espec: EspecBajoMesada) -> list[Problema]:
     suma = sum(m.ancho for m in espec.modulos)
     dif = espec.ancho_total - suma
@@ -88,7 +105,10 @@ def _anchos(espec: EspecBajoMesada) -> list[Problema]:
 
 
 def _validar_bajo(espec: EspecBajoMesada, metodo: Metodo, herrajes: dict[str, Herraje]) -> list[Problema]:
-    ps: list[Problema] = _anchos(espec)
+    ps = completar_anchos(espec)
+    if ps:
+        return ps
+    ps = _anchos(espec)
     e = metodo.espesor_placa
     # Las alturas del usuario ya incluyen el hueco de gola (el generador lo resta del primer frente).
     alto_util = espec.alto_total - metodo.zocalo_mm
@@ -194,7 +214,10 @@ def _validar_placard(espec: EspecPlacard, metodo: Metodo, herrajes: dict[str, He
 
 def validar(espec: EspecBajoMesada | EspecPlacard, metodo: Metodo,
             herrajes: dict[str, Herraje]) -> list[Problema]:
-    """Todos los problemas de factibilidad del diseño; nunca lanza por problemas de diseño."""
+    """Todos los problemas de factibilidad del diseño; nunca lanza por problemas de diseño.
+
+    En un bajo mesada completa los anchos de módulo faltantes (modifica el espec).
+    """
     if isinstance(espec, EspecPlacard):
         return _validar_placard(espec, metodo, herrajes)
     return _validar_bajo(espec, metodo, herrajes)

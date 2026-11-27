@@ -237,12 +237,15 @@ def crear_registro(catalogo: CatalogoAsync) -> ToolRegistry:
             raise ErrorDeTool("El diseño no es factible: " + "; ".join(an.errores))
         return {"piezas": _dump(an.piezas),
                 "herrajes": _dump(an.herrajes),
-                "advertencias": [p.mensaje for p in an.problemas]}
+                "advertencias": [p.mensaje for p in an.problemas],
+                "espec": espec.model_dump()}  # con anchos de módulo y bisagras completados
 
     async def listar_herrajes_tool(a: EspecArgs):
         espec, metodo = _parsear_espec(a.espec)
-        herrajes = await _resolver_herrajes(catalogo, espec)
-        return _dump(listar_herrajes(espec, metodo, herrajes))
+        an = await _analizar(catalogo, espec, metodo)
+        if an.errores:
+            raise ErrorDeTool("El diseño no es factible: " + "; ".join(an.errores))
+        return _dump(an.herrajes)
 
     async def sugerir_colores(a: ColoresArgs):
         placas = await catalogo.buscar_placas()

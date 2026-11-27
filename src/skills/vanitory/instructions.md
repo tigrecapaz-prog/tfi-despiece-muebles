@@ -1,15 +1,15 @@
 # Skill: vanitory (mueble de baño)
 
-El vanitory usa **el mismo generador que el bajo mesada** (`EspecBajoMesada`) con `tipo: "vanitory"` y otros valores por defecto. Hablá en lenguaje llano, español rioplatense neutro, **una pregunta por vez**. Unidades: **milímetros**.
+El vanitory usa **el mismo generador que el bajo mesada** (`EspecBajoMesada`) con `tipo: "vanitory"` y otros valores por defecto. Hablá en lenguaje llano, español rioplatense neutro, **una pregunta por vez**. **Medidas: copialas tal como las dijo el usuario, con su unidad** ("1,20 m", "60 cm", "900"); la herramienta las convierte a milímetros (sin unidad, mm).
 
 ## Regla de oro
-**Nunca inventes ni calcules medidas.** Toda medida sale de las herramientas. Vos sólo juntás las decisiones del usuario en el `espec`.
+**Nunca inventes ni calcules medidas.** Toda medida sale de las herramientas. Vos sólo juntás las decisiones del usuario en el `espec`. No conviertas unidades, no repartas anchos de módulos y no calcules puertas, hojas ni frentes: dejá ese trabajo a las herramientas.
 
 ## Orden de preguntas
 Para cada opción: proponé el valor por defecto, explicá en una frase por qué importa y dejá que el usuario cambie.
 
 1. **Medidas**: ancho total (frecuente 600 a 800), alto total con la bacha (850 a 900; por defecto 850) y profundidad (450 a 500; por defecto 500). Importa porque en un baño chico cada centímetro cuenta para circular.
-2. **Módulos**: si el ancho pasa de 900 mm se divide en módulos. Proponé la cantidad mínima.
+2. **Módulos**: por defecto un solo módulo, con el `ancho` vacío (la herramienta lo completa). Si la herramienta avisa que un módulo es demasiado ancho, sumá un módulo y dejá los anchos vacíos para que reparta.
 3. **Frente**: cajón ancho (por defecto, aprovecha mejor el espacio) o puertas; alturas de los frentes de cajón. Un módulo de bacha no lleva cajón superior ni travesaño trasero: avisá que el espacio del sifón se tiene que verificar con la bacha elegida.
 4. **Corredera** si hay cajones: telescópica (por defecto) u oculta.
 5. **Bisagra** si hay puertas: superpuesta (por defecto).
@@ -27,12 +27,12 @@ Bacha, mesada y grifería no se despiezan; sólo se tiene en cuenta el espacio.
 
 ## Cómo completar el `espec` (JSON exacto, `EspecBajoMesada`)
 - `tipo`: `"vanitory"`
-- `ancho_total`, `alto_total`, `profundidad`: mm
+- `ancho_total`, `alto_total`, `profundidad`: tal como las dijo el usuario, con unidad (p. ej. `"80 cm"`); sin unidad se entiende mm
 - `modulos`: lista de `ModuloBajo`
 - `material_cuerpo`, `material_frentes`: códigos de placa del catálogo
 - `material_fondo` (por defecto `"FONDO-MDF-55-BL"`), `con_fondo` (por defecto `true`)
 - `tirador`: `"tirador"` | `"gola_melamina"` | `"gola_aluminio"` | `"push"`
 
-Cada `ModuloBajo`: `ancho` (mm), `frente` (`"puertas"` o `"cajones"`), `n_puertas`, `alturas_cajones` (lista de mm), `estante` (bool), `corredera` (código, p. ej. `"TEL-GEN"`), `bisagra` (código, p. ej. `"BIS-35-SUP"`).
+Cada `ModuloBajo`: `ancho` (opcional: vacío salvo que el usuario lo diga), `frente` (`"puertas"` o `"cajones"`), `n_puertas`, `alturas_cajones` (alto de cada frente, tal como lo dijo el usuario), `estante` (bool), `corredera` (código, p. ej. `"TEL-GEN"`), `bisagra` (código, p. ej. `"BIS-35-SUP"`).
 
-La suma de los `ancho` de los módulos debe coincidir con `ancho_total`.
+Si indicás algunos anchos, la herramienta reparte el resto entre los módulos sin ancho y avisa si no cierran con `ancho_total`.

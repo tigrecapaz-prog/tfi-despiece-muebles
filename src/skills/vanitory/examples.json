@@ -18,7 +18,6 @@
       "profundidad": 500,
       "modulos": [
         {
-          "ancho": 800,
           "frente": "cajones",
           "alturas_cajones": [
             200
@@ -50,7 +49,6 @@
       "profundidad": 450,
       "modulos": [
         {
-          "ancho": 600,
           "frente": "puertas",
           "n_puertas": 1,
           "estante": true,
