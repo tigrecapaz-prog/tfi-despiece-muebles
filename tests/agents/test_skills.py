@@ -94,3 +94,36 @@ def test_skills_no_dicen_que_la_gola_de_aluminio_cambia_los_frentes():
     texto = load_skill("bajo_mesada").instructions
     assert "Cambia la altura de los frentes" not in texto
     assert "ficha del perfil" in texto
+
+
+# --------------------------------------------------------------- F: método con fuentes, skills
+import yaml
+
+from src.despiece.metodo import Metodo
+
+_REQUERIDAS = {
+    "bajo-mesada": {"gola_hueco_mm", "gola_tira_horizontal_mm", "alto_caja_menos_frente_mm",
+                    "alto_min_caja_cajon_mm", "ancho_min_caja_cajon_mm"},
+    "vanitory": {"gola_hueco_mm", "gola_tira_horizontal_mm", "alto_caja_menos_frente_mm",
+                 "alto_min_caja_cajon_mm", "ancho_min_caja_cajon_mm"},
+    "placard": {"holgura_frente_interior_mm", "alto_caja_menos_frente_mm",
+                "alto_min_caja_cajon_mm", "ancho_min_caja_cajon_mm"},
+}
+
+
+@pytest.mark.parametrize("carpeta", list(_REQUERIDAS))
+def test_metodo_yaml_cita_fuente_de_cada_regla(carpeta):
+    datos = yaml.safe_load((Path("src/skills") / carpeta / "metodo.yaml").read_text(encoding="utf-8"))
+    fuentes = datos.pop("fuentes")
+    assert _REQUERIDAS[carpeta] <= set(datos)
+    assert set(datos) <= set(fuentes) and all(fuentes[k] for k in datos)
+    assert set(datos) <= set(Metodo.model_fields)
+    assert all(datos[k] == Metodo.model_fields[k].default for k in _REQUERIDAS[carpeta])
+
+
+@pytest.mark.parametrize("clave", MUEBLES)
+def test_skills_sin_pasos_redundantes(clave):
+    texto = load_skill(clave).instructions
+    assert "listar_herrajes(espec)" not in texto  # calcular_despiece ya devuelve los herrajes
+    assert "cargá la skill de colores" not in texto  # el runtime ya la incluye
+    assert "sugerir_colores" in texto

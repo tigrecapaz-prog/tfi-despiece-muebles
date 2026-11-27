@@ -1,6 +1,16 @@
 # Método del vanitory. Las claves pisan los defaults de Metodo; el resto se hereda.
-# Confianza: [R] referencia del usuario.
+# Confianza: [U] usual de taller, [R] referencia del usuario, [W] fuente web.
 ancho_max_modulo_mm: 1200
+gola_hueco_mm: 62
+gola_tira_horizontal_mm: 50
+alto_caja_menos_frente_mm: 20
+alto_min_caja_cajon_mm: 60
+ancho_min_caja_cajon_mm: 100
 
 fuentes:
   ancho_max_modulo_mm: "estandares-diseno-muebles §5.3 [R] (vanitory de referencia de 1164 mm)"
+  gola_hueco_mm: "estandares-diseno-muebles §4 y §5.3 [R] (gola inferior de melamina de 62 mm del vanitory de referencia; editable)"
+  gola_tira_horizontal_mm: "estandares-diseno-muebles §5.3 [U] (tira horizontal de la L de melamina); 50 mm es el valor de método del plan, a confirmar por el autor (§9, punto 1)"
+  alto_caja_menos_frente_mm: "estandares-diseno-muebles §1 y §5.1 [U] (la caja del cajón es 20 mm más baja que su frente)"
+  alto_min_caja_cajon_mm: "[W] estandares-diseno-muebles §3 (frente de cajón habitual 120-200 mm); 60 mm de caja es un piso conservador propio, por debajo de lo habitual, para que la caja tenga lateral donde fijar la corredera"
+  ancho_min_caja_cajon_mm: "[U] criterio conservador propio: una caja de menos de 100 mm de ancho interior no es utilizable"

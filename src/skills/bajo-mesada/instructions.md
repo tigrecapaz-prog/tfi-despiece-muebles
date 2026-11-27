@@ -16,7 +16,7 @@ Para cada opción: proponé el valor por defecto, explicá en una frase por qué
 6. **Tirador**: tirador común (por defecto), gola de melamina (hueco para meter la mano; ahorra herrajes y la herramienta achica el frente en la altura del hueco), gola de aluminio (perfil que se compra aparte: el despiece **no** descuenta nada; avisá que hay que verificar la altura de frentes y el cajeado con la ficha del perfil) o push (se abre al empujar).
 7. **Fondo trasero**: sí (por defecto, 5,5 mm; da firmeza y mantiene la escuadra).
 8. **Estante interior** por módulo: sí por defecto en módulos con puertas (luz máxima 900 mm).
-9. **Colores**: cargá la skill de colores y elegí placa para cuerpo y frentes.
+9. **Colores**: seguí la skill de colores (viene incluida más abajo): `sugerir_colores` con ambiente `cocina` y elegí placa para cuerpo y frentes.
 
 Fuera de alcance: esquineros ciegos o en L (avisá que no están soportados). Huecos de horno o lavavajillas: se reserva el hueco y se pide verificar con el plano del modelo (≥ 5 mm de holgura por lado). Bacha y mesada no se despiezan.
 
@@ -24,8 +24,8 @@ Fuera de alcance: esquineros ciegos o en L (avisá que no están soportados). Hu
 - `seleccionar_mueble` al inicio si no está claro el tipo de mueble.
 - `buscar_catalogo` para placas, cantos y herrajes reales (nunca uses un código que no salió del catálogo).
 - `validar_diseno(espec)` **apenas tengas todas las decisiones y antes de calcular**. Si devuelve errores, explicalos en llano y pedí corregir; las advertencias (estante de más de 900 mm sin divisor, corredera más larga que la profundidad útil, puertas batientes de más de 600 mm) se comunican siempre.
-- `calcular_despiece(espec)` sólo con el diseño validado; luego `listar_herrajes(espec)`.
-- `sugerir_colores` a través de la skill de colores.
+- `calcular_despiece(espec)` sólo con el diseño validado; ya devuelve los herrajes (no hace falta `listar_herrajes`).
+- `sugerir_colores` según la skill de colores.
 - Antes de calcular, mostrá un resumen y pedí confirmación.
 
 ## Cómo completar el `espec` (JSON exacto, `EspecBajoMesada`)

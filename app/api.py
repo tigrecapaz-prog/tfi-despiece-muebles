@@ -130,15 +130,27 @@ async def obtener(proyecto_id: str, servicio: ServicioDiseno = Servicio):
     return await _correr(servicio.estado(proyecto_id))
 
 
+def _csv(contenido: str, nombre: str) -> Response:
+    return Response(
+        content=b"\xef\xbb\xbf" + contenido.encode("utf-8"),  # BOM: Excel lo abre como UTF-8
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+
 @app.get("/api/proyectos/{proyecto_id}/planilla.csv")
 async def planilla(proyecto_id: str, servicio: ServicioDiseno = Servicio):
     csv = await _correr(servicio.planilla(proyecto_id))
     if not csv:
         raise HTTPException(404, "El proyecto todavía no tiene planilla")
-    return Response(
-        content=b"\xef\xbb\xbf" + csv.encode("utf-8"),
-        media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="planilla-{proyecto_id}.csv"'})
+    return _csv(csv, f"planilla-{proyecto_id}.csv")
+
+
+@app.get("/api/proyectos/{proyecto_id}/herrajes.csv")
+async def herrajes(proyecto_id: str, servicio: ServicioDiseno = Servicio):
+    csv = await _correr(servicio.herrajes(proyecto_id))
+    if not csv:
+        raise HTTPException(404, "El proyecto todavía no tiene lista de herrajes")
+    return _csv(csv, f"herrajes-{proyecto_id}.csv")
 
 
 @app.get("/api/proyectos/{proyecto_id}/planos")

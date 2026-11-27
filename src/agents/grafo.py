@@ -33,6 +33,7 @@ MSG_NO_PUDE = "No pude completar este paso; ¿me lo repetís con más detalle?"
 TOOLS_SIN_TIPO = ["seleccionar_mueble", "buscar_catalogo", "sugerir_colores"]
 TOOLS_FINALES = ["optimizar_corte", "exportar_planilla"]  # sólo las ejecuta el nodo finalizar
 _TOOLS_CON_ESPEC = {"validar_diseno", "calcular_despiece"}
+SKILL_COLORES = "colores"
 
 PROMPT_BASE = """Sos un asistente que ayuda a diseñar muebles de melamina a personas que no son \
 expertas (bajo mesadas, placards y vanitorys).
@@ -87,18 +88,45 @@ def _num(v: float) -> str:
     return f"{float(v):g}"
 
 
+_LADOS = (("L1", "canto_l1"), ("L2", "canto_l2"), ("A1", "canto_a1"), ("A2", "canto_a2"))
+
+
+def _cantos(p: dict) -> str:
+    """Lados con canto (L: a lo largo de la pieza, A: a lo ancho)."""
+    return " ".join(n for n, k in _LADOS if p.get(k)) or "sin canto"
+
+
 def resumen_revision(despiece: dict) -> dict:
+    nombres = despiece.get("placas") or {}
+
+    def placa(codigo: str) -> str:
+        return f"{nombres[codigo]} ({codigo})" if nombres.get(codigo) else codigo
+
     grupos: dict[tuple, int] = {}
     for p in despiece.get("piezas") or []:
-        clave = (p["designacion"], p["largo_final"], p["ancho_final"], p["espesor"], p["material"])
+        clave = (p["designacion"], p["largo_final"], p["ancho_final"], p["espesor"],
+                 _cantos(p), p["material"])
         grupos[clave] = grupos.get(clave, 0) + int(p["cantidad"])
     piezas = [{"designacion": d, "cantidad": c,
-               "medidas": f"{_num(l)} × {_num(a)} × {_num(e)} mm", "material": mat}
-              for (d, l, a, e, mat), c in grupos.items()]
+               "medidas": f"{_num(l)} × {_num(a)} × {_num(e)} mm", "cantos": cantos,
+               "material": placa(mat)}
+              for (d, l, a, e, cantos, mat), c in grupos.items()]
     return {"piezas": piezas,
             "herrajes": list(despiece.get("herrajes") or []),
             "advertencias": list(despiece.get("advertencias") or []),
-            "placas": sorted({mat for (_, _, _, _, mat) in grupos})}
+            "placas": sorted({placa(k[-1]) for k in grupos})}
+
+
+def resumen_para_llm(despiece: dict | None) -> dict | None:
+    """Versión compacta del despiece para el payload del LLM (el completo queda en el estado)."""
+    if not despiece:
+        return None
+    piezas = despiece.get("piezas") or []
+    return {"n_piezas": sum(int(p.get("cantidad") or 0) for p in piezas),
+            "tipos_de_pieza": len(piezas),
+            "materiales": sorted({p["material"] for p in piezas}),
+            "herrajes": len(despiece.get("herrajes") or []),
+            "advertencias": list(despiece.get("advertencias") or [])}
 
 
 def normalizar_decision(crudo: Any) -> tuple[str, str]:
@@ -153,13 +181,15 @@ def construir_grafo(llm: LLM, registro: ToolRegistry, checkpointer,
         while pasos < MAX_PASOS:
             allowed = tools_permitidas(tipo)
             partes = [PROMPT_BASE]
-            if tipo in SKILLS:
+            if tipo in SKILLS and tipo != SKILL_COLORES:
                 partes.append(load_skill(tipo).context())
+                # La skill de colores acompaña a la del mueble (sugerir_colores está permitida).
+                partes.append(load_skill(SKILL_COLORES).context())
             partes.append("TOOLS DISPONIBLES:\n" + json.dumps(
                 registro.describe(allowed), ensure_ascii=False))
             payload = {
                 "mensajes": [_para_llm(m) for m in (historial + nuevos)[-VENTANA_MENSAJES:]],
-                "tipo": tipo, "espec": espec, "despiece": despiece,
+                "tipo": tipo, "espec": espec, "despiece": resumen_para_llm(despiece),
             }
             pasos += 1
             try:
@@ -214,7 +244,8 @@ def construir_grafo(llm: LLM, registro: ToolRegistry, checkpointer,
         salida: dict = {"mensajes": nuevos, "tipo": tipo, "espec": espec, "despiece": despiece,
                         "estado": estado, "pasos": pasos}
         if despiece_cambio:  # las salidas anteriores ya no corresponden al despiece
-            salida.update(resultado_corte=None, planilla_csv=None)
+            salida.update(resultado_corte=None, planilla_csv=None, herrajes_csv=None,
+                          planos_svg=None)
         return salida
 
     def ruta_agente(state: DisenoState) -> str:
@@ -256,6 +287,8 @@ def construir_grafo(llm: LLM, registro: ToolRegistry, checkpointer,
                     f"No pude generar la planilla: {ex.error}. Revisemos el diseño."}]}
         return {"estado": "finalizado", "resultado_corte": oc.datos,
                 "planilla_csv": ex.datos["planilla_csv"],
+                "herrajes_csv": ex.datos.get("herrajes_csv"),
+                "planos_svg": ex.datos.get("planos_svg"),
                 "mensajes": [{"rol": "asistente", "contenido": _resumen_corte(oc.datos)}]}
 
     builder = StateGraph(DisenoState)

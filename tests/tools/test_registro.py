@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -277,3 +278,23 @@ async def test_anchos_repartidos_siguen_validandose(reg):
     c = _codigos(await reg.execute("validar_diseno", {"espec": espec_bajo(
         ancho_total=800, modulos=[_puerta(ancho=800), _puerta()])}, TODAS))
     assert c["anchos_no_suman"]["severidad"] == "error"
+
+
+# --------------------------------------------------------------- F: colores y nombres de placa
+@pytest.mark.parametrize("ambiente,estilo", [("bano", "Nórdico"), ("baño", "nordico"),
+                                             ("Cocina", "cálido"), ("dormitorio", "CLASICO")])
+async def test_sugerir_colores_normaliza_acentos(reg, ambiente, estilo):
+    r = await reg.execute("sugerir_colores", {"ambiente": ambiente, "estilo": estilo}, TODAS)
+    assert r.ok and r.datos, r.error
+
+
+async def test_sugerir_colores_rechaza_lo_que_no_esta_en_las_reglas(reg):
+    r = await reg.execute("sugerir_colores", {"ambiente": "garage", "estilo": "nordico"}, TODAS)
+    assert not r.ok and "ambiente" in r.error
+    esquema = reg.describe(["sugerir_colores"])[0]["parameters_schema"]
+    assert "baño" in json.dumps(esquema, ensure_ascii=False)
+
+
+async def test_calcular_despiece_devuelve_nombres_de_placa(reg):
+    r = await reg.execute("calcular_despiece", {"espec": espec_bajo()}, TODAS)
+    assert r.datos["placas"]["180TXTMDF18"] == "Almendra"

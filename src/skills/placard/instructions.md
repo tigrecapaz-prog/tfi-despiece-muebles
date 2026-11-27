@@ -16,12 +16,12 @@ Para cada opción: proponé el valor por defecto, explicá en una frase por qué
    - estantes (separación habitual 250 a 300 mm) y cuántos;
    - barral (alto 1700 a 1800 mm desde el piso; bajo o doble 900 a 1000);
    - cajonera interna: cantidad y altura de cada frente (120 a 200 mm; por defecto 150) y corredera.
-6. **Colores**: cargá la skill de colores con ambiente `dormitorio`.
+6. **Colores**: seguí la skill de colores (viene incluida más abajo): `sugerir_colores` con ambiente `dormitorio`.
 
 ## Cuándo llamar a las herramientas
 - `buscar_catalogo` para placas, kits de corrediza, bisagras y correderas reales.
 - `validar_diseno(espec)` apenas tengas todas las decisiones, antes de calcular. Explicá errores en llano; comunicá siempre las advertencias (estante de más de 900 mm, profundidad menor a 580 para colgar, batientes de más de 600 mm).
-- `calcular_despiece(espec)` sólo con el diseño validado; luego `listar_herrajes(espec)`.
+- `calcular_despiece(espec)` sólo con el diseño validado; ya devuelve los herrajes (no hace falta `listar_herrajes`).
 - Antes de calcular, mostrá un resumen y pedí confirmación.
 
 ## Cómo completar el `espec` (JSON exacto, `EspecPlacard`)

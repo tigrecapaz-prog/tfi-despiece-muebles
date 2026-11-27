@@ -216,3 +216,63 @@ def test_obtener_proyecto_devuelve_la_conversacion_para_retomar(client):
     assert p["estado"] == "finalizado" and p["resumen"] == d["resumen"]
     assert p["mensajes"][-1]["rol"] == "asistente" and "Listo" in p["mensajes"][-1]["contenido"]
     assert all(m["rol"] in ("usuario", "asistente") for m in p["mensajes"])
+
+
+def test_herrajes_csv(client):
+    pid, _ = hasta_aprobacion(client)
+    assert client.get(f"/api/proyectos/{pid}/herrajes.csv").status_code == 404
+    client.post(f"/api/proyectos/{pid}/aprobacion", json={"decision": "aprobar"})
+    r = client.get(f"/api/proyectos/{pid}/herrajes.csv")
+    assert r.status_code == 200 and r.headers["content-type"] == "text/csv; charset=utf-8"
+    assert r.headers["content-disposition"] == f'attachment; filename="herrajes-{pid}.csv"'
+    assert r.content.startswith(b"\xef\xbb\xbf") and b"BIS-35-SUP" in r.content
+    assert client.get("/api/proyectos/nope/herrajes.csv").status_code == 404
+
+
+def test_planos_salen_de_los_svg_guardados(client):
+    pid, _ = hasta_aprobacion(client)
+    client.post(f"/api/proyectos/{pid}/aprobacion", json={"decision": "aprobar"})
+    servicio = app.dependency_overrides[get_servicio]()
+    cfg = {"configurable": {"thread_id": pid}}
+    asyncio.run(servicio.grafo.aupdate_state(cfg, {"planos_svg": ["<svg>guardado</svg>"]}))
+    assert client.get(f"/api/proyectos/{pid}/planos").json()["planos"] == ["<svg>guardado</svg>"]
+
+
+# --- respuesta vacía del asistente
+class _GrafoMudo:
+    """Grafo que no agrega mensajes del asistente."""
+
+    def __init__(self, estado):
+        self.valores = {"estado": estado, "mensajes": []}
+
+    async def aget_state(self, cfg):
+        return SimpleNamespace(values=self.valores)
+
+    async def ainvoke(self, entrada, cfg):
+        return {}
+
+
+async def test_turno_sin_respuesta_usa_un_mensaje_por_estado(tmp_path):
+    repo = ProyectosRepo(tmp_path / "m.sqlite")
+    pid = repo.crear("x")
+    repo.actualizar(pid, "esperando_aprobacion", None)
+    r = await ServicioDiseno(_GrafoMudo("conversando"), repo).decidir(pid, "modificar", "otra cosa")
+    assert r.respuesta == "Dale, contame qué querés cambiar."
+    r = await ServicioDiseno(_GrafoMudo("esperando_aprobacion"), repo).chatear(None, "hola")
+    assert r.respuesta == "Revisá el despiece y aprobalo, modificalo o rechazalo."
+
+
+def test_proponer_revision_sin_mensaje_responde_igual(tmp_path):
+    reg = crear_registro(CatalogoLocalAsync(CatalogoLocal(Path("data/catalogo"))))
+    guion_mudo = guion()[:3] + [AccionAgente(accion="proponer_revision")]
+    servicio = ServicioDiseno(construir_grafo(FakeLLM(guion_mudo), reg, InMemorySaver()),
+                              ProyectosRepo(tmp_path / "a.sqlite"))
+    app.dependency_overrides[get_servicio] = lambda: servicio
+    try:
+        with TestClient(app) as c:
+            pid = c.post("/api/chat", json={"mensaje": "Hola"}).json()["proyecto_id"]
+            d = c.post("/api/chat", json={"proyecto_id": pid, "mensaje": "dale"}).json()
+    finally:
+        app.dependency_overrides.clear()
+    assert d["estado"] == "esperando_aprobacion"
+    assert d["respuesta"] == "Revisá el despiece y aprobalo, modificalo o rechazalo."

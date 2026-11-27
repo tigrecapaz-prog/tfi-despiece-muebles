@@ -233,3 +233,46 @@ async def test_placa_faltante_o_pieza_gigante_frenan_antes_de_la_revision(reg):
         validacion = [m for m in r["mensajes"] if m.get("tool") == "validar_diseno"][0]
         assert any(p["severidad"] == "error" for p in validacion["contenido"])
         assert r["despiece"] is None
+
+
+# --------------------------------------------------------------- F: revisión, colores, payload, salidas
+async def test_resumen_de_revision_trae_cantos_y_nombres_de_placa(reg):
+    g = construir_grafo(FakeLLM(guion_hasta_revision()), reg, InMemorySaver())
+    r = await g.ainvoke(entrada("bajo mesada"), cfg())
+    resumen = r["__interrupt__"][0].value["resumen"]
+    puerta = [p for p in resumen["piezas"] if p["designacion"] == "puerta"][0]
+    assert puerta["cantos"] == "L1 L2 A1 A2"
+    assert puerta["material"] == "Almendra (180TXTMDF18)"
+    travesano = [p for p in resumen["piezas"] if p["designacion"] == "travesaño superior"][0]
+    assert travesano["cantos"] == "sin canto"
+    assert "Almendra (180TXTMDF18)" in resumen["placas"]
+
+
+async def test_con_skill_de_mueble_se_agrega_la_de_colores(reg):
+    llm = FakeLLM([tool("seleccionar_mueble", tipo="vanitory"), preguntar("¿Qué medidas?")])
+    g = construir_grafo(llm, reg, InMemorySaver())
+    await g.ainvoke(entrada("un vanitory"), cfg())
+    assert "SKILL: combinacion-colores" not in llm.llamadas[0]["instrucciones"]
+    instr = llm.llamadas[1]["instrucciones"]
+    assert "SKILL: vanitory" in instr and "SKILL: combinacion-colores" in instr
+
+
+async def test_payload_al_llm_lleva_un_resumen_compacto_del_despiece(reg):
+    llm = FakeLLM(guion_hasta_revision())
+    g = construir_grafo(llm, reg, InMemorySaver())
+    await g.ainvoke(entrada("bajo mesada"), cfg())
+    compacto = llm.llamadas[2]["payload"]["despiece"]
+    assert "piezas" not in compacto
+    assert compacto["n_piezas"] > 0 and compacto["materiales"] == ["180TXTMDF18", "FONDO-MDF-55-BL"]
+    assert compacto["advertencias"] == []
+    assert llm.llamadas[0]["payload"]["despiece"] is None
+
+
+async def test_finalizar_guarda_herrajes_y_planos(reg):
+    from src.tools.exportar import CABECERA_HERRAJES
+    g = construir_grafo(FakeLLM(guion_hasta_revision()), reg, InMemorySaver())
+    await g.ainvoke(entrada("bajo mesada"), cfg())
+    r = await g.ainvoke(Command(resume={"decision": "aprobar", "comentario": ""}), cfg())
+    assert r["herrajes_csv"].startswith(CABECERA_HERRAJES) and "BIS-35-SUP" in r["herrajes_csv"]
+    assert len(r["planos_svg"]) == len(r["resultado_corte"]["placas"])
+    assert all(s.startswith("<svg") for s in r["planos_svg"])

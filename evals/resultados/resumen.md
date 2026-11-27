@@ -48,7 +48,7 @@
 - Conversaciones: 10
 - Task success (llega al estado esperado con la espec esperada): 100.0 %
 - Turnos promedio: 2.10
-- Latencia p50 / p95: 19 ms / 27 ms (fuente: turno (bucle del agente), n=12)
+- Latencia p50 / p95: 16 ms / 23 ms (fuente: turno (bucle del agente), n=12)
 - Tokens: 0 entrada / 0 salida en 0 llamadas al LLM
 - Errores de tools: 1 de 37 llamadas (2.7 %); errores del LLM: 0
 

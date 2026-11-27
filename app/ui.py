@@ -16,11 +16,13 @@ def _inicializar() -> None:
     st.session_state.setdefault("estado", "conversando")
     st.session_state.setdefault("resumen", None)
     st.session_state.setdefault("planilla", None)
+    st.session_state.setdefault("herrajes", None)
     st.session_state.setdefault("planos", None)
 
 
 def _nuevo_proyecto() -> None:
-    for k in ("proyecto_id", "mensajes", "estado", "resumen", "planilla", "planos", "comentario"):
+    for k in ("proyecto_id", "mensajes", "estado", "resumen", "planilla", "herrajes", "planos",
+              "comentario"):
         st.session_state.pop(k, None)
     _inicializar()
 
@@ -33,6 +35,7 @@ def _aplicar(resp: dict) -> None:
     ss.resumen = resp.get("resumen") or ss.resumen
     if ss.estado != "finalizado":
         ss.planilla = None
+        ss.herrajes = None
         ss.planos = None
 
 
@@ -81,8 +84,10 @@ def _panel() -> None:
             return
         st.subheader("Piezas")
         st.dataframe([{"Designación": p.get("designacion"), "Cantidad": p.get("cantidad"),
-                       "Medidas": p.get("medidas"), "Material": p.get("material")}
+                       "Medidas": p.get("medidas"), "Cantos": p.get("cantos", ""),
+                       "Material": p.get("material")}
                       for p in r.get("piezas", [])], hide_index=True, width="stretch")
+        st.caption("Cantos: L1 y L2 van a lo largo de la pieza; A1 y A2, a lo ancho.")
         if r.get("herrajes"):
             st.subheader("Herrajes")
             st.dataframe(r["herrajes"], hide_index=True, width="stretch")
@@ -98,13 +103,16 @@ def _decidir(decision: str, comentario: str) -> None:
     try:
         _aplicar(cliente_api.enviar_decision(ss.proyecto_id, decision, comentario))
     except cliente_api.ErrorAPI as e:
-        st.error(str(e))
+        st.error(str(e))  # el comentario queda escrito para reintentar
         return
+    ss["_limpiar_comentario"] = True  # el text_area ya se dibujó: se vacía en la próxima corrida
     st.rerun()
 
 
 def _aprobacion() -> None:
     st.info("Revisá el despiece del panel lateral y decidí cómo seguir.")
+    if st.session_state.pop("_limpiar_comentario", False):
+        st.session_state["comentario"] = ""
     comentario = st.text_area("¿Qué querés cambiar?", key="comentario")
     c1, c2, c3 = st.columns(3)
     if c1.button("Aprobar", type="primary", width="stretch"):
@@ -128,6 +136,14 @@ def _finalizado() -> None:
             return
     st.download_button("Descargar planilla de corte (CSV)", ss.planilla,
                        file_name=f"planilla-{ss.proyecto_id}.csv", mime="text/csv")
+    if ss.herrajes is None:
+        try:
+            ss.herrajes = cliente_api.descargar_herrajes(ss.proyecto_id)
+        except cliente_api.ErrorAPI:
+            ss.herrajes = b""  # proyecto sin lista de herrajes guardada: no se reintenta
+    if ss.herrajes:
+        st.download_button("Descargar lista de herrajes (CSV)", ss.herrajes,
+                           file_name=f"herrajes-{ss.proyecto_id}.csv", mime="text/csv")
     if ss.planos is None:
         try:
             ss.planos = cliente_api.obtener_planos(ss.proyecto_id)
@@ -143,6 +159,13 @@ def _finalizado() -> None:
             st.image(svg)
 
 
+def _mostrar(m: dict) -> None:
+    with st.chat_message("user" if m["rol"] == "usuario" else "assistant"):
+        st.write(m["contenido"])
+        if m.get("no_enviado"):
+            st.caption("No enviado: el mensaje no llegó al agente. Volvé a escribirlo.")
+
+
 def main() -> None:
     st.set_page_config(page_title="Diseñá tu mueble", page_icon="🪑", layout="wide")
     _inicializar()
@@ -152,8 +175,7 @@ def main() -> None:
     with st.chat_message("assistant"):
         st.write(SALUDO)
     for m in ss.mensajes:
-        with st.chat_message("user" if m["rol"] == "usuario" else "assistant"):
-            st.write(m["contenido"])
+        _mostrar(m)
     if ss.estado == "esperando_aprobacion":
         _aprobacion()
         return
@@ -168,6 +190,8 @@ def main() -> None:
         try:
             _aplicar(cliente_api.enviar_mensaje(ss.proyecto_id, texto))
         except cliente_api.ErrorAPI as e:
+            ss.mensajes[-1]["no_enviado"] = True
+            _mostrar(ss.mensajes[-1])
             st.error(str(e))
             return
         st.rerun()

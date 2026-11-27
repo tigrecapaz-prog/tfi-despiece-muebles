@@ -4,8 +4,16 @@
 reserva_corredizas_mm: 80
 altura_baulera_mm: 450
 luz_max_estante_mm: 900
+alto_caja_menos_frente_mm: 20
+holgura_frente_interior_mm: 2
+alto_min_caja_cajon_mm: 60
+ancho_min_caja_cajon_mm: 100
 
 fuentes:
   reserva_corredizas_mm: "estandares-diseno-muebles §3 y §5.4 [U/R] (interior 80 mm menos profundo con puertas corredizas)"
   altura_baulera_mm: "estandares-diseno-muebles §3 [W]"
   luz_max_estante_mm: "estandares-diseno-muebles §3 [U]"
+  alto_caja_menos_frente_mm: "estandares-diseno-muebles §1 y §5.1 [U] (la caja del cajón es 20 mm más baja que su frente)"
+  holgura_frente_interior_mm: "[U] criterio de taller: el frente de un cajón interno queda 2 mm más angosto por lado que la luz del cuerpo para no rozar los laterales"
+  alto_min_caja_cajon_mm: "[W] estandares-diseno-muebles §3 (frente de cajón habitual 120-200 mm); 60 mm de caja es un piso conservador propio, por debajo de lo habitual, para que la caja tenga lateral donde fijar la corredera"
+  ancho_min_caja_cajon_mm: "[U] criterio conservador propio: una caja de menos de 100 mm de ancho interior no es utilizable"

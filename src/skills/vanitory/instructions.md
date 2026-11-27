@@ -15,14 +15,14 @@ Para cada opción: proponé el valor por defecto, explicá en una frase por qué
 5. **Bisagra** si hay puertas: superpuesta (por defecto).
 6. **Tirador**: gola de melamina (por defecto en vanitory: gola inferior de 62 mm, queda lisa y no junta humedad en herrajes), tirador, gola de aluminio o push.
 7. **Fondo trasero**: sí (por defecto). Estante inferior: sí por defecto en módulos con puertas.
-8. **Colores**: cargá la skill de colores con ambiente `baño`.
+8. **Colores**: seguí la skill de colores (viene incluida más abajo): `sugerir_colores` con ambiente `baño`.
 
 Bacha, mesada y grifería no se despiezan; sólo se tiene en cuenta el espacio.
 
 ## Cuándo llamar a las herramientas
 - `buscar_catalogo` para placas, cantos y herrajes reales.
 - `validar_diseno(espec)` apenas tengas todas las decisiones, antes de calcular. Explicá errores en llano; comunicá siempre las advertencias.
-- `calcular_despiece(espec)` sólo con el diseño validado; luego `listar_herrajes(espec)`.
+- `calcular_despiece(espec)` sólo con el diseño validado; ya devuelve los herrajes (no hace falta `listar_herrajes`).
 - Antes de calcular, mostrá un resumen y pedí confirmación.
 
 ## Cómo completar el `espec` (JSON exacto, `EspecBajoMesada`)

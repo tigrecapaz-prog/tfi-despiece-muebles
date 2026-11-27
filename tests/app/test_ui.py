@@ -222,3 +222,57 @@ def test_cliente_listar_y_obtener_proyecto():
     t = transporte(h)
     assert [p["id"] for p in LISTAR_REAL("http://x", t)] == ["p9", "p8"]
     assert cliente_api.obtener_proyecto("p9", "http://x", t)["mensajes"] == []
+
+
+# --- F: herrajes, comentario, mensajes no enviados, timeout
+
+def test_finalizado_ofrece_planilla_y_herrajes(monkeypatch):
+    monkeypatch.setattr(cliente_api, "enviar_mensaje",
+                        lambda pid, m: resp("esperando_aprobacion", RESUMEN))
+    monkeypatch.setattr(cliente_api, "enviar_decision",
+                        lambda pid, d, c: resp("finalizado", None, "Listo"))
+    monkeypatch.setattr(cliente_api, "descargar_planilla", lambda pid: b"a;b")
+    monkeypatch.setattr(cliente_api, "descargar_herrajes", lambda pid: b"h;1")
+    monkeypatch.setattr(cliente_api, "obtener_planos",
+                        lambda pid: {"planos": [], "placas_por_material": {}})
+    at = app()
+    at.chat_input[0].set_value("x").run()
+    [b for b in at.button if b.label == "Aprobar"][0].click().run()
+    assert not at.exception and at.session_state["herrajes"] == b"h;1"
+    etiquetas_descarga = [d.proto.label for d in at.get("download_button")]
+    assert "Descargar lista de herrajes (CSV)" in etiquetas_descarga
+
+
+def test_decidir_limpia_el_comentario(monkeypatch):
+    monkeypatch.setattr(cliente_api, "enviar_mensaje",
+                        lambda pid, m: resp("esperando_aprobacion", RESUMEN))
+    monkeypatch.setattr(cliente_api, "enviar_decision",
+                        lambda pid, d, c: resp("esperando_aprobacion", RESUMEN, "Así queda"))
+    at = app()
+    at.chat_input[0].set_value("x").run()
+    at.text_area[0].input("tres estantes").run()
+    [b for b in at.button if b.label == "Modificar"][0].click().run()
+    assert not at.exception
+    assert at.text_area[0].value == ""
+
+
+def test_mensaje_que_fallo_queda_marcado_no_enviado(monkeypatch):
+    def falla(pid, m):
+        raise cliente_api.ErrorAPI("El servicio del agente no está disponible")
+    monkeypatch.setattr(cliente_api, "enviar_mensaje", falla)
+    at = app()
+    at.chat_input[0].set_value("hola").run()
+    assert at.session_state["mensajes"][-1] == {"rol": "usuario", "contenido": "hola",
+                                                "no_enviado": True}
+    assert any("No enviado" in c.value for c in at.caption)
+
+
+def test_timeout_del_chat_alcanza_para_turnos_largos():
+    assert cliente_api.TIMEOUT_CHAT >= 180
+
+
+def test_cliente_descargar_herrajes():
+    def h(req):
+        assert req.url.path == "/api/proyectos/p1/herrajes.csv"
+        return httpx.Response(200, content=b"\xef\xbb\xbfh")
+    assert cliente_api.descargar_herrajes("p1", "http://x", transporte(h)) == b"\xef\xbb\xbfh"

@@ -14,5 +14,7 @@ class DisenoState(TypedDict):
     despiece: dict | None
     resultado_corte: dict | None
     planilla_csv: str | None
+    herrajes_csv: str | None
+    planos_svg: list[str] | None
     estado: EstadoDiseno
     pasos: int

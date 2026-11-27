@@ -15,6 +15,11 @@ MSG_CERRADO = "El proyecto ya está cerrado; empezá uno nuevo."
 MSG_FINAL = {"finalizado": "Listo: generé la planilla.",
              "descartado": "Descarté el diseño; queda guardado."}
 MSG_NO_ESPERA = "El proyecto no está esperando aprobación."
+# Si un turno no agrega mensaje del asistente, se responde igual según el estado.
+MSG_SIN_RESPUESTA = {"conversando": "¿Me contás un poco más?",
+                     "esperando_aprobacion": "Revisá el despiece y aprobalo, modificalo o rechazalo.",
+                     **MSG_FINAL}
+MSG_TRAS_MODIFICAR = "Dale, contame qué querés cambiar."
 
 
 class RespuestaChat(BaseModel):
@@ -51,8 +56,8 @@ class ServicioDiseno:
         valores = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
         return sum(1 for m in valores.get("mensajes", []) if m.get("rol") == "asistente")
 
-    async def _cerrar_turno(self, proyecto_id: str, resultado: dict,
-                            previos: int) -> RespuestaChat:
+    async def _cerrar_turno(self, proyecto_id: str, resultado: dict, previos: int,
+                            si_conversando: str | None = None) -> RespuestaChat:
         resumen = None
         if resultado.get("__interrupt__"):
             resumen = resultado["__interrupt__"][0].value.get("resumen")
@@ -63,8 +68,14 @@ class ServicioDiseno:
         if resumen is not None:
             nombre = "esperando_aprobacion"
         self.repo.actualizar(proyecto_id, nombre, resumen)
-        return RespuestaChat(proyecto_id=proyecto_id, respuesta=asistente[-1] if asistente else MSG_FINAL.get(nombre, ""),
-                             estado=nombre, resumen=resumen)
+        if asistente:
+            respuesta = asistente[-1]
+        elif nombre == "conversando" and si_conversando:
+            respuesta = si_conversando
+        else:
+            respuesta = MSG_SIN_RESPUESTA.get(nombre, "")
+        return RespuestaChat(proyecto_id=proyecto_id, respuesta=respuesta, estado=nombre,
+                             resumen=resumen)
 
     async def chatear(self, proyecto_id: str | None, mensaje: str) -> RespuestaChat:
         if proyecto_id is None:
@@ -88,7 +99,9 @@ class ServicioDiseno:
         resultado = await self.grafo.ainvoke(
             Command(resume={"decision": decision, "comentario": comentario}),
             self._cfg(proyecto_id))
-        return await self._cerrar_turno(proyecto_id, resultado, previos)
+        return await self._cerrar_turno(
+            proyecto_id, resultado, previos,
+            si_conversando=MSG_TRAS_MODIFICAR if decision == "modificar" else None)
 
     async def estado(self, proyecto_id: str) -> dict:
         """Ficha del proyecto + lo necesario para retomarlo: conversación (sólo usuario y
@@ -106,11 +119,19 @@ class ServicioDiseno:
         valores = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
         return valores.get("planilla_csv")
 
+    async def herrajes(self, proyecto_id: str) -> str | None:
+        self._existente(proyecto_id)
+        valores = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
+        return valores.get("herrajes_csv")
+
     async def planos(self, proyecto_id: str) -> dict | None:
         self._existente(proyecto_id)
         valores = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
         corte = valores.get("resultado_corte")
         if valores.get("estado") != "finalizado" or not corte:
             return None
-        return {"planos": [plano_svg(PlacaUsada.model_validate(x)) for x in corte.get("placas") or []],
+        # Los SVG quedan guardados al finalizar; los proyectos anteriores se regeneran del corte.
+        svgs = valores.get("planos_svg") or [
+            plano_svg(PlacaUsada.model_validate(x)) for x in corte.get("placas") or []]
+        return {"planos": list(svgs),
                 "placas_por_material": dict(corte.get("placas_por_material") or {})}

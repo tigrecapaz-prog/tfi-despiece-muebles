@@ -1,8 +1,8 @@
 """Registro de tools del agente: validación de argumentos, allowlist y handlers del dominio."""
 import logging
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, BeforeValidator, ValidationError
 
 from src.catalogo.modelos import Herraje, Placa
 from src.catalogo.repositorio import CatalogoError, NoEncontradoError
@@ -15,6 +15,7 @@ from src.despiece.placard import generar_placard
 from src.despiece.validacion import chequear_piezas, chequear_placas, materiales_del_espec, validar
 from src.optimizador.guillotina import ResultadoCorte, optimizar
 from src.tools.catalogo_mcp import CatalogoAsync
+from src.tools.colores import AMBIENTES, ESTILOS, normalizar_clave
 from src.tools.colores import sugerir_colores as _sugerir_colores
 from src.tools.contratos import ErrorDeTool, ResultadoTool, ToolSpec
 from src.tools.exportar import (exportar_herrajes_csv, exportar_planilla_csv, plano_svg,
@@ -92,8 +93,9 @@ class EspecArgs(BaseModel):
 
 
 class ColoresArgs(BaseModel):
-    ambiente: str
-    estilo: str
+    # Las claves salen de reglas_color.yaml; se aceptan sin acentos ("bano", "nordico").
+    ambiente: Annotated[Literal[AMBIENTES], BeforeValidator(lambda v: normalizar_clave(v, AMBIENTES))]
+    estilo: Annotated[Literal[ESTILOS], BeforeValidator(lambda v: normalizar_clave(v, ESTILOS))]
 
 
 class PiezasArgs(BaseModel):
@@ -238,7 +240,8 @@ def crear_registro(catalogo: CatalogoAsync) -> ToolRegistry:
         return {"piezas": _dump(an.piezas),
                 "herrajes": _dump(an.herrajes),
                 "advertencias": [p.mensaje for p in an.problemas],
-                "espec": espec.model_dump()}  # con anchos de módulo y bisagras completados
+                "espec": espec.model_dump(),  # con anchos de módulo y bisagras completados
+                "placas": {c: p.nombre for c, p in sorted(an.placas.items())}}
 
     async def listar_herrajes_tool(a: EspecArgs):
         espec, metodo = _parsear_espec(a.espec)

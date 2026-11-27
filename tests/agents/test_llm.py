@@ -198,3 +198,25 @@ async def test_anthropic_cierra_cliente_en_exito_y_error(monkeypatch):
         else:
             await llm.decidir("i", {}, Resp)
         assert estado["cerrado"]
+
+
+async def test_tokens_se_registran_aunque_el_json_no_valide(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    t = Trazador(tmp_path)
+    llm = GeminiLLM(client_factory=lambda key: _GeminiClient(_Gen('{"n": "x"}')), trazador=t)
+    with pytest.raises(ValidationError):
+        await llm.decidir("i", {}, Resp)
+    ev = t.leer(datetime.now(timezone.utc).date())
+    assert [e["evento"] for e in ev] == ["llm_called"]
+    assert ev[0]["input_tokens"] == 11 and ev[0]["output_tokens"] == 7 and ev[0]["valido"] is False
+
+
+async def test_anthropic_tokens_en_respuesta_invalida(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    t = Trazador(tmp_path)
+    llm = AnthropicLLM(client_factory=lambda key: SimpleNamespace(messages=_Msgs("no es json")),
+                       trazador=t)
+    with pytest.raises((ValidationError, json.JSONDecodeError)):
+        await llm.decidir("i", {}, Resp)
+    ev = t.leer(datetime.now(timezone.utc).date())[0]
+    assert ev["evento"] == "llm_called" and ev["input_tokens"] == 5 and ev["valido"] is False

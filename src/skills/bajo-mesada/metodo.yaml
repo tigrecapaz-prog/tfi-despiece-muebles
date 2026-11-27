@@ -17,6 +17,10 @@ retiro_estante_mm: 20
 holgura_estante_mm: 2
 alto_caja_menos_frente_mm: 20
 margen_corredera_mm: 10
+gola_hueco_mm: 62
+gola_tira_horizontal_mm: 50
+alto_min_caja_cajon_mm: 60
+ancho_min_caja_cajon_mm: 100
 
 fuentes:
   espesor_placa: "estandares-diseno-muebles §1 [U/R]"
@@ -35,3 +39,7 @@ fuentes:
   holgura_estante_mm: "estandares-diseno-muebles §1 [W]"
   alto_caja_menos_frente_mm: "estandares-diseno-muebles §1 y §5.1 [U]; [R] placard usa 130 en lugar de 150 (ref. usuario)"
   margen_corredera_mm: "estandares-diseno-muebles §5.1 [U] (profundidad útil = D - fondo - margen; largo = mayor nominal <= útil)"
+  gola_hueco_mm: "estandares-diseno-muebles §4 y §5.3 [R] (gola inferior de melamina de 62 mm del vanitory de referencia; editable)"
+  gola_tira_horizontal_mm: "estandares-diseno-muebles §5.3 [U] (tira horizontal de la L de melamina); 50 mm es el valor de método del plan, a confirmar por el autor (§9, punto 1)"
+  alto_min_caja_cajon_mm: "[W] estandares-diseno-muebles §3 (frente de cajón habitual 120-200 mm); 60 mm de caja es un piso conservador propio, por debajo de lo habitual, para que la caja tenga lateral donde fijar la corredera"
+  ancho_min_caja_cajon_mm: "[U] criterio conservador propio: una caja de menos de 100 mm de ancho interior no es utilizable"

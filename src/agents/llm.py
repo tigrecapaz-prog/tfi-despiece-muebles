@@ -55,17 +55,25 @@ class _LLMReal:
     def _modelo_default(self) -> str:  # pragma: no cover
         raise NotImplementedError
 
-    async def _llamar(self, instrucciones, payload, schema):  # pragma: no cover
-        raise NotImplementedError
+    async def _llamar(self, instrucciones, payload, schema) -> tuple[str, int | None, int | None]:
+        """Devuelve (texto JSON crudo, tokens de entrada, tokens de salida)."""
+        raise NotImplementedError  # pragma: no cover
 
     async def decidir(self, instrucciones: str, payload: dict, schema: type[T]) -> T:
         inicio = time.perf_counter()
         try:
-            respuesta, tin, tout = await self._llamar(instrucciones, payload, schema)
+            texto, tin, tout = await self._llamar(instrucciones, payload, schema)
         except Exception as e:
             self._trazar("llm_error", inicio, error=f"{type(e).__name__}: {e}")
             raise
-        self._trazar("llm_called", inicio, input_tokens=tin, output_tokens=tout)
+        # Los tokens se registran aunque el JSON no valide: el reintento también cuesta.
+        try:
+            respuesta = schema.model_validate_json(texto)
+        except _ERRORES_REINTENTABLES as e:
+            self._trazar("llm_called", inicio, input_tokens=tin, output_tokens=tout, valido=False,
+                         error=f"{type(e).__name__}: {e}")
+            raise
+        self._trazar("llm_called", inicio, input_tokens=tin, output_tokens=tout, valido=True)
         return respuesta
 
     def _trazar(self, evento: str, inicio: float, **datos) -> None:
@@ -101,7 +109,7 @@ class GeminiLLM(_LLMReal):
             meta = getattr(response, "usage_metadata", None)
             tin = getattr(meta, "prompt_token_count", None) if meta else None
             tout = getattr(meta, "candidates_token_count", None) if meta else None
-            return schema.model_validate_json(response.text), tin, tout
+            return response.text, tin, tout
         finally:
             await client.aio.aclose()
 
@@ -137,8 +145,7 @@ class AnthropicLLM(_LLMReal):
         texto = "".join(b.text for b in response.content if b.type == "text").strip()
         texto = texto.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
         usage = getattr(response, "usage", None)
-        return (schema.model_validate_json(texto),
-                getattr(usage, "input_tokens", None), getattr(usage, "output_tokens", None))
+        return texto, getattr(usage, "input_tokens", None), getattr(usage, "output_tokens", None)
 
 
 def crear_llm_desde_env(trazador: Trazador | None = None) -> LLM:

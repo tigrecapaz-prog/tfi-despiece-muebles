@@ -36,7 +36,7 @@ Flujo principal:
 7. Tras aprobar, optimiza el corte (`optimizar_corte`) y exporta la planilla CSV, el plano de corte y la lista de herrajes.
 8. El proyecto queda guardado en SQLite y puede retomarse en otra sesión (`GET /api/proyectos/{id}` devuelve la conversación y el último resumen).
 
-Principio de diseño: **el razonamiento está en la conversación; el cálculo, en tools deterministas.** El LLM nunca calcula medidas.
+Principio de diseño: **el razonamiento está en la conversación; el cálculo, en tools deterministas.** El LLM nunca calcula medidas: copia lo que dijo el usuario con su unidad ("1,20 m", "60 cm") y las tools convierten a milímetros, reparten los anchos de los módulos y validan placas, tamaños y medidas mínimas antes de pedir la aprobación.
 
 ![Flujo: del hueco a la planilla de corte, con aprobación humana](docs/arquitectura/flujo.svg)
 
@@ -47,7 +47,7 @@ Principio de diseño: **el razonamiento está en la conversación; el cálculo, 
 | Componente | Qué es | Dónde |
 |---|---|---|
 | **UI** | Chat Streamlit, usable sin tocar código | `app/ui.py`, `app/cliente_api.py` |
-| **API** | FastAPI: `POST /api/chat`, `POST /api/proyectos/{id}/aprobacion`, `GET /api/proyectos`, `GET /api/proyectos/{id}`, `GET /api/proyectos/{id}/planilla.csv`, `GET /api/proyectos/{id}/planos` | `app/api.py`, `src/agents/servicio.py` |
+| **API** | FastAPI: `POST /api/chat`, `POST /api/proyectos/{id}/aprobacion`, `GET /api/proyectos`, `GET /api/proyectos/{id}`, `GET /api/proyectos/{id}/planilla.csv`, `GET /api/proyectos/{id}/herrajes.csv`, `GET /api/proyectos/{id}/planos` | `app/api.py`, `src/agents/servicio.py` |
 | **Agente** | Grafo LangGraph de agente único, con `interrupt`/`Command` para el HITL | `src/agents/grafo.py` |
 | **LLM** | Adaptador configurable (Gemini por defecto, Anthropic alternativo) y un `FakeLLM` para pruebas offline | `src/agents/llm.py` |
 | **Skills** | Carpetas con manifiesto, instrucciones, recursos, ejemplos y método (`metodo.yaml`): `bajo-mesada`, `placard`, `vanitory`, `combinacion-colores` | `src/skills/*`, `src/agents/skills.py` |
@@ -90,7 +90,7 @@ python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt   # en Git Bash: .venv/Scripts/python.exe
 ```
 
-Verificar la instalación (216 tests, sin red ni claves):
+Verificar la instalación (286 tests, sin red ni claves):
 
 ```powershell
 .venv\Scripts\python.exe -m pytest
@@ -163,7 +163,7 @@ cp .env.example .env     # completar GEMINI_API_KEY
 docker compose up --build
 ```
 
-Levanta `mcp` (8001), `api` (8000) y `ui` (8501); `./data` se monta como volumen para conservar la base SQLite. Abrir <http://localhost:8501>.
+Levanta `mcp` (8001), `api` (8000) y `ui` (8501), publicados sólo en `127.0.0.1` (no hay autenticación: no exponerlos a la red). `./data` se monta como volumen para conservar la base SQLite y `./traces` para las trazas. Abrir <http://localhost:8501>.
 
 > **Nota de honestidad:** `Dockerfile` y `docker-compose.yml` están escritos y su YAML se validó, pero **no se ejecutaron** porque Docker no está instalado en la máquina de desarrollo. La vía verificada de punta a punta es la guía local de arriba, probada desde un clon limpio.
 
@@ -176,14 +176,14 @@ Recorrido principal (bajo mesada de cocina, el caso base del motor):
 3. Opcionalmente pide sugerencias de color ("es una cocina chica y luminosa") y elegís una placa del catálogo.
 4. El agente calcula el despiece y muestra un **resumen para revisar**: piezas, cantos, herrajes y placas elegidas.
 5. Elegís **Aprobar**, **Modificar** (por ejemplo, "que sean tres estantes") o **Rechazar**.
-6. Al aprobar, el sistema optimiza el corte y ofrece la planilla CSV, los planos de corte y la lista de herrajes.
+6. Al aprobar, el sistema optimiza el corte y ofrece para descargar la planilla de corte y la lista de herrajes (CSV), y los planos de corte de cada placa.
 7. El proyecto queda guardado. En la barra lateral, **Mis proyectos** lista los proyectos guardados: elegís uno y **Abrir proyecto** recupera la conversación, el estado y el último despiece; si estaba esperando aprobación vuelven a aparecer los botones, y si estaba finalizado, la planilla y los planos. **Nuevo proyecto** empieza otro.
 
 También se puede usar la API directamente (documentación interactiva en <http://localhost:8000/docs>).
 
 ## 12. Evaluación
 
-Se evalúa en tres niveles: **tests automáticos** (216, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos de regresión cuyo esperado se derivó del propio motor) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
+Se evalúa en tres niveles: **tests automáticos** (286, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos de regresión cuyo esperado se derivó del propio motor) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
 
 Las cifras de despiece se informan por separado: la **cifra titular es la de los casos golden** (esperado hecho a mano). Los casos de **regresión (derivados del motor)** dan 100 % por construcción: sólo detectan cambios no buscados en el despiece, no miden exactitud.
 
@@ -200,7 +200,7 @@ Las cifras de despiece se informan por separado: la **cifra titular es la de los
 | Conversaciones | 10 |
 | Task success | 100,0 % |
 | Turnos promedio | 2,10 |
-| Latencia p50 / p95 | 19 ms / 27 ms (turno, n=12) |
+| Latencia p50 / p95 | 16 ms / 23 ms (turno, n=12) |
 | Tokens | 0 entrada / 0 salida (corrida fake) |
 | Errores de tools (conversaciones) | 1 de 37 llamadas (2,7 %), el caso C09 lo provoca a propósito |
 | Costo estimado | n/a en corrida fake |
@@ -247,7 +247,7 @@ Limitaciones conocidas:
 | 5 | Integración externa | Servidor MCP del catálogo (streamable-http) | `mcp_catalogo/server.py`, `src/tools/catalogo_mcp.py` |
 | 6 | Interfaz accesible | Chat Streamlit + API FastAPI | `app/ui.py`, `app/api.py` |
 | 7 | Ejecución reproducible | `README.md`, `.env.example`, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, guía local verificada | este archivo, `.env.example`, `Dockerfile`, `docker-compose.yml` |
-| 8 | Evidencia de calidad | 216 tests, datasets de evaluación, métricas y trazas | `tests/`, `evals/`, `src/observabilidad/trazas.py` |
+| 8 | Evidencia de calidad | 286 tests, datasets de evaluación, métricas y trazas | `tests/`, `evals/`, `src/observabilidad/trazas.py` |
 
 ## Checklist de verificación antes de entregar
 
@@ -271,7 +271,7 @@ app/            API FastAPI y UI Streamlit
 mcp_catalogo/   servidor MCP del catálogo
 src/            agents, tools, skills, memory, despiece, optimizador, catalogo, observabilidad
 data/           catálogo y listados de referencia
-tests/          216 tests
+tests/          286 tests
 evals/          datasets, métricas y resultados
 docs/           diseño, investigación, arquitectura (SVG + HTML editable), evaluación
 ```

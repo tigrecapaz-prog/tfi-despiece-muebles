@@ -5,7 +5,7 @@ import os
 
 import httpx
 
-TIMEOUT_CHAT = 60.0
+TIMEOUT_CHAT = 180.0  # un turno puede encadenar varias llamadas al LLM y a las tools
 TIMEOUT_CORTO = 15.0
 
 
@@ -73,6 +73,12 @@ def obtener_proyecto(proyecto_id: str, base_url: str | None = None,
 def descargar_planilla(proyecto_id: str, base_url: str | None = None,
                        transport: httpx.BaseTransport | None = None) -> bytes:
     return _pedir("GET", f"/api/proyectos/{proyecto_id}/planilla.csv", base_url, TIMEOUT_CORTO,
+                  transport).content
+
+
+def descargar_herrajes(proyecto_id: str, base_url: str | None = None,
+                       transport: httpx.BaseTransport | None = None) -> bytes:
+    return _pedir("GET", f"/api/proyectos/{proyecto_id}/herrajes.csv", base_url, TIMEOUT_CORTO,
                   transport).content
 
 
