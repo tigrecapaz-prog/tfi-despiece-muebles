@@ -4,6 +4,7 @@ from __future__ import annotations
 from langgraph.types import Command
 from pydantic import BaseModel
 
+from src.agents.grafo import resumen_revision
 from src.memory.proyectos import ProyectosRepo
 from src.optimizador.guillotina import PlacaUsada
 from src.tools.exportar import plano_svg
@@ -90,7 +91,15 @@ class ServicioDiseno:
         return await self._cerrar_turno(proyecto_id, resultado, previos)
 
     async def estado(self, proyecto_id: str) -> dict:
-        return self._existente(proyecto_id)
+        """Ficha del proyecto + lo necesario para retomarlo: conversación (sólo usuario y
+        asistente) y el último resumen del despiece según el estado del grafo."""
+        proyecto = self._existente(proyecto_id)
+        valores = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
+        mensajes = [{"rol": m["rol"], "contenido": m.get("contenido")}
+                    for m in valores.get("mensajes") or [] if m.get("rol") in ("usuario", "asistente")]
+        despiece = valores.get("despiece")
+        resumen = resumen_revision(despiece) if despiece else proyecto["resumen"]
+        return {**proyecto, "resumen": resumen, "mensajes": mensajes}
 
     async def planilla(self, proyecto_id: str) -> str | None:
         self._existente(proyecto_id)

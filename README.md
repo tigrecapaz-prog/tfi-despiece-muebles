@@ -34,7 +34,7 @@ Flujo principal:
 5. Calcula despiece y herrajes con funciones deterministas (`calcular_despiece`, `listar_herrajes`).
 6. **Human-in-the-Loop:** muestra el resumen y el usuario **aprueba, modifica o rechaza**.
 7. Tras aprobar, optimiza el corte (`optimizar_corte`) y exporta la planilla CSV, el plano de corte y la lista de herrajes.
-8. El proyecto queda guardado en SQLite y puede retomarse en otra sesión.
+8. El proyecto queda guardado en SQLite y puede retomarse en otra sesión (`GET /api/proyectos/{id}` devuelve la conversación y el último resumen).
 
 Principio de diseño: **el razonamiento está en la conversación; el cálculo, en tools deterministas.** El LLM nunca calcula medidas.
 
@@ -177,7 +177,7 @@ Recorrido principal (bajo mesada de cocina, el caso base del motor):
 4. El agente calcula el despiece y muestra un **resumen para revisar**: piezas, cantos, herrajes y placas elegidas.
 5. Elegís **Aprobar**, **Modificar** (por ejemplo, "que sean tres estantes") o **Rechazar**.
 6. Al aprobar, el sistema optimiza el corte y ofrece la planilla CSV, los planos de corte y la lista de herrajes.
-7. El proyecto queda guardado: en la barra lateral se puede retomar o iniciar uno nuevo.
+7. El proyecto queda guardado. En la barra lateral, **Mis proyectos** lista los proyectos guardados: elegís uno y **Abrir proyecto** recupera la conversación, el estado y el último despiece; si estaba esperando aprobación vuelven a aparecer los botones, y si estaba finalizado, la planilla y los planos. **Nuevo proyecto** empieza otro.
 
 También se puede usar la API directamente (documentación interactiva en <http://localhost:8000/docs>).
 

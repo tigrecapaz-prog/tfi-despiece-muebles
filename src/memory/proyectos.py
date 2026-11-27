@@ -54,10 +54,12 @@ class ProyectosRepo:
         return pid
 
     def actualizar(self, id: str, estado: str, resumen: dict | None) -> None:
+        """Cambia el estado; con resumen None se conserva el último resumen guardado."""
         texto = json.dumps(resumen, ensure_ascii=False) if resumen is not None else None
         with self._conectar() as con, con:
             cur = con.execute(
-                "UPDATE proyectos SET estado = ?, resumen = ?, actualizado = ? WHERE id = ?",
+                "UPDATE proyectos SET estado = ?, resumen = COALESCE(?, resumen), actualizado = ? "
+                "WHERE id = ?",
                 (estado, texto, _ahora(), id))
             if cur.rowcount == 0:
                 raise KeyError(f"Proyecto inexistente: {id}")

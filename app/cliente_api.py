@@ -58,6 +58,18 @@ def enviar_decision(proyecto_id: str, decision: str, comentario: str = "",
                   transport, json=cuerpo).json()
 
 
+def listar_proyectos(base_url: str | None = None,
+                     transport: httpx.BaseTransport | None = None) -> list[dict]:
+    return _pedir("GET", "/api/proyectos", base_url, TIMEOUT_CORTO, transport).json()
+
+
+def obtener_proyecto(proyecto_id: str, base_url: str | None = None,
+                     transport: httpx.BaseTransport | None = None) -> dict:
+    """Ficha del proyecto con "mensajes" y "resumen" para retomarlo."""
+    return _pedir("GET", f"/api/proyectos/{proyecto_id}", base_url, TIMEOUT_CORTO,
+                  transport).json()
+
+
 def descargar_planilla(proyecto_id: str, base_url: str | None = None,
                        transport: httpx.BaseTransport | None = None) -> bytes:
     return _pedir("GET", f"/api/proyectos/{proyecto_id}/planilla.csv", base_url, TIMEOUT_CORTO,

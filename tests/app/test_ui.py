@@ -13,6 +13,14 @@ RESUMEN = {"piezas": [{"designacion": "Lateral", "cantidad": 2,
            "advertencias": ["Estante de 950 mm sin refuerzo"], "placas": ["Blanco"]}
 
 
+LISTAR_REAL = cliente_api.listar_proyectos
+
+
+@pytest.fixture(autouse=True)
+def sin_proyectos_guardados(monkeypatch):
+    monkeypatch.setattr(cliente_api, "listar_proyectos", lambda: [])
+
+
 def resp(estado="conversando", resumen=None, texto="Hola, ¿qué mueble?"):
     return {"proyecto_id": "p1", "respuesta": texto, "estado": estado, "resumen": resumen}
 
@@ -157,3 +165,60 @@ def test_finalizado_muestra_descarga_y_planos(monkeypatch):
     assert not at.exception
     assert [e.label for e in at.expander] == ["Planos de corte"]
     assert any("Blanco" in m.value for m in at.expander[0].markdown)
+
+
+# --- retomar proyectos guardados ---
+
+GUARDADOS = [{"id": "p9", "nombre": "cocina depto", "estado": "esperando_aprobacion",
+              "resumen": RESUMEN, "creado": "x", "actualizado": "x"},
+             {"id": "p8", "nombre": "placard", "estado": "finalizado", "resumen": None,
+              "creado": "x", "actualizado": "x"}]
+
+
+def test_mis_proyectos_retoma_uno_esperando_aprobacion(monkeypatch):
+    monkeypatch.setattr(cliente_api, "listar_proyectos", lambda: GUARDADOS)
+    monkeypatch.setattr(cliente_api, "obtener_proyecto", lambda pid: {
+        **GUARDADOS[0], "mensajes": [{"rol": "usuario", "contenido": "quiero un bajo mesada"},
+                                     {"rol": "asistente", "contenido": "¿Te parece bien así?"}]})
+    at = app()
+    assert at.sidebar.selectbox[0].label == "Mis proyectos"
+    at.sidebar.selectbox[0].select("p9").run()
+    [b for b in at.button if b.label == "Abrir proyecto"][0].click().run()
+    assert not at.exception
+    ss = at.session_state
+    assert ss["proyecto_id"] == "p9" and ss["estado"] == "esperando_aprobacion"
+    assert ss["resumen"] == RESUMEN and len(ss["mensajes"]) == 2
+    assert {"Aprobar", "Modificar", "Rechazar"} <= set(etiquetas(at))
+    assert any("bajo mesada" in m.value for c in at.chat_message for m in c.markdown)
+
+
+def test_mis_proyectos_retoma_uno_finalizado_con_planilla(monkeypatch):
+    monkeypatch.setattr(cliente_api, "listar_proyectos", lambda: GUARDADOS)
+    monkeypatch.setattr(cliente_api, "obtener_proyecto", lambda pid: {
+        **GUARDADOS[1], "resumen": RESUMEN, "mensajes": [{"rol": "asistente", "contenido": "Listo"}]})
+    monkeypatch.setattr(cliente_api, "descargar_planilla", lambda pid: b"a;b")
+    monkeypatch.setattr(cliente_api, "obtener_planos", lambda pid: {"planos": [], "placas_por_material": {}})
+    at = app()
+    at.sidebar.selectbox[0].select("p8").run()
+    [b for b in at.button if b.label == "Abrir proyecto"][0].click().run()
+    assert not at.exception and at.session_state["estado"] == "finalizado"
+    assert at.session_state["planilla"] == b"a;b"
+
+
+def test_mis_proyectos_sin_api_no_rompe(monkeypatch):
+    def falla():
+        raise cliente_api.ErrorAPI("sin conexión")
+    monkeypatch.setattr(cliente_api, "listar_proyectos", falla)
+    at = app()
+    assert not at.exception and len(at.error) == 0
+
+
+def test_cliente_listar_y_obtener_proyecto():
+    def h(req):
+        if req.url.path == "/api/proyectos":
+            return httpx.Response(200, json=GUARDADOS)
+        assert req.url.path == "/api/proyectos/p9"
+        return httpx.Response(200, json={**GUARDADOS[0], "mensajes": []})
+    t = transporte(h)
+    assert [p["id"] for p in LISTAR_REAL("http://x", t)] == ["p9", "p8"]
+    assert cliente_api.obtener_proyecto("p9", "http://x", t)["mensajes"] == []

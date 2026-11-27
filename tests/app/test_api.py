@@ -200,3 +200,19 @@ def test_planos(client):
     assert len(d["planos"]) == sum(d["placas_por_material"].values())
     assert all(x.startswith("<svg") for x in d["planos"])
     assert client.get("/api/proyectos/nope/planos").status_code == 404
+
+
+def test_obtener_proyecto_devuelve_la_conversacion_para_retomar(client):
+    pid, d = hasta_aprobacion(client)
+    p = client.get(f"/api/proyectos/{pid}").json()
+    assert p["estado"] == "esperando_aprobacion" and p["resumen"] == d["resumen"]
+    assert p["mensajes"] == [
+        {"rol": "usuario", "contenido": "Hola"},
+        {"rol": "asistente", "contenido": "¿Qué mueble querés armar?"},
+        {"rol": "usuario", "contenido": "bajo mesada de 80"},
+        {"rol": "asistente", "contenido": "¿Te parece bien así?"}]
+    client.post(f"/api/proyectos/{pid}/aprobacion", json={"decision": "aprobar"})
+    p = client.get(f"/api/proyectos/{pid}").json()
+    assert p["estado"] == "finalizado" and p["resumen"] == d["resumen"]
+    assert p["mensajes"][-1]["rol"] == "asistente" and "Listo" in p["mensajes"][-1]["contenido"]
+    assert all(m["rol"] in ("usuario", "asistente") for m in p["mensajes"])

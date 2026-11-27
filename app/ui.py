@@ -36,11 +36,44 @@ def _aplicar(resp: dict) -> None:
         ss.planos = None
 
 
+def _abrir(proyecto_id: str) -> None:
+    try:
+        datos = cliente_api.obtener_proyecto(proyecto_id)
+    except cliente_api.ErrorAPI as e:
+        st.error(str(e))
+        return
+    _nuevo_proyecto()
+    ss = st.session_state
+    ss.proyecto_id = datos["id"]
+    ss.mensajes = [{"rol": m["rol"], "contenido": m["contenido"]} for m in datos.get("mensajes") or []]
+    ss.estado = datos.get("estado") or "conversando"
+    ss.resumen = datos.get("resumen")
+    st.rerun()
+
+
+def _mis_proyectos() -> None:
+    try:
+        proyectos = cliente_api.listar_proyectos()
+    except cliente_api.ErrorAPI:
+        st.caption("No pude cargar tus proyectos guardados.")
+        return
+    if not proyectos:
+        st.caption("Todavía no hay proyectos guardados.")
+        return
+    nombres = {p["id"]: f"{p['nombre']} · {ETIQUETAS.get(p['estado'], p['estado'])}"
+               for p in proyectos}
+    elegido = st.selectbox("Mis proyectos", list(nombres), format_func=nombres.get, index=None,
+                           placeholder="Elegí un proyecto guardado", key="proyecto_elegido")
+    if st.button("Abrir proyecto", disabled=elegido is None, width="stretch"):
+        _abrir(elegido)
+
+
 def _panel() -> None:
     ss = st.session_state
     with st.sidebar:
         st.header("Tu proyecto")
         st.button("Nuevo proyecto", on_click=_nuevo_proyecto, width="stretch")
+        _mis_proyectos()
         st.markdown(f"**Estado:** :blue-badge[{ETIQUETAS.get(ss.estado, ss.estado)}]")
         r = ss.resumen
         if not r:
