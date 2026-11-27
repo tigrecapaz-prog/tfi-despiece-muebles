@@ -181,3 +181,12 @@ def test_modulos_sin_ancho_se_completan_al_validar(cat):
                    ModuloBajo(frente="puertas", n_puertas=1, bisagra="BIS-35-SUP")], ancho=1000)
     assert validar(espec, cargar_metodo("bajo_mesada"), _h(cat)) == []
     assert [m.ancho for m in espec.modulos] == [500, 500]
+
+
+def test_gola_aluminio_avisa_que_no_se_modela(cat):
+    c = _codigos(_bajo([_puertas(800)], tirador="gola_aluminio"), cat)
+    a = c["gola_aluminio_sin_modelar"]
+    assert a.severidad == "advertencia"
+    assert a.mensaje == ("Con gola de aluminio verificá la altura de frentes y el cajeado con la "
+                         "ficha del perfil; el despiece no los descuenta.")
+    assert "gola_aluminio_sin_modelar" not in _codigos(_bajo([_puertas(800)], tirador="gola_melamina"), cat)

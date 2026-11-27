@@ -38,7 +38,8 @@ def test_placard_batientes_sin_baulera_con_piso(cat):
     def m(n): p = ps[n]; return (p.cantidad, p.largo_final, p.ancho_final)
     assert m("lateral") == (2, 2400, 560)
     assert m("techo") == (1, 1764, 560)
-    assert m("divisor") == (1, 2400 - 18 - 18, 560)
+    # El divisor apoya en el piso, entre los pisos inferiores de cada cuerpo: H - e.
+    assert m("divisor") == (1, 2400 - 18, 560)
     assert m("piso inferior") == (2, 873, 560)
     assert ps["puerta"].largo_final == 2398 and ps["puerta"].ancho_final == (1800 - 2 - 6) / 4
     assert "tapa superior" not in ps and "piso baulera" not in ps

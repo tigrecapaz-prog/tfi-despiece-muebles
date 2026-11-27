@@ -13,7 +13,7 @@ Para cada opción: proponé el valor por defecto, explicá en una frase por qué
 3. **Frente de cada módulo**: puertas (cuántas) o cajones (cuántos y qué alto tiene cada frente). Por defecto: 2 puertas en módulos de 600 o más, 1 en los angostos.
 4. **Corredera** (si hay cajones): telescópica (por defecto, económica; se ven los rieles) u oculta (más prolija y más cara). Ver glosario. El largo lo elige la herramienta según la profundidad.
 5. **Bisagra** (si hay puertas): superpuesta (por defecto: la puerta tapa el canto del lateral).
-6. **Tirador**: tirador común (por defecto), gola de melamina (hueco para meter la mano; ahorra herrajes y achica el frente), gola de aluminio o push (se abre al empujar). Cambia la altura de los frentes.
+6. **Tirador**: tirador común (por defecto), gola de melamina (hueco para meter la mano; ahorra herrajes y la herramienta achica el frente en la altura del hueco), gola de aluminio (perfil que se compra aparte: el despiece **no** descuenta nada; avisá que hay que verificar la altura de frentes y el cajeado con la ficha del perfil) o push (se abre al empujar).
 7. **Fondo trasero**: sí (por defecto, 5,5 mm; da firmeza y mantiene la escuadra).
 8. **Estante interior** por módulo: sí por defecto en módulos con puertas (luz máxima 900 mm).
 9. **Colores**: cargá la skill de colores y elegí placa para cuerpo y frentes.

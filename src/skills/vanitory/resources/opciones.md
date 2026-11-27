@@ -4,7 +4,7 @@
 - **Corredera telescópica**: el cajón sale entero; se ven los rieles. **Corredera oculta**: los rieles van debajo y no se ven (más prolija y más cara).
 - **Bisagra superpuesta**: la puerta tapa el canto del lateral (la más común).
 - **Gola de melamina en L**: en lugar de tirador, una L de melamina deja un hueco para meter los dedos y tirar del frente. En vanitory suele ser una gola inferior de 62 mm. Ahorra herrajes y deja el frente liso.
-- **Gola de aluminio**: perfil metálico equivalente; es un herraje aparte.
+- **Gola de aluminio**: perfil metálico equivalente; es un herraje aparte. El despiece no descuenta su altura de los frentes: se verifica con la ficha del perfil.
 - **Push (push-open)**: el frente se abre al empujarlo.
 - **Zócalo**: base de 100 mm retirada del frente; en el baño también ayuda a que el agua del piso no moje el mueble.
 - **Módulo de bacha**: el módulo sobre el que va la bacha; no lleva cajón superior ni travesaño trasero para dejar lugar al sifón.

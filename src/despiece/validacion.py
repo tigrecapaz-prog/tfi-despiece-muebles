@@ -10,6 +10,8 @@ from src.optimizador.guillotina import entra_en_placa, mensaje_no_entra
 
 PROFUNDIDAD_MIN_BARRAL_MM = 580
 ANCHO_MAX_PUERTA_BATIENTE_MM = 600
+MSG_GOLA_ALUMINIO = ("Con gola de aluminio verificá la altura de frentes y el cajeado con la ficha "
+                     "del perfil; el despiece no los descuenta.")
 _TOL = 0.01
 
 
@@ -120,6 +122,9 @@ def _validar_bajo(espec: EspecBajoMesada, metodo: Metodo, herrajes: dict[str, He
             and alto_puerta(espec, metodo) <= 0:
         ps.append(_minima(f"Con {espec.alto_total:g} mm de alto total las puertas quedarían sin "
                           f"altura ({alto_puerta(espec, metodo):g} mm). Agrandá el alto."))
+    if espec.tirador == "gola_aluminio":
+        # Sólo se modela como herraje (barras del perfil): frentes y cajeado quedan a verificar.
+        ps.append(_adv("gola_aluminio_sin_modelar", MSG_GOLA_ALUMINIO))
     prof_util = profundidad_util_cajon(espec, metodo)
     for i, m in enumerate(espec.modulos, 1):
         donde = f"El módulo {i} ({m.ancho:g} mm)"

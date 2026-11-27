@@ -64,7 +64,9 @@ def generar_placard(espec: EspecPlacard, metodo: Metodo, herrajes: dict[str, Her
     else:
         piezas += [pz("lateral", 2, H, D, canto_l1=True), pz("techo", 1, W - 2 * e, D)]
     if n > 1:
-        piezas.append(pz("divisor", n - 1, H - e - (e if espec.piso else 0), D_int, canto_l1=True))
+        # Entre la tapa (o el techo) y el piso del hueco; con piso inferior, el divisor apoya en el
+        # piso entre los pisos de cada cuerpo (misma convención "entre laterales").
+        piezas.append(pz("divisor", n - 1, H - e, D_int, canto_l1=True))
     for c in cuerpos:
         if espec.baulera:
             piezas.append(pz("piso baulera", 1, luz, D_int, canto_l1=True))

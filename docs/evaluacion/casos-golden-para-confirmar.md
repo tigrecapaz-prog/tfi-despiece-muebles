@@ -93,7 +93,7 @@ Cada caso esta en `evals/dataset/casos_despiece.json` con `"estado": "pendiente_
 |---|---|---|---|---|---|
 | lateral | 2 | 2400 x 600 | 2400 x 598 | 18 | L1 |
 | techo | 1 | 1164 x 600 | 1164 x 600 | 18 | - |
-| divisor | 1 | 2364 x 600 | 2364 x 598 | 18 | L1 |
+| divisor | 1 | 2382 x 600 | 2382 x 598 | 18 | L1 |
 | piso inferior | 2 | 573 x 600 | 573 x 598 | 18 | L1 |
 | estante | 5 | 573 x 600 | 573 x 598 | 18 | L1 |
 | puerta | 2 | 2398 x 598 | 2394 x 594 | 18 | L1 L2 A1 A2 |
@@ -102,7 +102,7 @@ Cada caso esta en `evals/dataset/casos_despiece.json` con `"estado": "pendiente_
 
 - Es una variante del tipo de placard de tu planilla pero con puertas batientes: no figura en tus archivos tal cual.
 - Puertas: 2398 de alto (alto - 2 mm de luz) y 598 de ancho ((1200 - 2 - 2) / 2); con bisagras superpuestas.
-- El divisor descuenta el piso inferior (2400 - 36 = 2364). El techo es 1164 x 600 sin canto.
+- **Cambio en la revisión final (a confirmar):** el divisor mide 2400 - 18 = 2382: va bajo el techo y apoya en el piso del hueco, entre los pisos inferiores de cada cuerpo (la misma convención "entre laterales" del resto del mueble). Antes descontaba también el piso inferior (2364). Confirmá si así lo armás. El techo es 1164 x 600 sin canto.
 - Con baulera = no, el techo va entre laterales (no hay tapa superior corrida).
 
 ## G05_vanitory_1200_gola

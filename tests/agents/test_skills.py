@@ -88,3 +88,9 @@ def test_ejemplos_de_modulos_no_traen_anchos_calculados():
                 assert all("ancho" not in m for m in mods), ej
     textos = [json.dumps(ej, ensure_ascii=False) for c in MUEBLES for ej in load_skill(c).examples]
     assert any('"1,2 m"' in t or '"1,80 m"' in t for t in textos)
+
+
+def test_skills_no_dicen_que_la_gola_de_aluminio_cambia_los_frentes():
+    texto = load_skill("bajo_mesada").instructions
+    assert "Cambia la altura de los frentes" not in texto
+    assert "ficha del perfil" in texto

@@ -451,13 +451,13 @@
     {
      "designacion": "divisor",
      "cantidad": 1,
-     "largo": 2364,
+     "largo": 2382,
      "ancho": 600,
      "espesor": 18,
      "cantos": [
       "l1"
      ],
-     "largo_corte": 2364,
+     "largo_corte": 2382,
      "ancho_corte": 598
     },
     {
