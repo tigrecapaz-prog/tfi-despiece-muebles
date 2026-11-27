@@ -82,6 +82,21 @@ def _media(rs: list[dict], clave: str) -> float | None:
     return sum(r[clave] for r in rs) / len(rs) if rs else None
 
 
+def _placas_vs_cota(rs: list[dict]) -> dict:
+    placas = sum(r["placas"] for r in rs)
+    cota = sum(r["cota"] for r in rs)
+    return {"placas": placas, "cota": cota, "exceso": placas - cota,
+            "razon": placas / cota if cota else None}
+
+
+def _bloque(rs: list[dict]) -> dict:
+    """Métricas de un grupo de casos (golden o regresión)."""
+    return {"n_casos": len(rs), "casos_calculados": sum(1 for r in rs if r["calculado"]),
+            "exactitud_piezas": _media(rs, "exactitud_piezas"),
+            "exactitud_cantos": _media(rs, "exactitud_cantos"),
+            "placas_vs_cota": _placas_vs_cota(rs)}
+
+
 async def evaluar_despiece(casos: list[dict], registro, catalogo, trazador: Trazador) -> dict:
     resultados = []
     ids: set[str] = set()
@@ -90,17 +105,17 @@ async def evaluar_despiece(casos: list[dict], registro, catalogo, trazador: Traz
         ids.add(rid)
         with usar_run_id(rid):
             resultados.append(await _caso_despiece(caso, registro, catalogo, trazador))
-    n = len(resultados)
-    placas = sum(r["placas"] for r in resultados)
-    cota = sum(r["cota"] for r in resultados)
+    # Golden: esperado calculado a mano. Regresión: esperado derivado del mismo motor (mide
+    # estabilidad, no exactitud). El titular es la cifra golden.
+    golden = _bloque([r for r in resultados if not r["derivado_del_motor"]])
+    regresion = _bloque([r for r in resultados if r["derivado_del_motor"]])
     return {
-        "n_casos": n,
-        "exactitud_piezas": _media(resultados, "exactitud_piezas") or 0.0,
-        "exactitud_cantos": _media(resultados, "exactitud_cantos") or 0.0,
-        "exactitud_piezas_golden": _media([r for r in resultados if not r["derivado_del_motor"]],
-                                          "exactitud_piezas"),
-        "placas_vs_cota": {"placas": placas, "cota": cota, "exceso": placas - cota,
-                           "razon": placas / cota if cota else None},
+        "n_casos": len(resultados),
+        "exactitud_piezas": golden["exactitud_piezas"],
+        "exactitud_cantos": golden["exactitud_cantos"],
+        "golden": golden,
+        "regresion": regresion,
+        "placas_vs_cota": _placas_vs_cota(resultados),
         "casos_calculados": sum(1 for r in resultados if r["calculado"]),
         "sobrantes_total": sum(len(r["sobrantes"]) for r in resultados),
         "casos_con_sobrantes": [r["id"] for r in resultados if r["sobrantes"]],
@@ -232,13 +247,24 @@ def armar_resumen(res: dict) -> str:
         L += [f"Corrida real con `{os.getenv('LLM_PROVIDER', 'gemini')}`.", ""]
     d, c = res.get("despiece"), res.get("conversacion")
     if d:
-        pc = d["placas_vs_cota"]
+        g, rg, pc = d["golden"], d["regresion"], d["placas_vs_cota"]
+
+        def _cota(b):
+            p = b["placas_vs_cota"]
+            return f"{p['placas']} vs. {p['cota']} (exceso {p['exceso']}, razon {_fmt(p['razon'], 2)})"
         L += ["## Despiece (motor + optimizador)", "",
-              f"- Casos: {d['n_casos']} ({d['casos_calculados']} calculados sin error)",
-              f"- Exactitud de piezas: {_pct(d['exactitud_piezas'])} "
-              f"(casos golden hechos a mano: {_pct(d['exactitud_piezas_golden'])})",
-              f"- Exactitud de cantos: {_pct(d['exactitud_cantos'])}",
-              f"- Placas usadas vs. cota por area: {pc['placas']} vs. {pc['cota']} "
+              f"- Casos: {d['n_casos']} ({d['casos_calculados']} calculados sin error)", "",
+              f"**Casos golden (calculados a mano, pendientes de confirmacion): {g['n_casos']}** "
+              "(cifra titular)", "",
+              f"- Exactitud de piezas: {_pct(g['exactitud_piezas'])}",
+              f"- Exactitud de cantos: {_pct(g['exactitud_cantos'])}",
+              f"- Placas usadas vs. cota por area: {_cota(g)}", "",
+              f"**Casos de regresión (derivados del motor): {rg['n_casos']}**. El esperado salio del "
+              "mismo motor: miden que el despiece no cambie sin querer, no su exactitud.", "",
+              f"- Exactitud de piezas: {_pct(rg['exactitud_piezas'])}",
+              f"- Exactitud de cantos: {_pct(rg['exactitud_cantos'])}",
+              f"- Placas usadas vs. cota por area: {_cota(rg)}", "",
+              f"- Total placas usadas vs. cota por area: {pc['placas']} vs. {pc['cota']} "
               f"(exceso {pc['exceso']}, razon {_fmt(pc['razon'], 2)})",
               f"- Errores de tools: {d['errores_tools']['fallidas']} de {d['errores_tools']['llamadas']}", ""]
         L += [f"- Piezas sobrantes (obtenidas que no estaban en el esperado): {d['sobrantes_total']}", ""]
@@ -246,8 +272,9 @@ def armar_resumen(res: dict) -> str:
         if mal:
             L += ["Casos con diferencias: " + ", ".join(
                 r["id"] + (f" ({len(r['sobrantes'])} sobrantes)" if r["sobrantes"] else "") for r in mal), ""]
-        L += ["| Caso | Piezas | Cantos | Placas / cota |", "|---|---|---|---|"]
-        L += [f"| {r['id']} | {_pct(r['exactitud_piezas'])} | {_pct(r['exactitud_cantos'])} | "
+        L += ["| Caso | Tipo | Piezas | Cantos | Placas / cota |", "|---|---|---|---|---|"]
+        L += [f"| {r['id']} | {'regresión' if r['derivado_del_motor'] else 'golden'} | "
+              f"{_pct(r['exactitud_piezas'])} | {_pct(r['exactitud_cantos'])} | "
               f"{r['placas']} / {r['cota']} |" for r in d["casos"]]
         L.append("")
     if c:

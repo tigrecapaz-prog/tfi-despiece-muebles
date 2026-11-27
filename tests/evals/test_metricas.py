@@ -44,9 +44,11 @@ def test_pieza_extra_es_sobrante_y_se_marca_en_el_resumen():
     assert [s["designacion"] for s in r["sobrantes"]] == ["espuria"]
     caso = dict(id="X1", derivado_del_motor=True, calculado=True, exactitud_piezas=1.0,
                 exactitud_cantos=1.0, faltantes=[], sobrantes=r["sobrantes"], placas=1, cota=1)
+    from evals.run_eval import _bloque
     res = dict(modo="despiece", llm="fake", fecha="2026-01-01", costo_estimado_usd=None,
-               despiece=dict(n_casos=1, casos_calculados=1, exactitud_piezas=1.0, exactitud_piezas_golden=None,
-                             exactitud_cantos=1.0, sobrantes_total=1, casos_con_sobrantes=["X1"],
+               despiece=dict(n_casos=1, casos_calculados=1, golden=_bloque([]), regresion=_bloque([caso]),
+                             exactitud_piezas=None, exactitud_cantos=None,
+                             sobrantes_total=1, casos_con_sobrantes=["X1"],
                              placas_vs_cota=dict(placas=1, cota=1, exceso=0, razon=1.0),
                              errores_tools=dict(fallidas=0, llamadas=1), casos=[caso]))
     assert "X1 (1 sobrantes)" in armar_resumen(res)
@@ -150,3 +152,19 @@ def test_datasets_cumplen_el_minimo():
     convs = json.loads((base / "conversaciones.json").read_text(encoding="utf-8"))["conversaciones"]
     assert len(convs) >= 8
     assert all(c["fake_script"] and c["esperado"]["estado_final"] for c in convs)
+
+
+async def test_run_eval_separa_golden_de_regresion(tmp_path, monkeypatch):
+    monkeypatch.setenv("TRACES_DIR", str(tmp_path / "trazas"))
+    salida = tmp_path / "res"
+    await main(["--modo", "despiece", "--llm", "fake", "--salida", str(salida)])
+    d = json.loads(next(salida.glob("*_despiece.json")).read_text(encoding="utf-8"))["despiece"]
+    g, r = d["golden"], d["regresion"]
+    assert g["n_casos"] == 6 and r["n_casos"] == 11 and d["n_casos"] == 17
+    assert d["exactitud_piezas"] == g["exactitud_piezas"]  # el titular es la cifra golden
+    assert g["placas_vs_cota"]["placas"] + r["placas_vs_cota"]["placas"] == d["placas_vs_cota"]["placas"]
+    resumen = (salida / "resumen.md").read_text(encoding="utf-8")
+    assert "Casos golden (calculados a mano" in resumen
+    assert "regresión (derivados del motor)" in resumen
+    assert "| G01_cocina_bajo_800_puertas | golden |" in resumen
+    assert "| S01_bajo_300_una_puerta | regresión |" in resumen

@@ -183,21 +183,24 @@ También se puede usar la API directamente (documentación interactiva en <http:
 
 ## 12. Evaluación
 
-Se evalúa en tres niveles: **tests automáticos** (216, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos sintéticos) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
+Se evalúa en tres niveles: **tests automáticos** (216, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos de regresión cuyo esperado se derivó del propio motor) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
 
-> **Corrida offline con LLM simulado** (2026-11-26, `--modo todo --llm fake`): las decisiones del agente salen de un guion de `FakeLLM`, sin red ni tokens. Valida el motor, el grafo, las tools y las métricas, **no la calidad del modelo**. La corrida con el LLM real está **pendiente** de la API key.
+Las cifras de despiece se informan por separado: la **cifra titular es la de los casos golden** (esperado hecho a mano). Los casos de **regresión (derivados del motor)** dan 100 % por construcción: sólo detectan cambios no buscados en el despiece, no miden exactitud.
+
+> **Corrida offline con LLM simulado** (2026-11-27, `--modo todo --llm fake`): las decisiones del agente salen de un guion de `FakeLLM`, sin red ni tokens. Valida el motor, el grafo, las tools y las métricas, **no la calidad del modelo**. La corrida con el LLM real está **pendiente** de la API key.
 
 | Métrica | Resultado |
 |---|---|
 | Casos de despiece | 17 (17 calculados sin error) |
-| Exactitud de piezas | 100,0 % (casos golden hechos a mano: 100,0 %) |
-| Exactitud de cantos | 100,0 % |
-| Placas usadas vs. cota por área | 43 vs. 40 (exceso 3, razón 1,07) |
+| **Golden (6 casos): exactitud de piezas / cantos** | **100,0 % / 100,0 %** (pendientes de confirmación del autor) |
+| Golden: placas usadas vs. cota por área | 15 vs. 14 (exceso 1, razón 1,07) |
+| Regresión, derivados del motor (11 casos): piezas / cantos | 100,0 % / 100,0 % (por construcción) |
+| Regresión: placas usadas vs. cota por área | 28 vs. 26 (exceso 2, razón 1,08) |
 | Errores de tools (despiece) | 0 de 34 |
 | Conversaciones | 10 |
 | Task success | 100,0 % |
 | Turnos promedio | 2,10 |
-| Latencia p50 / p95 | 16 ms / 22 ms (turno, n=12) |
+| Latencia p50 / p95 | 19 ms / 27 ms (turno, n=12) |
 | Tokens | 0 entrada / 0 salida (corrida fake) |
 | Errores de tools (conversaciones) | 1 de 37 llamadas (2,7 %), el caso C09 lo provoca a propósito |
 | Costo estimado | n/a en corrida fake |

@@ -1,12 +1,35 @@
 {
  "modo": "todo",
  "llm": "fake",
- "fecha": "2026-11-26",
+ "fecha": "2026-11-27",
  "despiece": {
   "n_casos": 17,
   "exactitud_piezas": 1.0,
   "exactitud_cantos": 1.0,
-  "exactitud_piezas_golden": 1.0,
+  "golden": {
+   "n_casos": 6,
+   "casos_calculados": 6,
+   "exactitud_piezas": 1.0,
+   "exactitud_cantos": 1.0,
+   "placas_vs_cota": {
+    "placas": 15,
+    "cota": 14,
+    "exceso": 1,
+    "razon": 1.0714285714285714
+   }
+  },
+  "regresion": {
+   "n_casos": 11,
+   "casos_calculados": 11,
+   "exactitud_piezas": 1.0,
+   "exactitud_cantos": 1.0,
+   "placas_vs_cota": {
+    "placas": 28,
+    "cota": 26,
+    "exceso": 2,
+    "razon": 1.0769230769230769
+   }
+  },
   "placas_vs_cota": {
    "placas": 43,
    "cota": 40,
@@ -235,13 +258,13 @@
   "turnos_promedio": 2.1,
   "latencia_ms": {
    "fuente": "turno (bucle del agente)",
-   "p50": 16.5,
-   "p95": 22.249999999999996,
+   "p50": 19.0,
+   "p95": 27.45,
    "n": 12
   },
   "latencia_turno_ms": {
-   "p50": 16.5,
-   "p95": 22.249999999999996,
+   "p50": 19.0,
+   "p95": 27.45,
    "n": 12
   },
   "tokens": {
