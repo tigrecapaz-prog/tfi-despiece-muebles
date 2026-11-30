@@ -17,11 +17,12 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from langgraph.checkpoint.memory import InMemorySaver
+from pydantic import BaseModel
 
 from evals.metricas import comparar_piezas, espec_contiene, percentil
 from src.agents.acciones import AccionAgente
 from src.agents.grafo import construir_grafo
-from src.agents.llm import FakeLLM, crear_llm_desde_env
+from src.agents.llm import LLM, FakeLLM, crear_llm_desde_env, decidir_con_reintento
 from src.agents.servicio import ServicioDiseno
 from src.catalogo.repositorio import CatalogoLocal
 from src.despiece.modelos import Pieza
@@ -175,38 +176,129 @@ def _verificar_clave_real() -> None:
                          "Para una corrida offline usa --llm fake.")
 
 
-async def _correr_conversacion(conv: dict, llm_modo: str, registro, trazador: Trazador,
-                               tmp: Path) -> dict:
-    if llm_modo == "fake":
-        llm = FakeLLM([AccionAgente(**a) for a in conv["fake_script"]])
-    else:
-        llm = crear_llm_desde_env(trazador)
-    grafo = construir_grafo(llm, registro, InMemorySaver(), trazador)
-    servicio = ServicioDiseno(grafo, ProyectosRepo(tmp / f"{conv['id']}.sqlite"))
+MAX_RESPUESTAS_SIMULADAS = 10
+
+INSTRUCCIONES_USUARIO_SIMULADO = """Sos una persona sin conocimientos de carpinteria que quiere un \
+mueble de melamina y conversa con un asistente de diseno. Recibis tu objetivo, lo que ya dijiste y \
+la ultima pregunta del asistente.
+Reglas:
+- Responde SOLO lo que pregunta el asistente, en una o dos frases, en espanol rioplatense.
+- Las medidas y cantidades son las de tu objetivo: nunca inventes otras.
+- Si te pregunta algo que tu objetivo no dice (colores, materiales, tipo de herraje, opciones), \
+acepta lo que sugiere el asistente o elegi la opcion mas comun.
+- Si el asistente ya tiene todo, pedile que calcule el despiece y te lo muestre para aprobarlo.
+Devolve JSON con el campo "mensaje"."""
+
+
+class RespuestaSimulada(BaseModel):
+    mensaje: str
+
+
+async def _responder_como_usuario(simulador: LLM, conv: dict, transcripcion: list[dict]) -> str:
+    dichos = [t["usuario"] for t in conv["turnos"] if "usuario" in t]
+    payload = {"objetivo": conv.get("descripcion", ""), "lo_que_ya_dije": dichos,
+               "conversacion": transcripcion[-12:]}
+    r = await decidir_con_reintento(simulador, INSTRUCCIONES_USUARIO_SIMULADO, payload,
+                                    RespuestaSimulada)
+    return r.mensaje
+
+
+async def _dialogo_guionado(servicio, conv: dict) -> tuple[str | None, str, int, str | None, list]:
+    """Modo fake: los turnos del guion se aplican tal cual (el FakeLLM ya sabe que responder)."""
     pid, estado, interacciones, error = None, "conversando", 0, None
     for turno in conv["turnos"]:
+        if "usuario" in turno:
+            r = await servicio.chatear(pid, turno["usuario"])
+        elif estado == "esperando_aprobacion":
+            r = await servicio.decidir(pid, turno["decision"], turno.get("comentario", ""))
+        else:
+            return pid, estado, interacciones, "decision_sin_revision", []
+        pid, estado = r.proyecto_id, r.estado
+        interacciones += 1
+    return pid, estado, interacciones, error, []
+
+
+async def _dialogo_simulado(servicio, conv: dict, simulador: LLM
+                            ) -> tuple[str | None, str, int, str | None, list]:
+    """Modo real: el agente pregunta lo que necesite y un usuario simulado le contesta segun el
+    objetivo del caso; las decisiones del guion se aplican cuando el agente pide aprobacion."""
+    usuarios = [t["usuario"] for t in conv["turnos"] if "usuario" in t]
+    decisiones = [t for t in conv["turnos"] if "decision" in t]
+    transcripcion: list[dict] = [{"rol": "usuario", "texto": usuarios[0]}]
+    pid, estado, interacciones, simuladas = None, "conversando", 0, 0
+    if not decisiones:
+        # Consulta sin aprobar ni rechazar: se envían los turnos del guion y nada más; simular
+        # al usuario lo empujaría a pedir un despiece que el caso no pide.
         try:
-            if "usuario" in turno:
-                r = await servicio.chatear(pid, turno["usuario"])
-            elif estado == "esperando_aprobacion":
-                r = await servicio.decidir(pid, turno["decision"], turno.get("comentario", ""))
+            for i, texto in enumerate(usuarios):
+                if i:
+                    transcripcion.append({"rol": "usuario", "texto": texto})
+                r = await servicio.chatear(pid, texto)
+                pid, estado, interacciones = r.proyecto_id, r.estado, interacciones + 1
+                transcripcion.append({"rol": "asistente", "texto": r.respuesta})
+        except Exception as e:  # noqa: BLE001
+            return pid, estado, interacciones, f"{type(e).__name__}: {str(e)[:300]}", transcripcion
+        return pid, estado, interacciones, None, transcripcion
+    try:
+        r = await servicio.chatear(None, usuarios[0])
+        pid, estado, interacciones = r.proyecto_id, r.estado, 1
+        transcripcion.append({"rol": "asistente", "texto": r.respuesta})
+        while estado not in ("finalizado", "descartado"):
+            if estado == "esperando_aprobacion":
+                if not decisiones:
+                    return pid, estado, interacciones, None, transcripcion
+                d = decisiones.pop(0)
+                transcripcion.append({"rol": "usuario",
+                                      "texto": f"[{d['decision']}] {d.get('comentario', '')}"})
+                r = await servicio.decidir(pid, d["decision"], d.get("comentario", ""))
             else:
-                error = "decision_sin_revision"
-                break
+                if simuladas >= MAX_RESPUESTAS_SIMULADAS:
+                    return (pid, estado, interacciones, "sin_revision_tras_max_respuestas",
+                            transcripcion)
+                texto = await _responder_como_usuario(simulador, conv, transcripcion)
+                simuladas += 1
+                transcripcion.append({"rol": "usuario", "texto": texto})
+                r = await servicio.chatear(pid, texto)
             pid, estado = r.proyecto_id, r.estado
             interacciones += 1
-        except Exception as e:  # noqa: BLE001 - un fallo se registra como conversacion fallida
-            error = f"{type(e).__name__}: {e}"
-            break
+            transcripcion.append({"rol": "asistente", "texto": r.respuesta})
+    except Exception as e:  # noqa: BLE001 - se conserva la transcripcion parcial
+        return pid, estado, interacciones, f"{type(e).__name__}: {str(e)[:300]}", transcripcion
+    return pid, estado, interacciones, None, transcripcion
+
+
+async def _correr_conversacion(conv: dict, llm_modo: str, registro, trazador: Trazador,
+                               tmp: Path, llm: LLM | None = None,
+                               simulador: LLM | None = None) -> dict:
+    if llm is None:
+        llm = (FakeLLM([AccionAgente(**a) for a in conv["fake_script"]]) if llm_modo == "fake"
+               else crear_llm_desde_env(trazador))
+    if llm_modo == "real" and simulador is None:
+        # trazas aparte: los tokens del usuario simulado no cuentan como costo del agente
+        simulador = crear_llm_desde_env(Trazador(tmp / "usuario_simulado"))
+    grafo = construir_grafo(llm, registro, InMemorySaver(), trazador)
+    servicio = ServicioDiseno(grafo, ProyectosRepo(tmp / f"{conv['id']}.sqlite"))
+    pid, estado, interacciones, error, transcripcion = None, "conversando", 0, None, []
+    try:
+        if llm_modo == "real":
+            pid, estado, interacciones, error, transcripcion = await _dialogo_simulado(
+                servicio, conv, simulador)
+        else:
+            pid, estado, interacciones, error, transcripcion = await _dialogo_guionado(servicio, conv)
+    except Exception as e:  # noqa: BLE001 - un fallo se registra como conversacion fallida
+        error = f"{type(e).__name__}: {e}"
     espec = None
     if pid:
         espec = (await grafo.aget_state({"configurable": {"thread_id": pid}})).values.get("espec")
     esperado = conv["esperado"]
     espec_ok = espec_contiene(espec, esperado["espec"]) if esperado.get("espec") else True
     exito = estado == esperado["estado_final"] and espec_ok and error is None
-    return {"id": conv["id"], "exito": exito, "estado_final": estado,
-            "estado_esperado": esperado["estado_final"], "espec_ok": espec_ok,
-            "interacciones": interacciones, "error": error}
+    res = {"id": conv["id"], "exito": exito, "estado_final": estado,
+           "estado_esperado": esperado["estado_final"], "espec_ok": espec_ok,
+           "interacciones": interacciones, "error": error, "espec_obtenida": espec}
+    if transcripcion:
+        res["transcripcion"] = [{**t, "texto": (t["texto"] or "")[:400]} for t in transcripcion]
+    return res
 
 
 async def evaluar_conversaciones(convs: list[dict], llm_modo: str, registro, trazador: Trazador,

@@ -54,7 +54,8 @@ el catálogo.
 
 En cada paso respondé con UNA acción:
 - "preguntar": le escribís al usuario en "mensaje" y esperás su respuesta.
-- "usar_tool": indicás "tool" y sus "args" (respetando el schema de la tool).
+- "usar_tool": indicás "tool" y en "args_json" sus argumentos como texto JSON que cumple el \
+parameters_schema de la tool (objetos anidados incluidos, p. ej. cada módulo es un objeto).
 - "proponer_revision": mostrás el despiece para que el usuario lo apruebe, lo modifique o lo \
 rechace."""
 

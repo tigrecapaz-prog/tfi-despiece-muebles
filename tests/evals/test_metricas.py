@@ -168,3 +168,75 @@ async def test_run_eval_separa_golden_de_regresion(tmp_path, monkeypatch):
     assert "regresión (derivados del motor)" in resumen
     assert "| G01_cocina_bajo_800_puertas | golden |" in resumen
     assert "| S01_bajo_300_una_puerta | regresión |" in resumen
+
+
+async def test_modo_real_usa_usuario_simulado_cuando_el_agente_pregunta(tmp_path):
+    """El agente real pregunta antes de calcular: el usuario simulado contesta y el guion aprueba."""
+    from src.agents.acciones import AccionAgente
+    from src.agents.llm import FakeLLM
+    from src.catalogo.repositorio import CatalogoLocal
+    from src.observabilidad.trazas import Trazador
+    from src.tools.catalogo_mcp import CatalogoLocalAsync
+    from src.tools.registro import crear_registro
+    from evals.run_eval import RespuestaSimulada, _correr_conversacion
+
+    base = Path(__file__).resolve().parents[2] / "evals" / "dataset"
+    conv = json.loads((base / "conversaciones.json").read_text(encoding="utf-8"))["conversaciones"][0]
+    script = [AccionAgente(**a) for a in conv["fake_script"]]
+    agente = FakeLLM([AccionAgente(accion="preguntar", mensaje="¿Qué color querés?"), *script])
+    simulador = FakeLLM([RespuestaSimulada(mensaje="Blanco, el que vos sugieras.")])
+    registro = crear_registro(CatalogoLocalAsync(CatalogoLocal(Path("data/catalogo"))))
+
+    r = await _correr_conversacion(conv, "real", registro, Trazador(tmp_path / "tr"), tmp_path,
+                                   llm=agente, simulador=simulador)
+
+    assert r["error"] is None and r["estado_final"] == "finalizado" and r["exito"]
+    assert len(simulador.llamadas) == 1
+    roles = [t["rol"] for t in r["transcripcion"]]
+    assert roles[:4] == ["usuario", "asistente", "usuario", "asistente"]
+    assert r["transcripcion"][2]["texto"] == "Blanco, el que vos sugieras."
+
+
+async def test_modo_real_corta_si_nunca_llega_a_revision(tmp_path):
+    from src.agents.acciones import AccionAgente
+    from src.agents.llm import FakeLLM
+    from src.catalogo.repositorio import CatalogoLocal
+    from src.observabilidad.trazas import Trazador
+    from src.tools.catalogo_mcp import CatalogoLocalAsync
+    from src.tools.registro import crear_registro
+    from evals.run_eval import MAX_RESPUESTAS_SIMULADAS, RespuestaSimulada, _correr_conversacion
+
+    conv = {"id": "X", "descripcion": "algo", "turnos": [{"usuario": "hola"}, {"decision": "aprobar"}],
+            "esperado": {"estado_final": "finalizado"}}
+    n = MAX_RESPUESTAS_SIMULADAS + 1
+    agente = FakeLLM([AccionAgente(accion="preguntar", mensaje="¿y?") for _ in range(n)])
+    simulador = FakeLLM([RespuestaSimulada(mensaje="no sé") for _ in range(n)])
+    registro = crear_registro(CatalogoLocalAsync(CatalogoLocal(Path("data/catalogo"))))
+
+    r = await _correr_conversacion(conv, "real", registro, Trazador(tmp_path / "tr"), tmp_path,
+                                   llm=agente, simulador=simulador)
+
+    assert r["error"] == "sin_revision_tras_max_respuestas" and not r["exito"]
+    assert len(simulador.llamadas) == MAX_RESPUESTAS_SIMULADAS
+
+
+async def test_modo_real_sin_decisiones_no_simula_al_usuario(tmp_path):
+    """Una consulta (sin aprobar ni rechazar) termina tras los turnos del guion: el usuario
+    simulado no debe empujar a calcular un despiece que el caso no pide."""
+    from src.agents.acciones import AccionAgente
+    from src.agents.llm import FakeLLM
+    from src.catalogo.repositorio import CatalogoLocal
+    from src.observabilidad.trazas import Trazador
+    from src.tools.catalogo_mcp import CatalogoLocalAsync
+    from src.tools.registro import crear_registro
+    from evals.run_eval import _correr_conversacion
+
+    conv = {"id": "Q", "descripcion": "consulta", "turnos": [{"usuario": "¿Qué blancos hay?"}],
+            "esperado": {"estado_final": "conversando"}}
+    agente = FakeLLM([AccionAgente(accion="preguntar", mensaje="Hay Blanco Tundra.")])
+    simulador = FakeLLM([])
+    registro = crear_registro(CatalogoLocalAsync(CatalogoLocal(Path("data/catalogo"))))
+    r = await _correr_conversacion(conv, "real", registro, Trazador(tmp_path / "tr"), tmp_path,
+                                   llm=agente, simulador=simulador)
+    assert r["exito"] and r["estado_final"] == "conversando" and simulador.llamadas == []
+    assert "espec_obtenida" in r

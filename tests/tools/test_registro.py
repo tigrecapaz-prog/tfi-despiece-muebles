@@ -298,3 +298,25 @@ async def test_sugerir_colores_rechaza_lo_que_no_esta_en_las_reglas(reg):
 async def test_calcular_despiece_devuelve_nombres_de_placa(reg):
     r = await reg.execute("calcular_despiece", {"espec": espec_bajo()}, TODAS)
     assert r.datos["placas"]["180TXTMDF18"] == "Almendra"
+
+
+def test_el_llm_ve_la_estructura_completa_de_la_espec():
+    """Con `espec: dict` a secas el modelo inventaba la forma (p. ej. módulos como textos)."""
+    import json as _json
+    from src.tools.registro import crear_registro
+    from src.tools.catalogo_mcp import CatalogoLocalAsync
+    from src.catalogo.repositorio import CatalogoLocal
+    from pathlib import Path as _Path
+
+    reg = crear_registro(CatalogoLocalAsync(CatalogoLocal(_Path("data/catalogo"))))
+    (d,) = reg.describe(["calcular_despiece"])
+    esquema = _json.dumps(d["parameters_schema"], ensure_ascii=False)
+    assert "$ref" not in esquema                       # sin referencias: el LLM lo lee entero
+    for campo in ("modulos", "n_puertas", "alturas_cajones", "cuerpos", "n_hojas", "material_cuerpo"):
+        assert campo in esquema
+    espec = d["parameters_schema"]["properties"]["espec"]
+    variantes = espec["anyOf"] if "anyOf" in espec else espec["oneOf"]
+    bajo = next(v for v in variantes if "modulos" in v.get("properties", {}))
+    assert bajo["properties"]["modulos"]["items"]["type"] == "object"
+    # las medidas admiten número (mm) o texto con unidad, para no forzar al LLM a convertir
+    assert {"type": "string"} in bajo["properties"]["ancho_total"]["anyOf"]

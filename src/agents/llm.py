@@ -1,8 +1,10 @@
 """Adaptador LLM: el modelo solo devuelve JSON estructurado (Pydantic); no calcula nada."""
 from __future__ import annotations
 
+import asyncio
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any, Callable, Protocol, TypeVar
@@ -14,6 +16,30 @@ from src.observabilidad.trazas import Trazador
 T = TypeVar("T", bound=BaseModel)
 
 _ERRORES_REINTENTABLES = (ValidationError, json.JSONDecodeError)
+
+# Tope de salida: una decisión es un JSON chico. Sin tope, un modelo que entra en bucle genera
+# hasta su máximo (65k tokens en Gemini Flash-Lite): minutos de espera y costo para un JSON roto.
+MAX_TOKENS_SALIDA = 4096
+# Límite de cuota (HTTP 429, p. ej. 15 pedidos/minuto en el nivel gratuito de Gemini):
+# se espera lo que indica el proveedor y se reintenta unas pocas veces antes de fallar.
+MAX_REINTENTOS_CUOTA = 3
+ESPERA_MAX_CUOTA_S = 65.0
+_RE_ESPERA = re.compile(r"retry in ([\d.]+)\s*s|retryDelay'?:\s*'?([\d.]+)s", re.IGNORECASE)
+
+
+def _espera_por_cuota(error: Exception, intento: int = 0) -> float | None:
+    """Segundos a esperar si el error es pasajero; None si no conviene reintentar.
+
+    429 (cuota): lo que indica el proveedor. 503 (modelo saturado, "high demand"): espera
+    creciente de 5, 10 y 20 s."""
+    codigo = getattr(error, "code", None) or getattr(error, "status_code", None)
+    if codigo == 503:
+        return min(5.0 * 2 ** intento, ESPERA_MAX_CUOTA_S)
+    if codigo != 429:
+        return None
+    m = _RE_ESPERA.search(str(error))
+    espera = float(m.group(1) or m.group(2)) if m else 20.0
+    return min(espera + 1.0, ESPERA_MAX_CUOTA_S)
 
 
 class LLMError(Exception):
@@ -59,13 +85,24 @@ class _LLMReal:
         """Devuelve (texto JSON crudo, tokens de entrada, tokens de salida)."""
         raise NotImplementedError  # pragma: no cover
 
+    _dormir = staticmethod(asyncio.sleep)
+
     async def decidir(self, instrucciones: str, payload: dict, schema: type[T]) -> T:
-        inicio = time.perf_counter()
-        try:
-            texto, tin, tout = await self._llamar(instrucciones, payload, schema)
-        except Exception as e:
-            self._trazar("llm_error", inicio, error=f"{type(e).__name__}: {e}")
-            raise
+        intento = 0
+        while True:
+            inicio = time.perf_counter()
+            try:
+                texto, tin, tout = await self._llamar(instrucciones, payload, schema)
+                break
+            except Exception as e:
+                espera = _espera_por_cuota(e, intento)
+                if espera is not None and intento < MAX_REINTENTOS_CUOTA:
+                    intento += 1
+                    self._trazar("llm_rate_limited", inicio, espera_s=espera, intento=intento)
+                    await self._dormir(espera)
+                    continue
+                self._trazar("llm_error", inicio, error=f"{type(e).__name__}: {e}")
+                raise
         # Los tokens se registran aunque el JSON no valide: el reintento también cuesta.
         try:
             respuesta = schema.model_validate_json(texto)
@@ -103,6 +140,7 @@ class GeminiLLM(_LLMReal):
                 model=self.modelo,
                 contents=json.dumps(payload, ensure_ascii=False),
                 config={"system_instruction": instrucciones, "temperature": 0,
+                        "max_output_tokens": MAX_TOKENS_SALIDA,
                         "response_mime_type": "application/json",
                         "response_json_schema": schema.model_json_schema()},
             )
@@ -131,6 +169,7 @@ class AnthropicLLM(_LLMReal):
             client = anthropic.AsyncAnthropic(api_key=api_key)
         try:
             response = await client.messages.create(
+                # el razonamiento adaptativo de Claude cuenta dentro de max_tokens: margen amplio
                 model=self.modelo, max_tokens=16000,
                 system=instrucciones + "\nRespondé sólo JSON válido conforme al schema provisto, sin texto alrededor.",
                 messages=[{"role": "user", "content": json.dumps(

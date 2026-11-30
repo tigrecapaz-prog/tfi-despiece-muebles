@@ -220,3 +220,84 @@ async def test_anthropic_tokens_en_respuesta_invalida(tmp_path, monkeypatch):
         await llm.decidir("i", {}, Resp)
     ev = t.leer(datetime.now(timezone.utc).date())[0]
     assert ev["evento"] == "llm_called" and ev["input_tokens"] == 5 and ev["valido"] is False
+
+
+class _Error429(Exception):
+    """Imita google.genai.errors.ClientError: atributo code y el retryDelay en el mensaje."""
+    code = 429
+
+
+class _GenConCuota:
+    def __init__(self, fallas: int):
+        self.fallas, self.llamadas = fallas, 0
+
+    async def generate_content(self, **kw):
+        self.kw, self.llamadas = kw, self.llamadas + 1
+        if self.llamadas <= self.fallas:
+            raise _Error429("429 RESOURCE_EXHAUSTED. Please retry in 7.5s. "
+                            "'retryDelay': '7s'")
+        return SimpleNamespace(text='{"n": 1}', usage_metadata=SimpleNamespace(
+            prompt_token_count=1, candidates_token_count=1))
+
+
+async def test_gemini_reintenta_ante_429_respetando_la_espera(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    esperas = []
+
+    async def dormir(s):
+        esperas.append(s)
+    gen = _GenConCuota(fallas=2)
+    t = Trazador(tmp_path)
+    llm = GeminiLLM(client_factory=lambda key: _GeminiClient(gen), trazador=t)
+    monkeypatch.setattr(llm, "_dormir", dormir)
+    assert (await llm.decidir("i", {}, Resp)).n == 1
+    assert gen.llamadas == 3 and len(esperas) == 2 and all(7.5 <= s <= 9 for s in esperas)
+    eventos = [e["evento"] for e in t.leer(datetime.now(timezone.utc).date())]
+    assert eventos.count("llm_rate_limited") == 2 and eventos[-1] == "llm_called"
+
+
+async def test_gemini_429_persistente_termina_en_error(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+
+    async def dormir(s):
+        pass
+    llm = GeminiLLM(client_factory=lambda key: _GeminiClient(_GenConCuota(fallas=99)))
+    monkeypatch.setattr(llm, "_dormir", dormir)
+    with pytest.raises(_Error429):
+        await llm.decidir("i", {}, Resp)
+
+
+async def test_gemini_limita_tokens_de_salida(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    gen = _Gen('{"n": 3}')
+    await GeminiLLM(client_factory=lambda key: _GeminiClient(gen)).decidir("i", {}, Resp)
+    assert gen.kw["config"]["max_output_tokens"] == 4096
+
+
+
+class _Error503(Exception):
+    code = 503
+
+
+class _GenSaturado:
+    def __init__(self, fallas):
+        self.fallas, self.llamadas = fallas, 0
+
+    async def generate_content(self, **kw):
+        self.llamadas += 1
+        if self.llamadas <= self.fallas:
+            raise _Error503("503 UNAVAILABLE. This model is currently experiencing high demand.")
+        return SimpleNamespace(text='{"n": 2}', usage_metadata=None)
+
+
+async def test_gemini_reintenta_ante_503_con_espera_creciente(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    esperas = []
+
+    async def dormir(s):
+        esperas.append(s)
+    gen = _GenSaturado(fallas=2)
+    llm = GeminiLLM(client_factory=lambda key: _GeminiClient(gen))
+    monkeypatch.setattr(llm, "_dormir", dormir)
+    assert (await llm.decidir("i", {}, Resp)).n == 2
+    assert gen.llamadas == 3 and esperas[0] < esperas[1]

@@ -2,7 +2,7 @@
 import re
 from typing import Annotated
 
-from pydantic import BeforeValidator
+from pydantic import BeforeValidator, WithJsonSchema
 
 _PATRON = re.compile(r"^(\d+(?:[.,]\d+)?)\s*(mm|cm|m)?$", re.IGNORECASE)
 _FACTOR = {"mm": 1.0, "cm": 10.0, "m": 1000.0}
@@ -28,4 +28,8 @@ def normalizar_medida(valor: str | int | float) -> float:
     return round(mm, 6)
 
 
-Medida = Annotated[float, BeforeValidator(normalizar_medida)]
+# El esquema que ve el LLM acepta número (mm) o el texto tal como lo dijo el usuario ("80 cm",
+# "1,20 m"): así el modelo no convierte unidades; lo hace normalizar_medida.
+Medida = Annotated[float, BeforeValidator(normalizar_medida), WithJsonSchema({
+    "anyOf": [{"type": "number"}, {"type": "string"}],
+    "description": "Medida en mm, o el texto tal como lo dijo el usuario, con unidad: '80 cm', '1,20 m'."})]

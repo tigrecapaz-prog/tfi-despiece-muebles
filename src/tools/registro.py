@@ -2,7 +2,7 @@
 import logging
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, BeforeValidator, ValidationError
+from pydantic import BaseModel, BeforeValidator, TypeAdapter, ValidationError, WithJsonSchema
 
 from src.catalogo.modelos import Herraje, Placa
 from src.catalogo.repositorio import CatalogoError, NoEncontradoError
@@ -88,8 +88,28 @@ class BuscarArgs(BaseModel):
     filtros: dict = {}
 
 
+def _sin_refs(esquema: dict) -> dict:
+    """Inserta las definiciones de $defs en cada $ref: el LLM lee el esquema como texto."""
+    defs = esquema.get("$defs", {})
+
+    def resolver(nodo):
+        if isinstance(nodo, dict):
+            if "$ref" in nodo:
+                return resolver(defs[nodo["$ref"].rsplit("/", 1)[-1]])
+            return {k: resolver(v) for k, v in nodo.items() if k != "$defs"}
+        if isinstance(nodo, list):
+            return [resolver(v) for v in nodo]
+        return nodo
+    return resolver(esquema)
+
+
+# Se valida como dict (cada tool parsea según "tipo"), pero el LLM ve la estructura completa:
+# con un `object` sin detalle inventaba la forma (p. ej. módulos como lista de textos).
+ESQUEMA_ESPEC = _sin_refs(TypeAdapter(EspecBajoMesada | EspecPlacard).json_schema())
+
+
 class EspecArgs(BaseModel):
-    espec: dict
+    espec: Annotated[dict, WithJsonSchema(ESQUEMA_ESPEC)]
 
 
 class ColoresArgs(BaseModel):
