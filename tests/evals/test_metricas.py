@@ -240,3 +240,29 @@ async def test_modo_real_sin_decisiones_no_simula_al_usuario(tmp_path):
                                    llm=agente, simulador=simulador)
     assert r["exito"] and r["estado_final"] == "conversando" and simulador.llamadas == []
     assert "espec_obtenida" in r
+
+
+async def test_se_compara_la_espec_completada_por_las_tools(tmp_path):
+    """El LLM puede dejar '80 cm' y módulos sin ancho: vale la espec que usaron las tools."""
+    from src.agents.acciones import AccionAgente
+    from src.agents.llm import FakeLLM
+    from src.catalogo.repositorio import CatalogoLocal
+    from src.observabilidad.trazas import Trazador
+    from src.tools.catalogo_mcp import CatalogoLocalAsync
+    from src.tools.registro import crear_registro
+    from evals.run_eval import _correr_conversacion
+
+    borrador = {"tipo": "bajo_mesada", "ancho_total": "80 cm", "alto_total": "90 cm",
+                "profundidad": "60 cm", "material_cuerpo": "180TXTMDF18",
+                "material_frentes": "180TXTMDF18",
+                "modulos": [{"frente": "puertas", "n_puertas": 2}]}
+    agente = FakeLLM([AccionAgente(accion="usar_tool", tool="seleccionar_mueble", args={"tipo": "bajo_mesada"}),
+                      AccionAgente(accion="usar_tool", tool="calcular_despiece", args={"espec": borrador}),
+                      AccionAgente(accion="proponer_revision", mensaje="¿Va?")])
+    conv = {"id": "E", "turnos": [{"usuario": "bajo de 80"}, {"decision": "aprobar"}],
+            "esperado": {"estado_final": "finalizado",
+                         "espec": {"ancho_total": 800, "modulos": [{"ancho": 800, "n_puertas": 2}]}}}
+    registro = crear_registro(CatalogoLocalAsync(CatalogoLocal(Path("data/catalogo"))))
+    r = await _correr_conversacion(conv, "real", registro, Trazador(tmp_path / "tr"), tmp_path,
+                                   llm=agente, simulador=FakeLLM([]))
+    assert r["exito"], r

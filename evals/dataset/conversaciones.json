@@ -244,6 +244,20 @@
      ]
     },
     "tipo": "bajo_mesada"
+   },
+   "esperado_real": {
+    "estado_final": "finalizado",
+    "tipo": "bajo_mesada",
+    "espec": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 800,
+     "modulos": [
+      {
+       "ancho": 800,
+       "frente": "cajones"
+      }
+     ]
+    }
    }
   },
   {
@@ -573,6 +587,22 @@
      ]
     },
     "tipo": "bajo_mesada"
+   },
+   "esperado_real": {
+    "estado_final": "finalizado",
+    "tipo": "bajo_mesada",
+    "espec": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 600,
+     "alto_total": 900,
+     "profundidad": 600,
+     "modulos": [
+      {
+       "ancho": 600,
+       "frente": "cajones"
+      }
+     ]
+    }
    }
   },
   {

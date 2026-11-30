@@ -179,14 +179,16 @@ def _verificar_clave_real() -> None:
 MAX_RESPUESTAS_SIMULADAS = 10
 
 INSTRUCCIONES_USUARIO_SIMULADO = """Sos una persona sin conocimientos de carpinteria que quiere un \
-mueble de melamina y conversa con un asistente de diseno. Recibis tu objetivo, lo que ya dijiste y \
-la ultima pregunta del asistente.
+mueble de melamina y conversa con un asistente de diseno. Recibis lo que vos pediste y la \
+conversacion hasta ahora.
 Reglas:
 - Responde SOLO lo que pregunta el asistente, en una o dos frases, en espanol rioplatense.
-- Las medidas y cantidades son las de tu objetivo: nunca inventes otras.
-- Si te pregunta algo que tu objetivo no dice (colores, materiales, tipo de herraje, opciones), \
-acepta lo que sugiere el asistente o elegi la opcion mas comun.
-- Si el asistente ya tiene todo, pedile que calcule el despiece y te lo muestre para aprobarlo.
+- Las medidas y cantidades son exactamente las que pediste: no las cambies aunque el asistente \
+sugiera otras; si te advierte algo, deci que preferis mantenerlas.
+- Si te pregunta algo que no dijiste (colores, materiales, tipo de herraje, opciones), acepta lo \
+que sugiere el asistente o elegi la opcion mas comun.
+- No apruebes, rechaces ni abandones el diseno en el chat: eso se hace despues, cuando te muestren \
+el despiece. Si el asistente ya tiene todo, pedile que calcule el despiece y te lo muestre.
 Devolve JSON con el campo "mensaje"."""
 
 
@@ -195,9 +197,10 @@ class RespuestaSimulada(BaseModel):
 
 
 async def _responder_como_usuario(simulador: LLM, conv: dict, transcripcion: list[dict]) -> str:
+    # Sólo lo que dijo el usuario del guion: la descripción del caso adelanta la decisión
+    # ("el usuario rechaza…") y el simulador la actuaba en el chat.
     dichos = [t["usuario"] for t in conv["turnos"] if "usuario" in t]
-    payload = {"objetivo": conv.get("descripcion", ""), "lo_que_ya_dije": dichos,
-               "conversacion": transcripcion[-12:]}
+    payload = {"lo_que_pedi": dichos, "conversacion": transcripcion[-12:]}
     r = await decidir_con_reintento(simulador, INSTRUCCIONES_USUARIO_SIMULADO, payload,
                                     RespuestaSimulada)
     return r.mensaje
@@ -289,8 +292,12 @@ async def _correr_conversacion(conv: dict, llm_modo: str, registro, trazador: Tr
         error = f"{type(e).__name__}: {e}"
     espec = None
     if pid:
-        espec = (await grafo.aget_state({"configurable": {"thread_id": pid}})).values.get("espec")
-    esperado = conv["esperado"]
+        valores = (await grafo.aget_state({"configurable": {"thread_id": pid}})).values
+        # La espec que vale es la que usaron las tools (medidas en mm, anchos completados), no el
+        # borrador del LLM ("80 cm", módulos sin ancho).
+        espec = (valores.get("despiece") or {}).get("espec") or valores.get("espec")
+    # En modo real sólo se exige lo que el usuario dijo; las demás elecciones son del agente.
+    esperado = conv.get("esperado_real", conv["esperado"]) if llm_modo == "real" else conv["esperado"]
     espec_ok = espec_contiene(espec, esperado["espec"]) if esperado.get("espec") else True
     exito = estado == esperado["estado_final"] and espec_ok and error is None
     res = {"id": conv["id"], "exito": exito, "estado_final": estado,
