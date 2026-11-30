@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import streamlit as st
+from dotenv import load_dotenv
 
 from app import cliente_api
+
+load_dotenv()  # API_URL desde .env (no pisa variables ya definidas)
 
 ETIQUETAS = {"conversando": "Conversando", "esperando_aprobacion": "Esperando tu aprobación",
              "finalizado": "Finalizado", "descartado": "Descartado"}

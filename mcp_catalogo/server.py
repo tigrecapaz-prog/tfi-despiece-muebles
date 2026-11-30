@@ -7,6 +7,11 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from src.catalogo.repositorio import CatalogoError, CatalogoLocal
 
+if __name__ == "__main__":
+    from dotenv import load_dotenv
+
+    load_dotenv()  # antes de leer CATALOGO_DIR / MCP_HOST / MCP_PORT
+
 mcp = MCPServer("catalogo-muebles")
 
 _DIR = Path(os.environ.get("CATALOGO_DIR", "data/catalogo"))

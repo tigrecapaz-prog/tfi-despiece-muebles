@@ -341,4 +341,7 @@ async def main(argv: list[str] | None = None) -> dict:
 
 
 if __name__ == "__main__":
+    from dotenv import load_dotenv
+
+    load_dotenv()  # sólo al correr por CLI: los tests controlan su propio entorno
     asyncio.run(main())
