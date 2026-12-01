@@ -8,7 +8,7 @@ Trabajo Final Integrador (TFI) de la *Certificación Profesional en Desarrollado
 
 ## 2. Integrantes
 
-<!-- COMPLETAR: nombre y apellido -->
+- Ricardo Diego Año Vera
 
 ## 3. Problema
 
@@ -90,7 +90,7 @@ python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt   # en Git Bash: .venv/Scripts/python.exe
 ```
 
-Verificar la instalación (286 tests, sin red ni claves):
+Verificar la instalación (301 tests, sin red ni claves):
 
 ```powershell
 .venv\Scripts\python.exe -m pytest
@@ -205,7 +205,7 @@ Las cifras de despiece se informan por separado: la **cifra titular es la de los
 | Errores de tools (conversaciones) | 1 de 37 llamadas (2,7 %), el caso C09 lo provoca a propósito |
 | Costo estimado | n/a en corrida fake |
 
-El detalle por caso está en [`evals/resultados/resumen.md`](evals/resultados/resumen.md). Los casos golden están en estado `pendiente_confirmacion` hasta que el autor los confirme (ver [`docs/evaluacion/casos-golden-para-confirmar.md`](docs/evaluacion/casos-golden-para-confirmar.md)).
+El detalle por caso está en [`evals/resultados/resumen.md`](evals/resultados/resumen.md). Los casos golden fueron confirmados por el autor el 30/11/2026 (ver [`docs/evaluacion/casos-golden-para-confirmar.md`](docs/evaluacion/casos-golden-para-confirmar.md)).
 
 Reproducir:
 
@@ -247,19 +247,19 @@ Limitaciones conocidas:
 | 5 | Integración externa | Servidor MCP del catálogo (streamable-http) | `mcp_catalogo/server.py`, `src/tools/catalogo_mcp.py` |
 | 6 | Interfaz accesible | Chat Streamlit + API FastAPI | `app/ui.py`, `app/api.py` |
 | 7 | Ejecución reproducible | `README.md`, `.env.example`, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, guía local verificada | este archivo, `.env.example`, `Dockerfile`, `docker-compose.yml` |
-| 8 | Evidencia de calidad | 286 tests, datasets de evaluación, métricas y trazas | `tests/`, `evals/`, `src/observabilidad/trazas.py` |
+| 8 | Evidencia de calidad | 301 tests, datasets de evaluación, métricas y trazas | `tests/`, `evals/`, `src/observabilidad/trazas.py` |
 
 ## Checklist de verificación antes de entregar
 
-- [ ] Repositorio público o accesible para el equipo docente con tag `v1.0-tfi`. **Pendiente:** el tag y la visibilidad se definen cuando el autor confirme los casos golden y corra la evaluación real.
-- [x] `README.md` con las 13 secciones obligatorias (completar "Integrantes").
+- [ ] Repositorio público con tag `v1.0-tfi`. **Parcial:** el repositorio es público; el tag se crea después de la corrida de evaluación con el LLM real.
+- [x] `README.md` con las 13 secciones obligatorias.
 - [x] `.env.example` presente y sin credenciales reales.
 - [x] Al menos 2 tools y decisión agéntica real.
 - [x] Al menos 1 skill reutilizable del dominio.
 - [x] Estado, memoria e HITL funcionando.
 - [x] Integración externa (servidor MCP).
 - [x] Interfaz ejecutable probada (API y Streamlit arrancan desde un clon limpio).
-- [ ] Tests automáticos y dataset de evaluación ejecutados con resultados documentados. **Parcial:** tests y corrida offline hechos; la corrida con LLM real y la confirmación de los casos golden están pendientes.
+- [ ] Tests automáticos y dataset de evaluación ejecutados con resultados documentados. **Parcial:** tests, corrida offline y confirmación de los casos golden hechos; falta documentar la corrida completa con el LLM real (el agente ya se probó con Gemini; la corrida completa quedó pendiente por la cuota diaria del nivel gratuito).
 - [x] Diagramas de arquitectura y cronograma actualizados (`docs/arquitectura/`).
 - [ ] Formulario de entrega enviado. **Pendiente** (el autor lo envía; esta entrega no incluye video).
 - [ ] Docker ejecutado de punta a punta. **No verificado:** Docker no está instalado en la máquina de desarrollo.
@@ -271,7 +271,7 @@ app/            API FastAPI y UI Streamlit
 mcp_catalogo/   servidor MCP del catálogo
 src/            agents, tools, skills, memory, despiece, optimizador, catalogo, observabilidad
 data/           catálogo y listados de referencia
-tests/          286 tests
+tests/          301 tests
 evals/          datasets, métricas y resultados
 docs/           diseño, investigación, arquitectura (SVG + HTML editable), evaluación
 ```

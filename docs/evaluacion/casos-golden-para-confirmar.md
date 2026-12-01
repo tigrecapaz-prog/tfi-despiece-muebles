@@ -1,8 +1,10 @@
 # Casos golden para confirmar
 
+> **Estado: confirmados por el autor el 30/11/2026** (incluido G04 con el divisor de 2382 mm). En `evals/dataset/casos_despiece.json` figuran con `"estado": "confirmado"`.
+
 Estos 6 casos se reconstruyeron a partir de tus listados de OpenCutList (`data/referencias/`) y se calcularon **a mano** con las reglas confirmadas: descuento de **2 mm por cada lado con canto** al cortar, fondo trasero **5,5 mm clavado**, fondo de cajon **5,5 mm ranurado** (ranura 5 mm, entra 4 mm por lado), luz de frentes **2 mm**, zocalo **100 mm**, placa de **18 mm**. Las diferencias con tus planillas originales son esperadas; el objetivo es que confirmes que las nuevas reglas son las que queres.
 
-Cada caso esta en `evals/dataset/casos_despiece.json` con `"estado": "pendiente_confirmacion"` y `"derivado_del_motor": false` (el esperado se derivo a mano de las reglas, no del generador). Se verifico despues que el motor reproduce las 6 tablas. Las medidas son **finales** (largo x ancho); entre parentesis, las medidas de **corte** (con el descuento de 2 mm por canto). Cantos: `L1/L2` corren a lo largo del largo, `A1/A2` a lo largo del ancho (convencion OpenCutList).
+Cada caso esta en `evals/dataset/casos_despiece.json` con `"estado": "confirmado"` y `"derivado_del_motor": false` (el esperado se derivo a mano de las reglas, no del generador). Se verifico despues que el motor reproduce las 6 tablas. Las medidas son **finales** (largo x ancho); entre parentesis, las medidas de **corte** (con el descuento de 2 mm por canto). Cantos: `L1/L2` corren a lo largo del largo, `A1/A2` a lo largo del ancho (convencion OpenCutList).
 
 **Que necesito de vos:** leer cada seccion y decirme `ok` o que numero cambiar. Cuando confirmes, los casos pasan a `confirmado`.
 

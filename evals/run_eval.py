@@ -399,7 +399,7 @@ def armar_resumen(res: dict) -> str:
                  "(USD por millon de tokens) para calcularlo.")
     else:
         L.append(f"Costo estimado: USD {costo:.4f}")
-    L += ["", "Los casos golden (G*) estan `pendiente_confirmacion`: ver "
+    L += ["", "Los casos golden (G*) fueron confirmados por el autor (2026-11-30): ver "
           "`docs/evaluacion/casos-golden-para-confirmar.md`.", ""]
     return "\n".join(L)
 

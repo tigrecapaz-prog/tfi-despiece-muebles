@@ -118,8 +118,9 @@
      "ancho_corte": 100
     }
    ],
-   "estado": "pendiente_confirmacion",
-   "derivado_del_motor": false
+   "estado": "confirmado",
+   "derivado_del_motor": false,
+   "confirmado": "2026-11-30, por el autor"
   },
   {
    "id": "G02_cocina_bajo_600_cajones",
@@ -292,8 +293,9 @@
      "ancho_corte": 100
     }
    ],
-   "estado": "pendiente_confirmacion",
-   "derivado_del_motor": false
+   "estado": "confirmado",
+   "derivado_del_motor": false,
+   "confirmado": "2026-11-30, por el autor"
   },
   {
    "id": "G03_placard_corredizas_1800",
@@ -397,8 +399,9 @@
      "ancho_corte": 895.5
     }
    ],
-   "estado": "pendiente_confirmacion",
-   "derivado_del_motor": false
+   "estado": "confirmado",
+   "derivado_del_motor": false,
+   "confirmado": "2026-11-30, por el autor"
   },
   {
    "id": "G04_placard_batiente_1200",
@@ -500,8 +503,9 @@
      "ancho_corte": 594
     }
    ],
-   "estado": "pendiente_confirmacion",
-   "derivado_del_motor": false
+   "estado": "confirmado",
+   "derivado_del_motor": false,
+   "confirmado": "2026-11-30, por el autor"
   },
   {
    "id": "G05_vanitory_1200_gola",
@@ -647,8 +651,9 @@
      "ancho_corte": 100
     }
    ],
-   "estado": "pendiente_confirmacion",
-   "derivado_del_motor": false
+   "estado": "confirmado",
+   "derivado_del_motor": false,
+   "confirmado": "2026-11-30, por el autor"
   },
   {
    "id": "G06_bajo_1500_gola_dos_modulos",
@@ -847,8 +852,9 @@
      "ancho_corte": 100
     }
    ],
-   "estado": "pendiente_confirmacion",
-   "derivado_del_motor": false
+   "estado": "confirmado",
+   "derivado_del_motor": false,
+   "confirmado": "2026-11-30, por el autor"
   },
   {
    "id": "S01_bajo_300_una_puerta",

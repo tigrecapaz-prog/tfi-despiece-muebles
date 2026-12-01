@@ -147,7 +147,7 @@ def test_datasets_cumplen_el_minimo():
     ids = [c["id"] for c in casos]
     assert len(set(ids)) == len(ids) and all(c["esperado"] for c in casos)
     assert sum(1 for c in casos if not c["derivado_del_motor"]) >= 6
-    assert all(c["estado"] == "pendiente_confirmacion" and c["fuente"]
+    assert all(c["estado"] == "confirmado" and c["fuente"]
                for c in casos if c["id"].startswith("G"))
     convs = json.loads((base / "conversaciones.json").read_text(encoding="utf-8"))["conversaciones"]
     assert len(convs) >= 8
