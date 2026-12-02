@@ -90,7 +90,7 @@ python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt   # en Git Bash: .venv/Scripts/python.exe
 ```
 
-Verificar la instalación (301 tests, sin red ni claves):
+Verificar la instalación (305 tests, sin red ni claves):
 
 ```powershell
 .venv\Scripts\python.exe -m pytest
@@ -183,27 +183,40 @@ También se puede usar la API directamente (documentación interactiva en <http:
 
 ## 12. Evaluación
 
-Se evalúa en tres niveles: **tests automáticos** (286, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos de regresión cuyo esperado se derivó del propio motor) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
+Se evalúa en tres niveles: **tests automáticos** (305, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos de regresión cuyo esperado se derivó del propio motor) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
 
 Las cifras de despiece se informan por separado: la **cifra titular es la de los casos golden** (esperado hecho a mano). Los casos de **regresión (derivados del motor)** dan 100 % por construcción: sólo detectan cambios no buscados en el despiece, no miden exactitud.
 
-> **Corrida offline con LLM simulado** (2026-11-27, `--modo todo --llm fake`): las decisiones del agente salen de un guion de `FakeLLM`, sin red ni tokens. Valida el motor, el grafo, las tools y las métricas, **no la calidad del modelo**. La corrida con el LLM real está **pendiente** de la API key.
+### Corrida con el LLM real (2026-12-02, `--modo todo --llm real`, Gemini `gemini-3.1-flash-lite`, nivel gratuito)
+
+En las conversaciones, un **usuario simulado** (el mismo modelo, con otras instrucciones) contesta las preguntas del agente a partir de lo que pidió el usuario del caso; las decisiones de la revisión (aprobar, modificar, rechazar) salen del guion. Sus tokens no se cuentan como costo del agente.
 
 | Métrica | Resultado |
 |---|---|
 | Casos de despiece | 17 (17 calculados sin error) |
-| **Golden (6 casos): exactitud de piezas / cantos** | **100,0 % / 100,0 %** (pendientes de confirmación del autor) |
+| **Golden (6 casos, confirmados por el autor): exactitud de piezas / cantos** | **100,0 % / 100,0 %** |
 | Golden: placas usadas vs. cota por área | 15 vs. 14 (exceso 1, razón 1,07) |
 | Regresión, derivados del motor (11 casos): piezas / cantos | 100,0 % / 100,0 % (por construcción) |
 | Regresión: placas usadas vs. cota por área | 28 vs. 26 (exceso 2, razón 1,08) |
 | Errores de tools (despiece) | 0 de 34 |
 | Conversaciones | 10 |
-| Task success | 100,0 % |
-| Turnos promedio | 2,10 |
-| Latencia p50 / p95 | 16 ms / 23 ms (turno, n=12) |
-| Tokens | 0 entrada / 0 salida (corrida fake) |
-| Errores de tools (conversaciones) | 1 de 37 llamadas (2,7 %), el caso C09 lo provoca a propósito |
-| Costo estimado | n/a en corrida fake |
+| **Task success** | **80,0 %** (8 de 10) |
+| Turnos promedio | 6,30 |
+| Latencia p50 / p95 por llamada al LLM | 1.399 ms / 1.978 ms (n=99) |
+| Tokens del agente | 1.013.835 entrada / 10.315 salida en 99 llamadas |
+| Errores del LLM | 0 |
+| Errores de tools (conversaciones) | 3 de 54 llamadas (5,6 %) |
+| Costo estimado | USD 0 en el nivel gratuito de Gemini (con precios pagos: definir `PRECIO_*_USD_MTOK`) |
+
+Fallos y lo que mostraron (detalle y transcripciones en [`evals/resultados/2026-12-02_todo.json`](evals/resultados/2026-12-02_todo.json)):
+
+- **Primera corrida (8/10):** C07 falló porque "57 de fondo" llegó como 57 mm, y C08 porque el agente propuso alturas de cajón calculadas por él. Se corrigió con la validación `medida_sospechosa` y con `n_cajones` (la tool reparte el alto). En la segunda corrida, C07 y C08 pasan.
+- **Segunda corrida (8/10, la de la tabla):** en C06 (placard de 1,20 m con un solo cuerpo) y C09 (un solo módulo de 100 cm) **el agente hizo cumplir bien reglas confirmadas** (luz máxima de estante y ancho máximo de módulo de 900 mm), explicó el problema y propuso dividir. El usuario simulado insistió en mantener el diseño hasta agotar los turnos. Es una limitación del simulador (su regla de "no cambiar lo pedido" no distingue medidas totales de estructura interna), no del agente.
+- Durante las pruebas con el modelo real se corrigieron además: argumentos de tools como texto JSON (Gemini aplanaba los objetos anidados), esquema completo de la espec en la descripción de las tools, tope de tokens de salida y reintentos ante 429/503.
+
+### Corrida offline con LLM simulado (`--llm fake`)
+
+Las decisiones del agente salen de un guion de `FakeLLM`, sin red ni tokens: valida el motor, el grafo, las tools y las métricas, **no la calidad del modelo**. Resultado: 10/10 conversaciones (task success 100 %) y las mismas cifras de despiece.
 
 El detalle por caso está en [`evals/resultados/resumen.md`](evals/resultados/resumen.md). Los casos golden fueron confirmados por el autor el 30/11/2026 (ver [`docs/evaluacion/casos-golden-para-confirmar.md`](docs/evaluacion/casos-golden-para-confirmar.md)).
 
@@ -227,7 +240,7 @@ No-objetivos del diseño (trabajo futuro):
 
 Limitaciones conocidas:
 
-- La evaluación con LLM real todavía no se ejecutó; las métricas de calidad del modelo (task success real, latencia, costo) están pendientes.
+- La evaluación con LLM real se hizo con un modelo chico en el nivel gratuito (15 pedidos por minuto, 500 por día) y con un usuario simulado: el 80 % de task success es una medición sobre 10 conversaciones, no una garantía. El simulador a veces insiste contra reglas de construcción válidas (casos C06 y C09).
 - Los casos golden aún no fueron confirmados por el autor.
 - Prototipo de un solo usuario (SQLite); sin autenticación.
 - El catálogo es una selección acotada de placas, cantos y herrajes.
@@ -247,11 +260,11 @@ Limitaciones conocidas:
 | 5 | Integración externa | Servidor MCP del catálogo (streamable-http) | `mcp_catalogo/server.py`, `src/tools/catalogo_mcp.py` |
 | 6 | Interfaz accesible | Chat Streamlit + API FastAPI | `app/ui.py`, `app/api.py` |
 | 7 | Ejecución reproducible | `README.md`, `.env.example`, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, guía local verificada | este archivo, `.env.example`, `Dockerfile`, `docker-compose.yml` |
-| 8 | Evidencia de calidad | 301 tests, datasets de evaluación, métricas y trazas | `tests/`, `evals/`, `src/observabilidad/trazas.py` |
+| 8 | Evidencia de calidad | 305 tests, datasets de evaluación, métricas y trazas | `tests/`, `evals/`, `src/observabilidad/trazas.py` |
 
 ## Checklist de verificación antes de entregar
 
-- [ ] Repositorio público con tag `v1.0-tfi`. **Parcial:** el repositorio es público; el tag se crea después de la corrida de evaluación con el LLM real.
+- [x] Repositorio público con tag `v1.0-tfi`.
 - [x] `README.md` con las 13 secciones obligatorias.
 - [x] `.env.example` presente y sin credenciales reales.
 - [x] Al menos 2 tools y decisión agéntica real.
@@ -259,7 +272,7 @@ Limitaciones conocidas:
 - [x] Estado, memoria e HITL funcionando.
 - [x] Integración externa (servidor MCP).
 - [x] Interfaz ejecutable probada (API y Streamlit arrancan desde un clon limpio).
-- [ ] Tests automáticos y dataset de evaluación ejecutados con resultados documentados. **Parcial:** tests, corrida offline y confirmación de los casos golden hechos; falta documentar la corrida completa con el LLM real (el agente ya se probó con Gemini; la corrida completa quedó pendiente por la cuota diaria del nivel gratuito).
+- [x] Tests automáticos y dataset de evaluación ejecutados con resultados documentados (305 tests; corrida offline y corrida con Gemini real, 80 % de task success; casos golden confirmados).
 - [x] Diagramas de arquitectura y cronograma actualizados (`docs/arquitectura/`).
 - [ ] Formulario de entrega enviado. **Pendiente** (el autor lo envía; esta entrega no incluye video).
 - [ ] Docker ejecutado de punta a punta. **No verificado:** Docker no está instalado en la máquina de desarrollo.
@@ -271,7 +284,7 @@ app/            API FastAPI y UI Streamlit
 mcp_catalogo/   servidor MCP del catálogo
 src/            agents, tools, skills, memory, despiece, optimizador, catalogo, observabilidad
 data/           catálogo y listados de referencia
-tests/          301 tests
+tests/          305 tests
 evals/          datasets, métricas y resultados
 docs/           diseño, investigación, arquitectura (SVG + HTML editable), evaluación
 ```

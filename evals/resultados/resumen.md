@@ -1,12 +1,12 @@
-# Resumen de evaluacion (2026-11-27, modo todo, llm fake)
+# Resumen de evaluacion (2026-12-02, modo todo, llm real)
 
-> Corrida **fake/offline**: las decisiones del agente salen de un guion de FakeLLM (sin red ni tokens). Valida el motor, el grafo, las tools y las metricas, no la calidad del modelo. La corrida real (`--llm real`) esta pendiente de la API key.
+Corrida real con `gemini`.
 
 ## Despiece (motor + optimizador)
 
 - Casos: 17 (17 calculados sin error)
 
-**Casos golden (calculados a mano, pendientes de confirmacion): 6** (cifra titular)
+**Casos golden (calculados a mano, confirmados por el autor): 6** (cifra titular)
 
 - Exactitud de piezas: 100.0 %
 - Exactitud de cantos: 100.0 %
@@ -46,25 +46,25 @@
 ## Conversaciones (agente)
 
 - Conversaciones: 10
-- Task success (llega al estado esperado con la espec esperada): 100.0 %
-- Turnos promedio: 2.10
-- Latencia p50 / p95: 16 ms / 23 ms (fuente: turno (bucle del agente), n=12)
-- Tokens: 0 entrada / 0 salida en 0 llamadas al LLM
-- Errores de tools: 1 de 37 llamadas (2.7 %); errores del LLM: 0
+- Task success (llega al estado esperado con la espec esperada): 80.0 %
+- Turnos promedio: 6.30
+- Latencia p50 / p95: 1399 ms / 1978 ms (fuente: llm_called, n=99)
+- Tokens: 1013835 entrada / 10315 salida en 99 llamadas al LLM
+- Errores de tools: 3 de 54 llamadas (5.6 %); errores del LLM: 0
 
 | Conversacion | Exito | Estado final | Interacciones |
 |---|---|---|---|
-| C01_bajo_aprobar | si | finalizado | 2 |
-| C02_medidas_en_cm | si | finalizado | 2 |
-| C03_modificar | si | finalizado | 3 |
-| C04_rechazar | si | descartado | 2 |
-| C05_placard_corredizas | si | finalizado | 2 |
-| C06_placard_batiente | si | finalizado | 2 |
-| C07_vanitory_gola | si | finalizado | 2 |
-| C08_multiturno | si | finalizado | 3 |
-| C09_error_de_tool_y_correccion | si | finalizado | 2 |
+| C01_bajo_aprobar | si | finalizado | 4 |
+| C02_medidas_en_cm | si | finalizado | 4 |
+| C03_modificar | si | finalizado | 8 |
+| C04_rechazar | si | descartado | 6 |
+| C05_placard_corredizas | si | finalizado | 7 |
+| C06_placard_batiente | NO | conversando | 11 |
+| C07_vanitory_gola | si | finalizado | 5 |
+| C08_multiturno | si | finalizado | 6 |
+| C09_error_de_tool_y_correccion | NO | conversando | 11 |
 | C10_consulta_catalogo | si | conversando | 1 |
 
-Costo estimado: n/a en corrida fake (no consume tokens).
+Costo estimado: n/d. Defini PRECIO_INPUT_USD_MTOK y PRECIO_OUTPUT_USD_MTOK (USD por millon de tokens) para calcularlo.
 
-Los casos golden (G*) estan `pendiente_confirmacion`: ver `docs/evaluacion/casos-golden-para-confirmar.md`.
+Los casos golden (G*) fueron confirmados por el autor (2026-11-30): ver `docs/evaluacion/casos-golden-para-confirmar.md`.
