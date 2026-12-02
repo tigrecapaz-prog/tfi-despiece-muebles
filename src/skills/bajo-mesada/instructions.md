@@ -40,7 +40,7 @@ Fuera de alcance: esquineros ciegos o en L (avisá que no están soportados). Hu
 Cada elemento de `modulos` (`ModuloBajo`):
 - `ancho`: **opcional**; dejalo vacío salvo que el usuario lo haya dicho (la herramienta lo calcula)
 - `frente`: `"puertas"` o `"cajones"`
-- `n_puertas` (entero, sólo con puertas) y `alturas_cajones` (lista con el alto de cada frente tal como lo dijo el usuario, sólo con cajones)
+- `n_puertas` (entero, sólo con puertas) y `alturas_cajones` (lista con el alto de cada frente tal como lo dijo el usuario, sólo con cajones). Si el usuario no dio alturas, dejá `alturas_cajones` vacío y mandá `n_cajones` (entero): la tool reparte el alto en partes iguales. No propongas alturas calculadas por vos.
 - `estante`: `true`/`false`
 - `corredera`: código del catálogo (p. ej. `"TEL-GEN"`); `bisagra`: código (p. ej. `"BIS-35-SUP"`)
 

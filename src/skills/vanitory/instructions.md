@@ -33,6 +33,6 @@ Bacha, mesada y grifería no se despiezan; sólo se tiene en cuenta el espacio.
 - `material_fondo` (por defecto `"FONDO-MDF-55-BL"`), `con_fondo` (por defecto `true`)
 - `tirador`: `"tirador"` | `"gola_melamina"` | `"gola_aluminio"` | `"push"`
 
-Cada `ModuloBajo`: `ancho` (opcional: vacío salvo que el usuario lo diga), `frente` (`"puertas"` o `"cajones"`), `n_puertas`, `alturas_cajones` (alto de cada frente, tal como lo dijo el usuario), `estante` (bool), `corredera` (código, p. ej. `"TEL-GEN"`), `bisagra` (código, p. ej. `"BIS-35-SUP"`).
+Cada `ModuloBajo`: `ancho` (opcional: vacío salvo que el usuario lo diga), `frente` (`"puertas"` o `"cajones"`), `n_puertas`, `alturas_cajones` (alto de cada frente, tal como lo dijo el usuario; si no lo dijo, dejalo vacío y mandá `n_cajones`, la tool reparte el alto), `n_cajones` (entero), `estante` (bool), `corredera` (código, p. ej. `"TEL-GEN"`), `bisagra` (código, p. ej. `"BIS-35-SUP"`).
 
 Si indicás algunos anchos, la herramienta reparte el resto entre los módulos sin ancho y avisa si no cierran con `ancho_total`.

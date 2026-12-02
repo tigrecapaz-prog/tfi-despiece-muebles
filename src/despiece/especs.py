@@ -11,6 +11,8 @@ class ModuloBajo(BaseModel):
     frente: Literal["puertas", "cajones"]
     n_puertas: int = 0
     alturas_cajones: list[Medida] = []
+    # Sin alturas: con n_cajones la validación reparte el alto útil en partes iguales (el LLM no calcula).
+    n_cajones: int | None = None
     estante: bool = False
     corredera: str | None = None
     bisagra: str | None = None

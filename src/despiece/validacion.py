@@ -1,4 +1,6 @@
 """Validación de factibilidad: devuelve todos los problemas (errores y advertencias), sin lanzar."""
+import math
+
 from src.catalogo.modelos import Herraje, Placa
 from src.despiece.bajo_mesada import alto_puerta, profundidad_util_cajon
 from src.despiece.cajones import ancho_caja_exterior, elegir_largo_corredera
@@ -106,8 +108,42 @@ def _anchos(espec: EspecBajoMesada) -> list[Problema]:
                  f"sobran {-dif:g} mm. Reducí algún módulo o agrandá el ancho total.")]
 
 
+# Ningún mueble tiene ancho, alto o fondo total por debajo de esto: un valor menor casi siempre es
+# una medida en cm copiada sin unidad ("57 de fondo" → "57" = 57 mm).
+MEDIDA_MINIMA_HUECO_MM = 150
+_NOMBRES_HUECO = {"ancho_total": "el ancho", "alto_total": "el alto", "profundidad": "el fondo"}
+
+
+def _medidas_sospechosas(espec: EspecBajoMesada | EspecPlacard) -> list[Problema]:
+    ps = []
+    for campo, nombre in _NOMBRES_HUECO.items():
+        v = getattr(espec, campo)
+        if v < MEDIDA_MINIMA_HUECO_MM:
+            ps.append(_err("medida_sospechosa",
+                           f"{nombre.capitalize()} quedó en {v:g} mm, muy poco para un mueble. "
+                           f"Si quisiste decir {v:g} cm, escribí '{v:g} cm' (siempre con la unidad)."))
+    return ps
+
+
+def completar_alturas_cajones(espec: EspecBajoMesada, metodo: Metodo) -> list[Problema]:
+    """Módulos de cajones sin alturas: con n_cajones reparte el alto útil en partes iguales,
+    redondeando hacia abajo al mm (modifica el espec); sin cantidad, es un error."""
+    alto_util = espec.alto_total - metodo.zocalo_mm
+    ps = []
+    for i, m in enumerate(espec.modulos, 1):
+        if m.frente != "cajones" or m.alturas_cajones:
+            continue
+        if not m.n_cajones or m.n_cajones < 1:
+            ps.append(_err("cajones_sin_cantidad",
+                           f"El módulo {i} es de cajones pero no indica cuántos ni sus alturas."))
+            continue
+        cada = math.floor((alto_util - metodo.luz_frentes_mm * m.n_cajones) / m.n_cajones)
+        m.alturas_cajones = [float(cada)] * m.n_cajones
+    return ps
+
+
 def _validar_bajo(espec: EspecBajoMesada, metodo: Metodo, herrajes: dict[str, Herraje]) -> list[Problema]:
-    ps = completar_anchos(espec)
+    ps = _medidas_sospechosas(espec) or completar_anchos(espec) or completar_alturas_cajones(espec, metodo)
     if ps:
         return ps
     ps = _anchos(espec)
@@ -224,7 +260,7 @@ def validar(espec: EspecBajoMesada | EspecPlacard, metodo: Metodo,
     En un bajo mesada completa los anchos de módulo faltantes (modifica el espec).
     """
     if isinstance(espec, EspecPlacard):
-        return _validar_placard(espec, metodo, herrajes)
+        return _medidas_sospechosas(espec) or _validar_placard(espec, metodo, herrajes)
     return _validar_bajo(espec, metodo, herrajes)
 
 

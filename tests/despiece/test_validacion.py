@@ -127,13 +127,14 @@ def test_puerta_batiente_ancha_bajo(cat):
 
 # --------------------------------------------------------------- medidas mínimas
 def test_modulo_mas_angosto_que_sus_laterales(cat):
-    c = _codigos(_bajo([_puertas(30, n=1)]), cat)
+    c = _codigos(_bajo([_puertas(30, n=1), _puertas(570, n=1)]), cat)  # total normal: 600 mm
     assert c["medida_minima"].severidad == "error"
 
 
 def test_alto_que_no_deja_puerta(cat):
+    # Un alto total de 101 mm ya es una medida sospechosa (¿cm sin unidad?): se avisa eso primero.
     c = _codigos(_bajo([_puertas(600)], alto=101), cat)
-    assert c["medida_minima"].severidad == "error"
+    assert c["medida_sospechosa"].severidad == "error"
 
 
 def test_frente_de_cajon_demasiado_bajo(cat):
@@ -156,13 +157,14 @@ def test_frente_con_gola_descuenta_el_hueco_para_el_minimo(cat):
 
 def test_cajon_sin_ancho_para_la_caja(cat):
     mod = ModuloBajo(ancho=120, frente="cajones", alturas_cajones=[200], corredera="TEL-GEN")
-    assert _codigos(_bajo([mod]), cat)["medida_minima"].severidad == "error"
+    assert _codigos(_bajo([mod, _puertas(480, n=1)]), cat)["medida_minima"].severidad == "error"
 
 
 def test_placard_demasiado_angosto(cat):
+    # 30 mm de ancho total: se avisa como medida sospechosa (¿30 cm?) antes que los mínimos.
     c = _codigos(_placard(ancho_total=30, puertas="batientes", n_hojas=1, bisagra="BIS-35-SUP"),
                  cat, "placard")
-    assert c["medida_minima"].severidad == "error"
+    assert c["medida_sospechosa"].severidad == "error"
 
 
 def test_placard_cajon_demasiado_bajo(cat):
@@ -190,3 +192,45 @@ def test_gola_aluminio_avisa_que_no_se_modela(cat):
     assert a.mensaje == ("Con gola de aluminio verificá la altura de frentes y el cajeado con la "
                          "ficha del perfil; el despiece no los descuenta.")
     assert "gola_aluminio_sin_modelar" not in _codigos(_bajo([_puertas(800)], tirador="gola_melamina"), cat)
+
+
+# --- medidas generales imposibles y reparto de cajones (hallados en la corrida con Gemini real)
+
+def _vanitory(**kw):
+    base = dict(tipo="vanitory", ancho_total=1200, alto_total=810, profundidad=570,
+                material_cuerpo="BL", material_frentes="BL",
+                modulos=[ModuloBajo(ancho=1200, frente="cajones", alturas_cajones=[400], corredera="TEL-GEN")])
+    base.update(kw)
+    return EspecBajoMesada(**base)
+
+
+def test_medida_general_sin_unidad_se_detecta_antes_que_la_corredera(cat):
+    """'57 de fondo' copiado como "57" son 57 mm: debe pedir la unidad, no culpar a la corredera."""
+    ps = validar(_vanitory(profundidad="57"), cargar_metodo("vanitory"),
+                 {"TEL-GEN": cat.obtener_herraje("TEL-GEN")})
+    assert [p.codigo for p in ps] == ["medida_sospechosa"]
+    assert "57 cm" in ps[0].mensaje and "fondo" in ps[0].mensaje
+
+
+def test_placard_con_alto_sospechoso():
+    esp = EspecPlacard(tipo="placard", ancho_total=1800, alto_total="26", profundidad=600,
+                       puertas="batientes", n_hojas=2, material_cuerpo="BL", material_frentes="BL")
+    ps = validar(esp, cargar_metodo("placard"), {})
+    assert ps and ps[0].codigo == "medida_sospechosa" and "alto" in ps[0].mensaje
+
+
+def test_n_cajones_sin_alturas_reparte_en_partes_iguales():
+    """El LLM no calcula alturas: manda n_cajones y la tool reparte el alto útil."""
+    esp = _vanitory(tipo="bajo_mesada", ancho_total=600, alto_total=900, profundidad=600,
+                modulos=[ModuloBajo(ancho=600, frente="cajones", n_cajones=3, corredera="TEL-GEN")])
+    ps = validar(esp, cargar_metodo("bajo_mesada"), {})
+    assert not [p for p in ps if p.severidad == "error" and p.codigo != "herraje_faltante"]
+    alturas = esp.modulos[0].alturas_cajones
+    assert alturas == [264, 264, 264]                  # (900 − 100 zócalo − 3·2 luz) / 3, al mm
+    assert sum(alturas) + 2 * 3 <= 800
+
+
+def test_cajones_sin_cantidad_ni_alturas_es_error():
+    esp = _vanitory(modulos=[ModuloBajo(ancho=1200, frente="cajones", corredera="TEL-GEN")])
+    ps = validar(esp, cargar_metodo("vanitory"), {})
+    assert "cajones_sin_cantidad" in [p.codigo for p in ps]

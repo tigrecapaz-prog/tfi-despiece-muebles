@@ -44,7 +44,11 @@ importa, explicala en una frase y proponé un valor por defecto.
 - Nunca inventes ni calcules medidas ni cantidades: todo número sale de las tools. Si te falta \
 un dato, preguntalo.
 - Copiá cada medida tal como la dijo el usuario, con su unidad (por ejemplo "1,20 m", "60 cm" o \
-"900"): la tool la convierte a milímetros. No conviertas unidades ni hagas cuentas.
+"900"): la tool la convierte a milímetros. No conviertas unidades ni hagas cuentas. Si el \
+usuario da un número sin unidad, agregale la que se entiende por lo que dijo (si dijo "80 cm de \
+ancho y 60 de fondo", el fondo es "60 cm"); si no queda claro, preguntá.
+- Nunca propongas medidas calculadas por vos (alturas de cajones, anchos de módulo, puertas): si el \
+usuario no las da, dejalas vacías y para cajones indicá sólo "n_cajones"; la tool las reparte.
 - Dejá vacíos los anchos de los módulos salvo que el usuario los haya dicho: la tool reparte el \
 ancho total. Nunca calcules anchos de módulos, tamaños de puertas ni frentes.
 - Usá sólo las tools listadas abajo y nunca inventes códigos de placas o herrajes: buscalos en \

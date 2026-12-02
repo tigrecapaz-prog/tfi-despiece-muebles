@@ -353,7 +353,7 @@ def armar_resumen(res: dict) -> str:
             return f"{p['placas']} vs. {p['cota']} (exceso {p['exceso']}, razon {_fmt(p['razon'], 2)})"
         L += ["## Despiece (motor + optimizador)", "",
               f"- Casos: {d['n_casos']} ({d['casos_calculados']} calculados sin error)", "",
-              f"**Casos golden (calculados a mano, pendientes de confirmacion): {g['n_casos']}** "
+              f"**Casos golden (calculados a mano, confirmados por el autor): {g['n_casos']}** "
               "(cifra titular)", "",
               f"- Exactitud de piezas: {_pct(g['exactitud_piezas'])}",
               f"- Exactitud de cantos: {_pct(g['exactitud_cantos'])}",
