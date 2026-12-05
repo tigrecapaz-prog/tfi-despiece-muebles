@@ -14,6 +14,7 @@ from src.despiece.modelos import DisenoInvalido, ItemHerraje, Pieza, Problema
 from src.despiece.placard import generar_placard
 from src.despiece.validacion import chequear_piezas, chequear_placas, materiales_del_espec, validar
 from src.optimizador.guillotina import ResultadoCorte, optimizar
+from src.observabilidad.privacidad import codigos_validacion
 from src.tools.catalogo_mcp import CatalogoAsync
 from src.tools.colores import AMBIENTES, ESTILOS, normalizar_clave
 from src.tools.colores import sugerir_colores as _sugerir_colores
@@ -46,24 +47,29 @@ class ToolRegistry:
     async def execute(self, name: str, args: dict, allowed: list[str]) -> ResultadoTool:
         # Los permisos los define el manifiesto de la skill, nunca el LLM.
         if name not in self._tools:
-            return ResultadoTool(ok=False, error=f"La tool '{name}' no existe.")
+            return ResultadoTool(ok=False, error=f"La tool '{name}' no existe.",
+                                 error_codigos=["tool_inexistente"])
         if name not in allowed:
-            return ResultadoTool(ok=False, error=f"La tool '{name}' no está permitida para esta skill.")
+            return ResultadoTool(ok=False, error=f"La tool '{name}' no está permitida para esta skill.",
+                                 error_codigos=["tool_no_permitida"])
         tool = self._tools[name]
         try:
             validados = tool.schema.model_validate(args)
             datos = await tool.handler(validados)
             return ResultadoTool(ok=True, datos=datos)
         except ValidationError as e:
-            return ResultadoTool(ok=False, error=_mensaje_validacion(e))
+            return ResultadoTool(ok=False, error=_mensaje_validacion(e),
+                                 error_codigos=codigos_validacion(e))
         except DisenoInvalido as e:
-            return ResultadoTool(ok=False, error=_mensaje_diseno(e))
+            return ResultadoTool(ok=False, error=_mensaje_diseno(e),
+                                 error_codigos=[p.codigo for p in e.problemas] or ["diseno_invalido"])
         except (CatalogoError, ErrorDeTool) as e:
-            return ResultadoTool(ok=False, error=str(e))
+            return ResultadoTool(ok=False, error=str(e), error_codigos=[type(e).__name__])
         except Exception as e:  # noqa: BLE001 - la tool nunca lanza hacia el agente
             logger.exception("Error inesperado en la tool %s", name)
             return ResultadoTool(
-                ok=False, error=f"Error interno en la tool '{name}': {type(e).__name__}: {e}")
+                ok=False, error=f"Error interno en la tool '{name}': {type(e).__name__}: {e}",
+                error_codigos=[f"interno:{type(e).__name__}"])
 
 
 def _mensaje_validacion(e: ValidationError) -> str:

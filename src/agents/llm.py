@@ -11,6 +11,7 @@ from typing import Any, Callable, Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from src.observabilidad.privacidad import describir_error
 from src.observabilidad.trazas import Trazador
 
 T = TypeVar("T", bound=BaseModel)
@@ -101,14 +102,14 @@ class _LLMReal:
                     self._trazar("llm_rate_limited", inicio, espera_s=espera, intento=intento)
                     await self._dormir(espera)
                     continue
-                self._trazar("llm_error", inicio, error=f"{type(e).__name__}: {e}")
+                self._trazar("llm_error", inicio, **describir_error(e))
                 raise
         # Los tokens se registran aunque el JSON no valide: el reintento también cuesta.
         try:
             respuesta = schema.model_validate_json(texto)
         except _ERRORES_REINTENTABLES as e:
             self._trazar("llm_called", inicio, input_tokens=tin, output_tokens=tout, valido=False,
-                         error=f"{type(e).__name__}: {e}")
+                         **describir_error(e))
             raise
         self._trazar("llm_called", inicio, input_tokens=tin, output_tokens=tout, valido=True)
         return respuesta

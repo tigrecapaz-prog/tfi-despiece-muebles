@@ -9,6 +9,8 @@ class ResultadoTool(BaseModel):
     ok: bool
     datos: dict | list | None = None
     error: str | None = None
+    # Códigos sin contenido (campo:tipo, código de problema...) para la telemetría.
+    error_codigos: list[str] = []
 
 
 class ErrorDeTool(Exception):

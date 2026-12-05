@@ -18,6 +18,7 @@ from src.agents.acciones import AccionAgente
 from src.agents.estado import DisenoState
 from src.agents.llm import LLM, decidir_con_reintento
 from src.agents.skills import SKILLS, load_skill
+from src.observabilidad.privacidad import describir_error
 from src.observabilidad.trazas import Trazador
 from src.tools.contratos import ResultadoTool
 from src.tools.registro import ToolRegistry
@@ -169,7 +170,7 @@ def construir_grafo(llm: LLM, registro: ToolRegistry, checkpointer,
         inicio = time.perf_counter()
         res = await registro.execute(nombre, args, allowed)
         trazar("tool", tool=nombre, ok=res.ok, ms=round((time.perf_counter() - inicio) * 1000),
-               **({} if res.ok else {"error": res.error}))
+               **({} if res.ok else {"error_codigos": res.error_codigos}))
         return res
 
     async def agente(state: DisenoState) -> dict:
@@ -200,8 +201,9 @@ def construir_grafo(llm: LLM, registro: ToolRegistry, checkpointer,
             try:
                 accion = await decidir_con_reintento(llm, "\n\n".join(partes), payload, AccionAgente)
             except Exception as e:  # noqa: BLE001 - un fallo del LLM nunca rompe la conversación
-                logger.warning("El LLM falló en el paso %d: %s: %s", pasos, type(e).__name__, e)
-                trazar("llm_fallo", error=f"{type(e).__name__}: {e}")
+                # Sólo metadatos: el texto de la excepción puede traer contenido o claves.
+                logger.warning("El LLM falló en el paso %d: %s", pasos, describir_error(e))
+                trazar("llm_fallo", **describir_error(e))
                 nuevos.append({"rol": "asistente", "contenido": MSG_NO_PUDE})
                 break
 

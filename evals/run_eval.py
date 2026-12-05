@@ -129,7 +129,7 @@ async def _llamar(registro, trazador: Trazador, nombre: str, args: dict, allowed
     inicio = time.perf_counter()
     res = await registro.execute(nombre, args, allowed)
     trazador.registrar("tool", tool=nombre, ok=res.ok, ms=round((time.perf_counter() - inicio) * 1000),
-                       **({} if res.ok else {"error": res.error}))
+                       **({} if res.ok else {"error_codigos": res.error_codigos}))
     return res
 
 

@@ -9,6 +9,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Iterator
 
+from src.observabilidad.privacidad import redactar_secretos
+
 _run_id: ContextVar[str | None] = ContextVar("run_id", default=None)
 
 
@@ -44,7 +46,7 @@ class Trazador:
         linea = {"ts": ahora.isoformat(), "run_id": _run_id.get(), "evento": evento, **datos}
         self.directorio.mkdir(parents=True, exist_ok=True)
         with self._archivo(ahora.date()).open("a", encoding="utf-8") as f:
-            f.write(json.dumps(linea, ensure_ascii=False, default=str) + "\n")
+            f.write(redactar_secretos(json.dumps(linea, ensure_ascii=False, default=str)) + "\n")
 
     def leer(self, fecha: date) -> list[dict]:
         archivo = self._archivo(fecha)
