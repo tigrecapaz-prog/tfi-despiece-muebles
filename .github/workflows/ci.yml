@@ -1,0 +1,51 @@
+# CI: tests + evaluación offline con quality gate. No usa claves ni red hacia LLMs:
+# el agente corre con FakeLLM y el catálogo local. Si los tests fallan, el gate ni se ejecuta.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests-y-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]   # 3.12 = imagen Docker; 3.14 = entorno de desarrollo
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Tests (pytest)
+        env:
+          TRACES_DIR: ${{ runner.temp }}/trazas
+        run: python -m pytest -q
+
+      - name: Evaluación offline + quality gate
+        env:
+          TRACES_DIR: ${{ runner.temp }}/trazas
+        run: python -m evals.run_eval --modo todo --llm fake --gate --salida "${{ runner.temp }}/eval"
+
+      - name: Publicar resultados de la evaluación
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-python-${{ matrix.python }}
+          path: ${{ runner.temp }}/eval
+          if-no-files-found: ignore
