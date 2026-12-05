@@ -30,7 +30,7 @@ ESPEC = dict(tipo="bajo_mesada", ancho_total=800, alto_total=900, profundidad=60
 CAMPOS_PERMITIDOS = {
     "ts", "run_id", "evento",                                   # sobre
     "tool", "ok", "ms", "error_codigos",                        # tool
-    "pasos", "estado", "decision",                              # turno y revisión (enums)
+    "pasos", "estado", "decision", "agoto_pasos",                              # turno y revisión (enums)
     "proveedor", "modelo", "latency_ms", "input_tokens", "output_tokens", "valido",  # llm
     "error_tipo", "status", "espera_s", "intento",              # errores del llm
 }

@@ -183,6 +183,7 @@ def construir_grafo(llm: LLM, registro: ToolRegistry, checkpointer,
         nuevos: list[dict] = []
         estado = "conversando"
         pasos = 0  # se reinicia en cada turno del agente
+        agoto_pasos = False
 
         while pasos < MAX_PASOS:
             allowed = tools_permitidas(tipo)
@@ -244,9 +245,10 @@ def construir_grafo(llm: LLM, registro: ToolRegistry, checkpointer,
                 if accion.tool == "calcular_despiece" and res.ok:
                     despiece, despiece_cambio = res.datos, True
         else:
+            agoto_pasos = True  # métrica de trayectoria: el agente dio vueltas sin resolver
             nuevos.append({"rol": "asistente", "contenido": MSG_NO_PUDE})
 
-        trazar("turno", pasos=pasos, estado=estado,
+        trazar("turno", pasos=pasos, estado=estado, agoto_pasos=agoto_pasos,
                ms=round((time.perf_counter() - inicio) * 1000))
         salida: dict = {"mensajes": nuevos, "tipo": tipo, "espec": espec, "despiece": despiece,
                         "estado": estado, "pasos": pasos}

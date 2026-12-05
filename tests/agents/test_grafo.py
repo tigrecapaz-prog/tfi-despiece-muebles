@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -139,13 +140,26 @@ async def test_proponer_revision_sin_despiece_es_error(reg):
     assert any(m["rol"] == "tool" and m["ok"] is False for m in r["mensajes"])
 
 
-async def test_supera_max_pasos(reg):
+async def test_supera_max_pasos(reg, tmp_path):
     llm = FakeLLM([tool("buscar_catalogo", tipo="placas") for _ in range(MAX_PASOS + 1)])
-    g = construir_grafo(llm, reg, InMemorySaver())
+    t = Trazador(tmp_path)
+    g = construir_grafo(llm, reg, InMemorySaver(), t)
     r = await g.ainvoke(entrada("mostrame placas"), cfg())
     assert MAX_PASOS == 8 and len(llm.llamadas) == MAX_PASOS
     assert r["mensajes"][-1] == {"rol": "asistente", "contenido": NO_PUDE}
     assert r["estado"] == "conversando"
+    turnos = [e for f in tmp_path.glob("*.jsonl") for e in map(json.loads, f.read_text(
+        encoding="utf-8").splitlines()) if e["evento"] == "turno"]
+    assert [e["agoto_pasos"] for e in turnos] == [True]
+
+
+async def test_turno_normal_no_agota_pasos(reg, tmp_path):
+    t = Trazador(tmp_path)
+    g = construir_grafo(FakeLLM([preguntar("¿qué mueble?")]), reg, InMemorySaver(), t)
+    await g.ainvoke(entrada("hola"), cfg())
+    turno = next(e for f in tmp_path.glob("*.jsonl") for e in map(json.loads, f.read_text(
+        encoding="utf-8").splitlines()) if e["evento"] == "turno")
+    assert turno["agoto_pasos"] is False
 
 
 async def test_llm_error_no_rompe(reg):

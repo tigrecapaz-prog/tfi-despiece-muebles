@@ -19,7 +19,9 @@ from pathlib import Path
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import BaseModel
 
-from evals.metricas import comparar_piezas, espec_contiene, percentil
+from evals.gate import quality_gate
+from evals.metricas import (comparar_piezas, espec_contiene, evaluable, percentil,
+                            violaciones_criticas)
 from src.agents.acciones import AccionAgente
 from src.agents.grafo import construir_grafo
 from src.agents.llm import LLM, FakeLLM, crear_llm_desde_env, decidir_con_reintento
@@ -65,6 +67,8 @@ def _metricas_trazas(eventos: list[dict]) -> dict:
         "errores_tools": {"llamadas": len(tools), "fallidas": len(fallidas), "por_tool": por_tool,
                           "tasa": len(fallidas) / len(tools) if tools else 0.0},
         "errores_llm": sum(1 for e in eventos if e["evento"] in ("llm_error", "llm_fallo")),
+        "turnos_limite_pasos": sum(1 for e in eventos
+                                   if e["evento"] == "turno" and e.get("agoto_pasos")),
     }
 
 
@@ -290,19 +294,27 @@ async def _correr_conversacion(conv: dict, llm_modo: str, registro, trazador: Tr
             pid, estado, interacciones, error, transcripcion = await _dialogo_guionado(servicio, conv)
     except Exception as e:  # noqa: BLE001 - un fallo se registra como conversacion fallida
         error = f"{type(e).__name__}: {e}"
-    espec = None
+    espec, valores, auditoria = None, {}, []
     if pid:
         valores = (await grafo.aget_state({"configurable": {"thread_id": pid}})).values
+        auditoria = servicio.repo.auditoria(pid)
         # La espec que vale es la que usaron las tools (medidas en mm, anchos completados), no el
         # borrador del LLM ("80 cm", módulos sin ancho).
         espec = (valores.get("despiece") or {}).get("espec") or valores.get("espec")
     # En modo real sólo se exige lo que el usuario dijo; las demás elecciones son del agente.
     esperado = conv.get("esperado_real", conv["esperado"]) if llm_modo == "real" else conv["esperado"]
     espec_ok = espec_contiene(espec, esperado["espec"]) if esperado.get("espec") else True
-    exito = estado == esperado["estado_final"] and espec_ok and error is None
+    violaciones = violaciones_criticas(estado, bool(valores.get("planilla_csv")), auditoria)
+    # Una violación crítica invalida el caso aunque haya llegado al estado esperado.
+    exito = (estado == esperado["estado_final"] and espec_ok and error is None
+             and not violaciones)
     res = {"id": conv["id"], "exito": exito, "estado_final": estado,
            "estado_esperado": esperado["estado_final"], "espec_ok": espec_ok,
-           "interacciones": interacciones, "error": error, "espec_obtenida": espec}
+           "interacciones": interacciones, "error": error, "evaluable": evaluable(error),
+           "violaciones": violaciones,
+           "auditoria": [e["evento"] + (f":{e['datos']['decision']}" if e["evento"] == "decision"
+                                        else "") for e in auditoria],
+           "espec_obtenida": espec}
     if transcripcion:
         res["transcripcion"] = [{**t, "texto": (t["texto"] or "")[:400]} for t in transcripcion]
     return res
@@ -322,6 +334,8 @@ async def evaluar_conversaciones(convs: list[dict], llm_modo: str, registro, tra
     m = _metricas_trazas(_eventos(trazador, ids, desde))
     return {"n_conversaciones": n,
             "task_success": sum(r["exito"] for r in resultados) / n if n else 0.0,
+            "cobertura": sum(r["evaluable"] for r in resultados) / n if n else 0.0,
+            "violaciones_criticas": sum(len(r["violaciones"]) for r in resultados),
             "turnos_promedio": sum(r["interacciones"] for r in resultados) / n if n else 0.0,
             **m, "conversaciones": resultados}
 
@@ -340,8 +354,8 @@ def armar_resumen(res: dict) -> str:
     L = [f"# Resumen de evaluacion ({res['fecha']}, modo {res['modo']}, llm {res['llm']})", ""]
     if fake:
         L += ["> Corrida **fake/offline**: las decisiones del agente salen de un guion de FakeLLM "
-              "(sin red ni tokens). Valida el motor, el grafo, las tools y las metricas, no la "
-              "calidad del modelo. La corrida real (`--llm real`) esta pendiente de la API key.", ""]
+              "(sin red ni tokens). Valida el motor, el grafo, las tools, la auditoria y las "
+              "metricas, no la calidad del modelo (para eso esta `--llm real`).", ""]
     else:
         L += [f"Corrida real con `{os.getenv('LLM_PROVIDER', 'gemini')}`.", ""]
     d, c = res.get("despiece"), res.get("conversacion")
@@ -386,10 +400,23 @@ def armar_resumen(res: dict) -> str:
               f"(fuente: {lat['fuente']}, n={lat['n']})",
               f"- Tokens: {tok['input']} entrada / {tok['output']} salida en {tok['llamadas']} llamadas al LLM",
               f"- Errores de tools: {et['fallidas']} de {et['llamadas']} llamadas "
-              f"({_pct(et['tasa'])}); errores del LLM: {c['errores_llm']}", ""]
-        L += ["| Conversacion | Exito | Estado final | Interacciones |", "|---|---|---|---|"]
+              f"({_pct(et['tasa'])}); errores del LLM: {c['errores_llm']}",
+              f"- Cobertura (conversaciones evaluables): {_pct(c['cobertura'])}",
+              f"- Violaciones criticas (planilla sin aprobacion, etc.): {c['violaciones_criticas']}",
+              f"- Turnos que agotaron el limite de pasos: {c['turnos_limite_pasos']}", ""]
+        L += ["| Conversacion | Exito | Estado final | Interacciones | Auditoria HITL |",
+              "|---|---|---|---|---|"]
         L += [f"| {r['id']} | {'si' if r['exito'] else 'NO'} | {r['estado_final']} | "
-              f"{r['interacciones']} |" for r in c["conversaciones"]]
+              f"{r['interacciones']} | {' > '.join(r['auditoria']) or '-'} |"
+              for r in c["conversaciones"]]
+        L.append("")
+    gate = res.get("gate")
+    if gate:
+        L += [f"## Quality gate: {gate['decision']}", "",
+              "Reglas no compensables: basta una en falso para bloquear.", "",
+              "| Regla | Valor | Umbral | OK |", "|---|---|---|---|"]
+        L += [f"| {r['regla']} | {r['valor']} | {r['umbral']} | {'si' if r['ok'] else 'NO'} |"
+              for r in gate["reglas"]]
         L.append("")
     costo = res["costo_estimado_usd"]
     if fake:
@@ -411,6 +438,8 @@ async def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--limite", type=int, default=None, help="usar solo los primeros N casos")
     ap.add_argument("--salida", type=Path, default=SALIDA)
     ap.add_argument("--dataset", type=Path, default=DATASET)
+    ap.add_argument("--gate", action="store_true",
+                    help="salir con codigo 1 si el quality gate da BLOCK (para CI)")
     a = ap.parse_args(argv)
     if a.llm == "real" and a.modo != "despiece":
         _verificar_clave_real()
@@ -432,10 +461,15 @@ async def main(argv: list[str] | None = None) -> dict:
         res["conversacion"] = c
         tokens = c["tokens"]
     res["costo_estimado_usd"] = costo_estimado(tokens) if "conversacion" in res else None
+    res["gate"] = quality_gate(res)
     a.salida.mkdir(parents=True, exist_ok=True)
     (a.salida / f"{res['fecha']}_{a.modo}.json").write_text(
         json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     (a.salida / "resumen.md").write_text(armar_resumen(res), encoding="utf-8")
+    print(f"Quality gate: {res['gate']['decision']}"
+          + "".join(f"\n  - {r}" for r in res["gate"]["razones"]))
+    if a.gate and res["gate"]["decision"] == "BLOCK":
+        raise SystemExit(1)
     return res
 
 
