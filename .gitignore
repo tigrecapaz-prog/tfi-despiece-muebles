@@ -27,3 +27,6 @@ data/catalogo/*.pdf
 .idea/
 .DS_Store
 Thumbs.db
+
+# Claude Code: preferencias personales (las del proyecto van en .claude/settings.json)
+.claude/settings.local.json

@@ -342,15 +342,35 @@ Limitaciones conocidas:
 - [x] Interfaz ejecutable probada (API y Streamlit arrancan desde un clon limpio).
 - [x] Tests automáticos y dataset de evaluación ejecutados con resultados documentados (349 tests; corrida offline y corrida con Gemini real, 80 % de task success; casos golden confirmados).
 - [x] CI en GitHub Actions en verde (tests + evaluación offline con quality gate).
+- [x] `main` protegida (sólo por PR con CI verde) y tags `v*` inmutables.
 - [x] Auditoría de decisiones HITL y test de privacidad de la telemetría.
 - [x] Diagramas de arquitectura y cronograma actualizados (`docs/arquitectura/`).
 - [ ] Formulario de entrega enviado. **Pendiente** (el autor lo envía; esta entrega no incluye video).
 - [ ] Docker ejecutado de punta a punta. **No verificado:** Docker no está instalado en la máquina de desarrollo.
 
+## Gobierno del repositorio
+
+- **`main` protegida por un ruleset de GitHub:** sólo se llega por pull request, con los checks `tests-y-gate (3.12)` y `tests-y-gate (3.14)` en verde y la rama al día, merge *squash* e historial lineal, sin force push ni borrado, **sin excepciones** (tampoco para el administrador, porque el asistente de IA usa las mismas credenciales). Con un solo autor no se exigen aprobaciones (GitHub no permite aprobar el propio PR): la revisión humana es que el autor mergea después de ver el diff y el CI.
+- **Tags `v*` inmutables:** no se pueden borrar ni mover; una versión nueva es un tag nuevo.
+- **Seguridad:** secret scanning con push protection, alertas y actualizaciones de Dependabot (`.github/dependabot.yml`), reporte privado de vulnerabilidades ([`SECURITY.md`](SECURITY.md)). Las acciones del CI están fijadas por SHA y el `GITHUB_TOKEN` es de sólo lectura.
+- **Asistente de IA:** [`CLAUDE.md`](CLAUDE.md) define su flujo (rama `claude/<tema>` → PR → CI → merge sólo con el OK del autor) y `.claude/settings.json` le bloquea pushear a `main`, forzar, mergear con `--admin` y tocar rulesets.
+
+Flujo diario:
+
+```bash
+git switch main && git pull --ff-only
+git switch -c feat/tema
+# ... commits ...
+git push -u origin HEAD
+gh pr create --base main --fill
+gh pr checks --watch
+gh pr merge --squash --delete-branch
+```
+
 ## Estructura del repositorio
 
 ```text
-.github/        CI (tests + evaluación offline con quality gate)
+.github/        CI (tests + evaluación offline con quality gate) y Dependabot
 app/            API FastAPI y UI Streamlit
 mcp_catalogo/   servidor MCP del catálogo
 src/            agents, tools, skills, memory, despiece, optimizador, catalogo, observabilidad
