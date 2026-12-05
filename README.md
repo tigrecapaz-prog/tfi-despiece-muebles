@@ -345,7 +345,7 @@ Limitaciones conocidas:
 - [x] `main` protegida (sólo por PR con CI verde) y tags `v*` inmutables.
 - [x] Auditoría de decisiones HITL y test de privacidad de la telemetría.
 - [x] Diagramas de arquitectura y cronograma actualizados (`docs/arquitectura/`).
-- [ ] Formulario de entrega enviado. **Pendiente** (el autor lo envía; esta entrega no incluye video).
+- [x] Formulario de entrega enviado (esta entrega no incluye video).
 - [ ] Docker ejecutado de punta a punta. **No verificado:** Docker no está instalado en la máquina de desarrollo.
 
 ## Gobierno del repositorio

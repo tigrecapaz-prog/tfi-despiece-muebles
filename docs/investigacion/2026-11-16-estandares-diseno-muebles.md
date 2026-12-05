@@ -156,6 +156,6 @@ Para no quedarnos cortos, cada skill debe poder preguntar (o usar un valor por d
 - **Herrajes:** Häfele Argentina (catálogo con stock AR), Grupo Euro, **Ducasse Industrial** (fabricante argentino), Blum (distribuidor oficial Bisagra OH S.A.), Hettich (vía REHAU).
 
 ## 7. Pendientes
-1. Valores exactos de la gola de melamina en L (ancho de las dos tiras) — confirmar con el usuario al construir la skill.
+1. ~~Valores exactos de la gola de melamina en L (ancho de las dos tiras)~~ — **resuelto**: hueco vertical de 62 mm y tira horizontal de 50 mm, confirmados por el autor (casos golden el 30/11 y tira de 50 mm el 05/12/2026).
 2. Extraer de Häfele: guías ocultas (8.38), bolillas (8.43), Slido (9.x), bisagras (sección de bisagras) → datos del catálogo MCP.
 3. Grupo Euro: OCR opcional.
