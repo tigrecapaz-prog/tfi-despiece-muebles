@@ -255,10 +255,12 @@ La corrida real del 02/12 es anterior a la auditoría, así que no mide violacio
 ### Observabilidad con Langfuse (opcional)
 
 1. Crear una cuenta en [Langfuse Cloud](https://cloud.langfuse.com) (tiene plan gratuito) y un proyecto; en *Settings → API Keys*, generar un par de claves.
-2. Cargar en `.env` `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` y, si el proyecto está en la región US, `LANGFUSE_BASE_URL=https://us.cloud.langfuse.com`.
+2. Cargar en `.env` `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` y, si el proyecto está en la región US, `LANGFUSE_BASE_URL=https://us.cloud.langfuse.com`. Un 401 *"Invalid credentials. Confirm that you've configured the correct host"* con claves bien copiadas indica una región equivocada.
 3. Usar la app o correr la evaluación como siempre.
 
 En Langfuse cada petición es una traza (`chat` o `decision`) dentro de la **sesión** del proyecto, con una observación `agent` (el turno, con el estado final), una `tool` por herramienta (ok, ms, códigos de error) y una `generation` por llamada al LLM (modelo y tokens). La decisión humana queda como score `decision_humana`, y la evaluación agrega `task_success` y `violaciones_criticas` por conversación. **No se envía contenido:** ni los mensajes, ni las respuestas del LLM, ni los argumentos de las tools (lo verifica un test contra el SDK real con un exportador en memoria). Sin claves, o con `LANGFUSE_ENABLED=false`, no se importa el SDK y nada sale de la máquina; los tests lo fuerzan siempre.
+
+Verificado contra Langfuse Cloud el 05/12/2026: una conversación con Gemini real (bajo mesada aprobado) dejó en la sesión del proyecto 2 trazas `agent` (`chat` y `decision`, con estado y decisión), 6 `tool` (con ok y ms) y 5 `generation` (`gemini-3.1-flash-lite`, con tokens y latencia), más los scores `decision_humana`, `task_success` y `violaciones_criticas` de una evaluación offline. Consultado por la API pública con los campos `io` incluidos: ninguna observación tiene input ni output, y el texto del usuario no aparece en lo enviado.
 
 El detalle por caso está en [`evals/resultados/resumen.md`](evals/resultados/resumen.md). Los casos golden fueron confirmados por el autor el 30/11/2026 (ver [`docs/evaluacion/casos-golden-para-confirmar.md`](docs/evaluacion/casos-golden-para-confirmar.md)).
 
@@ -285,7 +287,6 @@ Limitaciones conocidas:
 
 - La evaluación con LLM real se hizo con un modelo chico en el nivel gratuito (15 pedidos por minuto, 500 por día) y con un usuario simulado: el 80 % de task success es una medición sobre 10 conversaciones, no una garantía. El simulador a veces insiste contra reglas de construcción válidas (casos C06 y C09).
 - El quality gate y las violaciones críticas se agregaron después de la corrida real del 02/12: falta una corrida real con el gate (consume cuota del nivel gratuito).
-- Langfuse se probó con un exportador en memoria y el SDK real, no contra una cuenta de Langfuse Cloud (requiere que el autor cree las claves).
 - Prototipo de un solo usuario (SQLite); sin autenticación.
 - El catálogo es una selección acotada de placas, cantos y herrajes.
 - El agente depende de la disponibilidad de la API del LLM; el motor y los tests funcionan sin ella.
