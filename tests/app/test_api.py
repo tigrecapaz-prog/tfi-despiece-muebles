@@ -276,3 +276,51 @@ def test_proponer_revision_sin_mensaje_responde_igual(tmp_path):
         app.dependency_overrides.clear()
     assert d["estado"] == "esperando_aprobacion"
     assert d["respuesta"] == "Revisá el despiece y aprobalo, modificalo o rechazalo."
+
+
+def _auditoria(client, pid):
+    r = client.get(f"/api/proyectos/{pid}/auditoria")
+    assert r.status_code == 200
+    return r.json()
+
+
+def test_auditoria_de_un_despiece_aprobado(client):
+    pid, _ = hasta_aprobacion(client)
+    client.post(f"/api/proyectos/{pid}/aprobacion",
+                json={"decision": "aprobar", "comentario": "ok"})
+    eventos = _auditoria(client, pid)
+    assert [e["evento"] for e in eventos] == ["revision_solicitada", "decision",
+                                             "planilla_generada"]
+    revision, decision, planilla = (e["datos"] for e in eventos)
+    assert decision["decision"] == "aprobar" and decision["comentario"] == "ok"
+    # La planilla sale exactamente del despiece que se mostró y se aprobó.
+    huella = revision["despiece_sha256"]
+    assert len(huella) == 64
+    assert decision["despiece_sha256"] == huella == planilla["despiece_sha256"]
+    import hashlib
+    csv = client.get(f"/api/proyectos/{pid}/planilla.csv").content[3:]  # sin BOM
+    assert planilla["planilla_sha256"] == hashlib.sha256(csv).hexdigest()
+
+
+def test_despiece_rechazado_nunca_genera_planilla(client):
+    pid, _ = hasta_aprobacion(client)
+    client.post(f"/api/proyectos/{pid}/aprobacion", json={"decision": "rechazar"})
+    assert client.get(f"/api/proyectos/{pid}/planilla.csv").status_code == 404
+    assert client.get(f"/api/proyectos/{pid}/herrajes.csv").status_code == 404
+    assert client.get(f"/api/proyectos/{pid}/planos").status_code == 404
+    eventos = _auditoria(client, pid)
+    assert [e["evento"] for e in eventos] == ["revision_solicitada", "decision"]
+    assert eventos[1]["datos"]["decision"] == "rechazar"
+
+
+def test_modificar_queda_auditado_sin_planilla(client):
+    pid, _ = hasta_aprobacion(client)
+    client.post(f"/api/proyectos/{pid}/aprobacion",
+                json={"decision": "modificar", "comentario": "más alto"})
+    eventos = _auditoria(client, pid)
+    assert [e["evento"] for e in eventos] == ["revision_solicitada", "decision"]
+    assert eventos[1]["datos"]["comentario"] == "más alto"
+
+
+def test_auditoria_inexistente_404(client):
+    assert client.get("/api/proyectos/nope/auditoria").status_code == 404

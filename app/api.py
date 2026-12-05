@@ -130,6 +130,12 @@ async def obtener(proyecto_id: str, servicio: ServicioDiseno = Servicio):
     return await _correr(servicio.estado(proyecto_id))
 
 
+@app.get("/api/proyectos/{proyecto_id}/auditoria")
+async def auditoria(proyecto_id: str, servicio: ServicioDiseno = Servicio):
+    """Registro de las decisiones humanas del proyecto, en orden (sólo lectura)."""
+    return await _correr(servicio.auditoria(proyecto_id))
+
+
 def _csv(contenido: str, nombre: str) -> Response:
     return Response(
         content=b"\xef\xbb\xbf" + contenido.encode("utf-8"),  # BOM: Excel lo abre como UTF-8

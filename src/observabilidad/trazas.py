@@ -19,6 +19,10 @@ def nuevo_run_id() -> str:
     return rid
 
 
+def run_id_actual() -> str | None:
+    return _run_id.get()
+
+
 @contextmanager
 def usar_run_id(run_id: str) -> Iterator[str]:
     token = _run_id.set(run_id)

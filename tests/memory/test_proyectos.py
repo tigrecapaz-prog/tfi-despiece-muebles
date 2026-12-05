@@ -45,3 +45,35 @@ def test_actualizar_sin_resumen_conserva_el_anterior(tmp_path):
     assert p["estado"] == "conversando" and p["resumen"] == {"piezas": [1]}
     repo.actualizar(pid, "esperando_aprobacion", {"piezas": [2]})
     assert repo.obtener(pid)["resumen"] == {"piezas": [2]}
+
+
+def test_auditoria_registra_en_orden_con_run_id(tmp_path):
+    from src.observabilidad.trazas import usar_run_id
+    repo = ProyectosRepo(tmp_path / "p.sqlite")
+    pid = repo.crear("vanitory")
+    otro = repo.crear("otro")
+    with usar_run_id("r1"):
+        repo.registrar_auditoria(pid, "revision_solicitada", despiece_sha256="abc")
+    repo.registrar_auditoria(pid, "decision", decision="aprobar", comentario="",
+                             despiece_sha256="abc")
+    repo.registrar_auditoria(otro, "decision", decision="rechazar")
+    eventos = repo.auditoria(pid)
+    assert [e["evento"] for e in eventos] == ["revision_solicitada", "decision"]
+    assert eventos[0]["run_id"] == "r1" and eventos[1]["run_id"] is None
+    assert eventos[1]["datos"] == {"decision": "aprobar", "comentario": "",
+                                   "despiece_sha256": "abc"}
+    assert eventos[0]["ts"] <= eventos[1]["ts"]
+    assert repo.auditoria("nada") == []
+
+
+def test_auditoria_es_solo_insercion(tmp_path):
+    import sqlite3
+    repo = ProyectosRepo(tmp_path / "p.sqlite")
+    pid = repo.crear("x")
+    repo.registrar_auditoria(pid, "decision", decision="aprobar")
+    with sqlite3.connect(repo.ruta_db) as con:
+        with pytest.raises(sqlite3.DatabaseError, match="append-only"):
+            con.execute("UPDATE auditoria SET evento = 'otro'")
+        with pytest.raises(sqlite3.DatabaseError, match="append-only"):
+            con.execute("DELETE FROM auditoria")
+    assert len(repo.auditoria(pid)) == 1

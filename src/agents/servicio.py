@@ -1,6 +1,9 @@
 """Servicio de diseño: orquesta el grafo y el índice de proyectos para la API."""
 from __future__ import annotations
 
+import hashlib
+import json
+
 from langgraph.types import Command
 from pydantic import BaseModel
 
@@ -20,6 +23,13 @@ MSG_SIN_RESPUESTA = {"conversando": "¿Me contás un poco más?",
                      "esperando_aprobacion": "Revisá el despiece y aprobalo, modificalo o rechazalo.",
                      **MSG_FINAL}
 MSG_TRAS_MODIFICAR = "Dale, contame qué querés cambiar."
+
+
+def huella(despiece: dict | None) -> str:
+    """sha256 del despiece en JSON canónico: identifica qué se mostró, aprobó y exportó."""
+    texto = json.dumps(despiece or {}, ensure_ascii=False, sort_keys=True,
+                       separators=(",", ":"), default=str)
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
 class RespuestaChat(BaseModel):
@@ -68,6 +78,13 @@ class ServicioDiseno:
         if resumen is not None:
             nombre = "esperando_aprobacion"
         self.repo.actualizar(proyecto_id, nombre, resumen)
+        if resumen is not None:
+            self.repo.registrar_auditoria(proyecto_id, "revision_solicitada",
+                                          despiece_sha256=huella(estado.get("despiece")))
+        if nombre == "finalizado" and estado.get("planilla_csv"):
+            self.repo.registrar_auditoria(
+                proyecto_id, "planilla_generada", despiece_sha256=huella(estado.get("despiece")),
+                planilla_sha256=hashlib.sha256(estado["planilla_csv"].encode("utf-8")).hexdigest())
         if asistente:
             respuesta = asistente[-1]
         elif nombre == "conversando" and si_conversando:
@@ -96,6 +113,11 @@ class ServicioDiseno:
         if self._existente(proyecto_id)["estado"] != "esperando_aprobacion":
             raise ConflictoEstado(MSG_NO_ESPERA)
         previos = await self._n_asistente(proyecto_id)
+        # La decisión humana se audita antes de reanudar: queda aunque el grafo falle después.
+        valores = (await self.grafo.aget_state(self._cfg(proyecto_id))).values
+        self.repo.registrar_auditoria(proyecto_id, "decision", decision=decision,
+                                      comentario=comentario,
+                                      despiece_sha256=huella(valores.get("despiece")))
         resultado = await self.grafo.ainvoke(
             Command(resume={"decision": decision, "comentario": comentario}),
             self._cfg(proyecto_id))
@@ -113,6 +135,10 @@ class ServicioDiseno:
         despiece = valores.get("despiece")
         resumen = resumen_revision(despiece) if despiece else proyecto["resumen"]
         return {**proyecto, "resumen": resumen, "mensajes": mensajes}
+
+    async def auditoria(self, proyecto_id: str) -> list[dict]:
+        self._existente(proyecto_id)
+        return self.repo.auditoria(proyecto_id)
 
     async def planilla(self, proyecto_id: str) -> str | None:
         self._existente(proyecto_id)
