@@ -1,0 +1,1248 @@
+{
+ "modo": "todo",
+ "llm": "real",
+ "fecha": "2026-12-05",
+ "despiece": {
+  "n_casos": 17,
+  "exactitud_piezas": 1.0,
+  "exactitud_cantos": 1.0,
+  "golden": {
+   "n_casos": 6,
+   "casos_calculados": 6,
+   "exactitud_piezas": 1.0,
+   "exactitud_cantos": 1.0,
+   "placas_vs_cota": {
+    "placas": 15,
+    "cota": 14,
+    "exceso": 1,
+    "razon": 1.0714285714285714
+   }
+  },
+  "regresion": {
+   "n_casos": 11,
+   "casos_calculados": 11,
+   "exactitud_piezas": 1.0,
+   "exactitud_cantos": 1.0,
+   "placas_vs_cota": {
+    "placas": 28,
+    "cota": 26,
+    "exceso": 2,
+    "razon": 1.0769230769230769
+   }
+  },
+  "placas_vs_cota": {
+   "placas": 43,
+   "cota": 40,
+   "exceso": 3,
+   "razon": 1.075
+  },
+  "casos_calculados": 17,
+  "sobrantes_total": 0,
+  "casos_con_sobrantes": [],
+  "casos": [
+   {
+    "id": "G01_cocina_bajo_800_puertas",
+    "derivado_del_motor": false,
+    "estado": "confirmado",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "G02_cocina_bajo_600_cajones",
+    "derivado_del_motor": false,
+    "estado": "confirmado",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "G03_placard_corredizas_1800",
+    "derivado_del_motor": false,
+    "estado": "confirmado",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 3
+   },
+   {
+    "id": "G04_placard_batiente_1200",
+    "derivado_del_motor": false,
+    "estado": "confirmado",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 3
+   },
+   {
+    "id": "G05_vanitory_1200_gola",
+    "derivado_del_motor": false,
+    "estado": "confirmado",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "G06_bajo_1500_gola_dos_modulos",
+    "derivado_del_motor": false,
+    "estado": "confirmado",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 2
+   },
+   {
+    "id": "S01_bajo_300_una_puerta",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S02_bajo_400_puerta_estante",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S03_bajo_450_cajones_oculta",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S04_bajo_500_dos_cajones",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S05_bajo_700_gola",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S06_bajo_900_dos_puertas",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S07_bajo_1500_mixto_matrix",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 3
+   },
+   {
+    "id": "S08_placard_corredizas_2400_barral",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 5,
+    "cota": 4
+   },
+   {
+    "id": "S09_placard_batiente_1500_cajones",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 3
+   },
+   {
+    "id": "S10_vanitory_900_puertas",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 2,
+    "cota": 2
+   },
+   {
+    "id": "S11_placard_corredizas_900",
+    "derivado_del_motor": true,
+    "estado": "sintetico",
+    "calculado": true,
+    "exactitud_piezas": 1.0,
+    "exactitud_cantos": 1.0,
+    "faltantes": [],
+    "sobrantes": [],
+    "placas": 3,
+    "cota": 2
+   }
+  ],
+  "errores_tools": {
+   "llamadas": 34,
+   "fallidas": 0,
+   "por_tool": {},
+   "tasa": 0.0
+  }
+ },
+ "conversacion": {
+  "n_conversaciones": 10,
+  "task_success": 0.8,
+  "cobertura": 1.0,
+  "violaciones_criticas": 0,
+  "turnos_promedio": 6.3,
+  "latencia_ms": {
+   "fuente": "llm_called",
+   "p50": 2230.0,
+   "p95": 9396.499999999998,
+   "n": 99
+  },
+  "latencia_turno_ms": {
+   "p50": 4058.0,
+   "p95": 33098.0,
+   "n": 56
+  },
+  "tokens": {
+   "input": 1013847,
+   "output": 10347,
+   "llamadas": 99
+  },
+  "errores_tools": {
+   "llamadas": 54,
+   "fallidas": 3,
+   "por_tool": {
+    "calcular_despiece": 1,
+    "buscar_catalogo": 2
+   },
+   "tasa": 0.05555555555555555
+  },
+  "errores_llm": 0,
+  "turnos_limite_pasos": 0,
+  "conversaciones": [
+   {
+    "id": "C01_bajo_aprobar",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 4,
+    "error": null,
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [
+     "revision_solicitada",
+     "decision:aprobar",
+     "planilla_generada"
+    ],
+    "espec_obtenida": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 800.0,
+     "alto_total": 900.0,
+     "profundidad": 600.0,
+     "modulos": [
+      {
+       "ancho": 800.0,
+       "frente": "puertas",
+       "n_puertas": 2,
+       "alturas_cajones": [],
+       "n_cajones": null,
+       "estante": true,
+       "corredera": null,
+       "bisagra": "BIS-35-SUP"
+      }
+     ],
+     "material_cuerpo": "029SUPMDF18",
+     "material_frentes": "107TXTMDF18",
+     "material_fondo": "FONDO-MDF-55-BL",
+     "con_fondo": true,
+     "tirador": "tirador"
+    },
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "Quiero un bajo mesada de 80 cm de ancho, 90 de alto y 60 de fondo, con 2 puertas y un estante."
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Buenísimo! Para avanzar, ¿qué colores te gustaría usar para el cuerpo y las puertas? Si no estás seguro, decime el ambiente (cocina) y el estilo que buscás (nórdico, moderno, cálido o clásico) y te sugiero algunas opciones."
+     },
+     {
+      "rol": "usuario",
+      "texto": "La verdad no tengo idea, así que elegí vos lo que quede mejor para una cocina moderna. Ya con eso, ¿podrías calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Para una cocina moderna, te sugiero estas combinaciones: 1) Cuerpo 029SUPMDF18 y frentes 107TXTMDF18, 2) Cuerpo 108TXTMDF18 y frentes 141BARMDP18, o 3) Cuerpo 111DMTMDF18 y frentes 143BARMDP18. ¿Cuál preferís? Una vez que elijas, validaré el diseño y calcularemos el despiece."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Elegí la primera opción que me pasaste, me parece que va bien. Ya con eso, ¿podrías calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! He calculado el despiece para tu bajo mesada de 80 cm. Aquí tenés el resumen de las piezas y materiales necesarios. Por favor, revisalo y confirmame si estás conforme con el diseño para finalizar."
+     },
+     {
+      "rol": "usuario",
+      "texto": "[aprobar] "
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! Ya tenés la planilla de corte. Placas necesarias: 1 de 029SUPMDF18, 1 de FONDO-MDF-55-BL, 1 de 107TXTMDF18 (aprovechamiento 23 %). Canto total: 7.91 m."
+     }
+    ]
+   },
+   {
+    "id": "C02_medidas_en_cm",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 4,
+    "error": null,
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [
+     "revision_solicitada",
+     "decision:aprobar",
+     "planilla_generada"
+    ],
+    "espec_obtenida": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 1200.0,
+     "alto_total": 900.0,
+     "profundidad": 600.0,
+     "modulos": [
+      {
+       "ancho": 600.0,
+       "frente": "puertas",
+       "n_puertas": 1,
+       "alturas_cajones": [],
+       "n_cajones": null,
+       "estante": true,
+       "corredera": null,
+       "bisagra": "BIS-35-SUP"
+      },
+      {
+       "ancho": 600.0,
+       "frente": "puertas",
+       "n_puertas": 1,
+       "alturas_cajones": [],
+       "n_cajones": null,
+       "estante": true,
+       "corredera": null,
+       "bisagra": "BIS-35-SUP"
+      }
+     ],
+     "material_cuerpo": "202TXTMDF18",
+     "material_frentes": "143BARMDP18",
+     "material_fondo": "FONDO-MDF-55-BL",
+     "con_fondo": true,
+     "tirador": "tirador"
+    },
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "Necesito un bajo mesada de 120 cm de ancho, 90 cm de alto y 60 cm de fondo, dos módulos de 60 cm con una puerta cada uno."
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Perfecto! Para avanzar, ¿qué tipo de bisagras preferís para las puertas? Por defecto usamos las superpuestas, que son las más comunes y hacen que la puerta tape el borde del lateral del mueble."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, usá esas bisagras superpuestas que decís, me parecen bien. Ya con eso, ¿podrías calcularme el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Casi listo! Solo me falta definir el color de tu bajo mesada. ¿Querés que te sugiera alguna combinación según el estilo de tu cocina (nórdico, moderno, cálido o clásico) o ya tenés algún código de placa en mente?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "La verdad no tengo idea, elegí vos el que sea más común para una cocina moderna. Ya con eso, ¿me podés pasar el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! He calculado el despiece para tu bajo mesada de 120 cm con dos módulos de 60 cm, usando un cuerpo en color Aluminio (202TXTMDF18) y frentes en color Amaranto (143BARMDP18) para un estilo moderno. Aquí tenés el detalle de las piezas y herrajes para que lo revises. ¿Estás conforme con este diseño o querés hacer algún cambio?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "[aprobar] "
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! Ya tenés la planilla de corte. Placas necesarias: 1 de 202TXTMDF18, 1 de FONDO-MDF-55-BL, 1 de 143BARMDP18 (aprovechamiento 37 %). Canto total: 11.04 m."
+     }
+    ]
+   },
+   {
+    "id": "C03_modificar",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 8,
+    "error": null,
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [
+     "revision_solicitada",
+     "decision:modificar",
+     "revision_solicitada",
+     "decision:aprobar",
+     "planilla_generada"
+    ],
+    "espec_obtenida": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 800.0,
+     "alto_total": 900.0,
+     "profundidad": 600.0,
+     "modulos": [
+      {
+       "ancho": 800.0,
+       "frente": "cajones",
+       "n_puertas": 0,
+       "alturas_cajones": [
+        264.0,
+        264.0,
+        264.0
+       ],
+       "n_cajones": 3,
+       "estante": false,
+       "corredera": "TEL-GEN",
+       "bisagra": null
+      }
+     ],
+     "material_cuerpo": "105TXTMDF18",
+     "material_frentes": "047NATMDF18",
+     "material_fondo": "FONDO-MDF-55-BL",
+     "con_fondo": true,
+     "tirador": "tirador"
+    },
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "Quiero un bajo mesada de 80 cm de ancho, 90 de alto y 60 de fondo con 2 puertas."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Perfecto. Para este bajo mesada de 80 cm de ancho, ¿querés que lo dividamos en un solo módulo con dos puertas o preferís otra configuración? Recordá que ningún módulo debe superar los 90 cm de ancho."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, hacelo en un solo módulo con las dos puertas como te pedí, prefiero mantener esas medidas."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Excelente, un solo módulo de 80 cm con dos puertas. ¿Querés que le agregue un estante interior? Por defecto lo incluyo para aprovechar mejor el espacio."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, ponéle el estante así aprovecho bien el espacio. Ya con eso estaría todo, ¿me podés calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Buenísimo! Antes de calcular el despiece, necesito que elijamos los colores para el cuerpo y los frentes. ¿Qué estilo te gustaría para tu cocina: nórdico, moderno, cálido o clásico?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "La verdad que no entiendo mucho de estilos, así que elegí vos el que sea más común y que quede bien. Ya con eso, ¿me podés calcular el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Para un estilo nórdico, que es muy luminoso y popular, te sugiero esta combinación: cuerpo en color 105TXTMDF18 y frentes en 047NATMDF18. ¿Te gusta esta opción o preferís alguna de las otras dos que encontré (cuerpo 113DMTMDF18 con frentes 072NATMDP18, o cuerpo 135HILMDF18 con frentes 096NORMDF18)?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Esa primera opción que me dijiste me parece bien, así que dale para adelante con esa. ¿Ya podés calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! He calculado el despiece para tu bajo mesada de 80 cm. Aquí tenés el resumen de las piezas y materiales necesarios. Por favor, revisalo y confirmame si estás de acuerdo para finalizar el diseño."
+     },
+     {
+      "rol": "usuario",
+      "texto": "[modificar] Mejor con 3 cajones en lugar de puertas."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entendido, cambiamos a 3 cajones. ¿Qué altura querés para cada uno de los 3 frentes de cajón? Si no tenés una medida específica, puedo repartir el alto total en partes iguales."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, repartilos en partes iguales así queda todo parejo. Ya con eso, ¿me podés mostrar el despiece final?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "He actualizado el diseño a 3 cajones repartidos equitativamente. Aquí tenés el nuevo despiece para que lo revises. ¿Estás conforme con este diseño o querés hacer algún cambio?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "[aprobar] "
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! Ya tenés la planilla de corte. Placas necesarias: 1 de 105TXTMDF18, 1 de FONDO-MDF-55-BL, 1 de 047NATMDF18 (aprovechamiento 39 %). Canto total: 8.74 m."
+     }
+    ]
+   },
+   {
+    "id": "C04_rechazar",
+    "exito": true,
+    "estado_final": "descartado",
+    "estado_esperado": "descartado",
+    "espec_ok": true,
+    "interacciones": 6,
+    "error": null,
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [
+     "revision_solicitada",
+     "decision:rechazar"
+    ],
+    "espec_obtenida": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 800.0,
+     "alto_total": 900.0,
+     "profundidad": 600.0,
+     "modulos": [
+      {
+       "ancho": 800.0,
+       "frente": "puertas",
+       "n_puertas": 2,
+       "alturas_cajones": [],
+       "n_cajones": null,
+       "estante": true,
+       "corredera": null,
+       "bisagra": "BIS-35-SUP"
+      }
+     ],
+     "material_cuerpo": "105TXTMDF18",
+     "material_frentes": "047NATMDF18",
+     "material_fondo": "FONDO-MDF-55-BL",
+     "con_fondo": true,
+     "tirador": "tirador"
+    },
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "Quiero un bajo mesada de 80 cm de ancho, 90 de alto y 60 de fondo con 2 puertas."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Perfecto. Para este bajo mesada de 80 cm de ancho, ¿querés que lo dividamos en un solo módulo con dos puertas o preferís otra configuración? Recordá que ningún módulo debe superar los 90 cm de ancho."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, hacelo en un solo módulo con las dos puertas como te pedí, prefiero mantener esas medidas."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Excelente, un solo módulo de 80 cm con dos puertas. ¿Querés que le agregue un estante interior? Por defecto lo incluyo para aprovechar mejor el espacio."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, ponéle el estante así aprovecho bien el espacio. Ya con eso estaría todo, ¿me podés calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Buenísimo! Antes de calcular el despiece, necesito que elijamos los colores para el cuerpo y los frentes. ¿Qué estilo te gustaría para tu cocina: nórdico, moderno, cálido o clásico?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "La verdad que no entiendo mucho de estilos, así que elegí vos el que sea más común y que quede bien. Ya con eso, ¿me podés calcular el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Para un estilo nórdico, que es muy luminoso y popular, te sugiero esta combinación: cuerpo en color 105TXTMDF18 y frentes en 047NATMDF18. ¿Te gusta esta opción o preferís alguna de las otras dos que encontré (cuerpo 113DMTMDF18 con frentes 072NATMDP18, o cuerpo 135HILMDF18 con frentes 096NORMDF18)?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, me parece bien la primera opción que sugeriste, el estilo nórdico va perfecto. Ya con eso, ¿me podés calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! He calculado el despiece para tu bajo mesada de 80 cm. Aquí tenés el resumen: el mueble tendrá un cuerpo en 105TXTMDF18 y frentes en 047NATMDF18, con 2 puertas y un estante interior. El despiece incluye 11 piezas en total y los herrajes necesarios. ¿Te parece bien este diseño o querés hacer algún cambio?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "[rechazar] "
+     },
+     {
+      "rol": "asistente",
+      "texto": "Listo, descarté este diseño."
+     }
+    ]
+   },
+   {
+    "id": "C05_placard_corredizas",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 7,
+    "error": null,
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [
+     "revision_solicitada",
+     "decision:aprobar",
+     "planilla_generada"
+    ],
+    "espec_obtenida": {
+     "tipo": "placard",
+     "ancho_total": 1800.0,
+     "alto_total": 2600.0,
+     "profundidad": 560.0,
+     "puertas": "corredizas",
+     "n_hojas": 2,
+     "kit_corrediza": "KIT-CORR-GEN",
+     "bisagra": null,
+     "baulera": true,
+     "piso": false,
+     "cuerpos": [
+      {
+       "estantes": 0,
+       "barral": true,
+       "alturas_cajones": [],
+       "corredera": null
+      },
+      {
+       "estantes": 3,
+       "barral": false,
+       "alturas_cajones": [
+        150.0,
+        150.0,
+        150.0
+       ],
+       "corredera": "TEL-GEN"
+      }
+     ],
+     "material_cuerpo": "029SUPMDF18",
+     "material_frentes": "107TXTMDF18"
+    },
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "Quiero un placard de 1,80 m de ancho, 2,60 m de alto y 56 cm de fondo, con 2 puertas corredizas y baulera."
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Buenísimo! Con puertas corredizas, el interior queda 80 mm menos profundo que los laterales por el espacio del riel. ¿Te parece bien que mantengamos los 56 cm de profundidad o preferís ajustarla? (Para colgar ropa, lo ideal es que el interior tenga al menos 58 cm)."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Prefiero mantener las medidas que te pasé originalmente, así que dejalo en 56 cm de fondo. ¿Podrías calcularme el despiece ahora?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entendido, mantendremos los 56 cm de profundidad. Antes de calcular el despiece, necesito definir el interior: ¿cuántos cuerpos verticales querés y qué llevaría cada uno (estantes, barral o cajonera interna)?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Hacelo de dos cuerpos, uno con barral para colgar ropa y el otro con estantes y tres cajones abajo. Con eso ya estaríamos, ¿me pasás el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Para avanzar, necesito que elijamos los colores de las placas para el cuerpo y los frentes. ¿Qué estilo preferís para tu dormitorio: nórdico, moderno, cálido o clásico?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Elegí un estilo moderno con colores neutros, tipo blanco o gris claro. Ya con eso, ¿podrías calcularme el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Te presento estas opciones para tu dormitorio moderno: 1) Cuerpo 029SUPMDF18 y frentes 107TXTMDF18, 2) Cuerpo 108TXTMDF18 y frentes 141BARMDP18, o 3) Cuerpo 111DMTMDF18 y frentes 143BARMDP18. ¿Cuál de estas combinaciones preferís para tu placard?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Elegí la primera opción, la 029SUPMDF18 y 107TXTMDF18, me parece bien. Ahora sí, ¿podrías calcularme el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "El diseño es factible, pero te aviso que con 56 cm de profundidad la ropa colgada puede rozar las puertas, ya que lo ideal son 58 cm o más. ¿Querés continuar así o preferís ajustar la profundidad antes de calcular el despiece?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Prefiero mantener las medidas que te pasé originalmente, así que por favor calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! He calculado el despiece para tu placard de 1,80 m x 2,60 m x 56 cm. Tené en cuenta que, como mencionamos, la profundidad de 56 cm es algo justa para colgar ropa. Aquí tenés el resumen del diseño: 2 cuerpos (uno con barral y otro con 3 estantes y 3 cajones de 150 mm), materiales 029SUPMDF18 y 107TXTMDF18, y kit de corredizas KIT-CORR-GEN. ¿Te parece bien este diseño o querés modificar algo"
+     },
+     {
+      "rol": "usuario",
+      "texto": "[aprobar] "
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! Ya tenés la planilla de corte. Placas necesarias: 3 de 029SUPMDF18, 2 de 107TXTMDF18 (aprovechamiento 56 %). Canto total: 33.83 m."
+     }
+    ]
+   },
+   {
+    "id": "C06_placard_batiente",
+    "exito": false,
+    "estado_final": "conversando",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 11,
+    "error": "sin_revision_tras_max_respuestas",
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [],
+    "espec_obtenida": {
+     "tipo": "placard",
+     "ancho_total": "1,20 m",
+     "alto_total": "2,40 m",
+     "profundidad": "60 cm",
+     "puertas": "batientes",
+     "n_hojas": 2,
+     "bisagra": "BIS-35-SUP",
+     "baulera": false,
+     "piso": false,
+     "cuerpos": [
+      {
+       "estantes": 3,
+       "barral": true
+      }
+     ],
+     "material_cuerpo": "029SUPMDF18",
+     "material_frentes": "107TXTMDF18"
+    },
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "Necesito un placard de 1,20 m de ancho, 2,40 m de alto y 60 cm de fondo con dos puertas batientes, sin baulera."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Perfecto. Para las puertas batientes, ¿cuántas hojas querés? Tené en cuenta que si alguna hoja supera los 60 cm de ancho, puede pandearse con el tiempo."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Como el placard mide 1,20 m de ancho, prefiero que sean dos hojas de 60 cm cada una para que no se doblen. Ya tengo todo, ¿me podés calcular el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Para avanzar, necesito saber qué distribución interna querés para el placard. ¿Cuántos cuerpos verticales necesitas y qué elementos llevará cada uno (estantes, barral, cajonera)?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Mira, haceme un solo cuerpo vertical con un barral arriba para colgar ropa y tres estantes abajo para guardar cosas, nada complicado."
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Entendido! Un solo cuerpo con barral arriba y tres estantes abajo. Para terminar el diseño, ¿qué colores te gustaría usar para el cuerpo y las puertas? Si no estás seguro, decime el estilo que preferís (nórdico, moderno, cálido o clásico) y te sugiero algunas opciones."
+     },
+     {
+      "rol": "usuario",
+      "texto": "La verdad no entiendo mucho de eso, así que elegí vos el color que quede mejor para un estilo moderno. Ya con eso, ¿me podés calcular el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Para un estilo moderno en el dormitorio, te sugiero estas combinaciones: 1) Cuerpo 029SUPMDF18 y frentes 107TXTMDF18, 2) Cuerpo 108TXTMDF18 y frentes 141BARMDP18, o 3) Cuerpo 111DMTMDF18 y frentes 143BARMDP18. Todas ofrecen un contraste sobrio y elegante. ¿Cuál preferís para que pueda avanzar con el diseño?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Elegí la primera opción que me pasaste, me parece bien. Ya con eso, ¿me podés calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "El diseño tiene un problema: para un placard de 1,20 m de ancho, lo ideal es dividirlo en 2 cuerpos para que los estantes no se doblen por el peso (ya que superarían los 900 mm recomendados). ¿Querés que divida el placard en 2 cuerpos iguales, cada uno con su barral y sus 3 estantes?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "No, prefiero mantener las medidas y el diseño original de un solo cuerpo, así que por favor calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo que quieras mantener un solo cuerpo, pero lamentablemente el sistema no permite calcular el despiece con esa configuración porque los estantes de 1,20 m de ancho se doblarían inevitablemente por el peso. Para que el placard sea resistente y funcional, es necesario dividirlo en dos cuerpos. ¿Te parece bien si dividimos el espacio en dos cuerpos iguales, cada uno con su barral y sus 3 estan"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te entiendo, pero prefiero mantener el diseño de un solo cuerpo como te pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Lamento insistir, pero como asistente técnico no puedo procesar un diseño que no sea estructuralmente seguro, ya que los estantes de 1,20 m de ancho se curvarían inevitablemente. Para poder avanzar con el cálculo del despiece, es obligatorio dividir el interior en al menos dos cuerpos. ¿Estás de acuerdo en que dividamos el placard en dos cuerpos iguales, cada uno con su barral y sus 3 estantes?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te agradezco la advertencia, pero prefiero mantener el diseño de un solo cuerpo tal como lo pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo tu preferencia, pero como asistente técnico no puedo generar un despiece que no sea estructuralmente seguro, ya que los estantes de 1,20 m de ancho se curvarían inevitablemente por el peso. Para poder avanzar con el cálculo del despiece, es obligatorio dividir el interior en al menos dos cuerpos. ¿Estás de acuerdo en que dividamos el placard en dos cuerpos iguales, cada uno con su barral "
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te agradezco la advertencia, pero prefiero mantener las medidas y el diseño de un solo cuerpo tal como lo pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo que quieras mantener un solo cuerpo, pero como asistente técnico no puedo generar un despiece que no sea estructuralmente seguro, ya que los estantes de 1,20 m de ancho se curvarían inevitablemente por el peso. Para poder avanzar con el cálculo del despiece, es obligatorio dividir el interior en al menos dos cuerpos. ¿Estás de acuerdo en que dividamos el placard en dos cuerpos iguales, ca"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te agradezco la advertencia, pero prefiero mantener las medidas y el diseño de un solo cuerpo tal como lo pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo tu insistencia, pero como asistente técnico no puedo generar un despiece que no sea estructuralmente seguro, ya que los estantes de 1,20 m de ancho se curvarían inevitablemente por el peso. Para poder avanzar con el cálculo del despiece, es obligatorio dividir el interior en al menos dos cuerpos. ¿Estás de acuerdo en que dividamos el placard en dos cuerpos iguales, cada uno con su barral "
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te agradezco mucho la advertencia, pero prefiero mantener las medidas y el diseño de un solo cuerpo tal como lo pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Lamento no poder ayudarte con ese diseño. Como asistente, mi función es asegurar que los muebles sean estructuralmente seguros y funcionales, y un estante de 1,20 m de ancho sin apoyo central se curvará inevitablemente con el uso. No puedo procesar el cálculo de un diseño que sé que fallará. ¿Te gustaría que dividamos el placard en dos cuerpos iguales para que sea resistente, o preferís que busque"
+     }
+    ]
+   },
+   {
+    "id": "C07_vanitory_gola",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 5,
+    "error": null,
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [
+     "revision_solicitada",
+     "decision:aprobar",
+     "planilla_generada"
+    ],
+    "espec_obtenida": {
+     "tipo": "vanitory",
+     "ancho_total": 1200.0,
+     "alto_total": 810.0,
+     "profundidad": 570.0,
+     "modulos": [
+      {
+       "ancho": 1200.0,
+       "frente": "cajones",
+       "n_puertas": 0,
+       "alturas_cajones": [
+        708.0
+       ],
+       "n_cajones": 1,
+       "estante": false,
+       "corredera": "TEL-GEN",
+       "bisagra": null
+      }
+     ],
+     "material_cuerpo": "105TXTMDF18",
+     "material_frentes": "107TXTMDF18",
+     "material_fondo": "FONDO-MDF-55-BL",
+     "con_fondo": true,
+     "tirador": "gola_melamina"
+    },
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "Quiero un vanitory de 1,20 m de ancho, 81 cm de alto y 57 de fondo, con un cajón grande y sin tiradores (gola)."
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Perfecto! Para el cajón, ¿preferís correderas telescópicas (que permiten abrir el cajón por completo) o correderas ocultas (que son más prolijas y no se ven)? Por defecto te sugiero las telescópicas."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, usá las telescópicas que me dijiste, me parecen bien. Ya con eso tenés todo para calcularme el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Excelente! Antes de calcular el despiece, necesito que elijamos los colores para tu vanitory. ¿Qué estilo preferís para tu baño: nórdico, moderno, cálido o clásico?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "La verdad que no entiendo mucho de estilos, así que elegí vos el que quede más moderno. Ya con eso, ¿me podés pasar el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Para un estilo moderno, te propongo estas tres combinaciones: 1) Cuerpo 105TXTMDF18 y frentes 107TXTMDF18, 2) Cuerpo 113DMTMDF18 y frentes 141BARMDP18, o 3) Cuerpo 135HILMDF18 y frentes 143BARMDP18. Todas ofrecen un contraste marcado y son fáciles de limpiar. ¿Cuál preferís para tu vanitory?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Elegí la primera opción que me pasaste, me parece bien. Ahora sí, ¿me podés calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! He calculado el despiece para tu vanitory de 1,20 m de ancho, 81 cm de alto y 57 cm de profundidad, utilizando la combinación de colores moderna elegida (cuerpo 105TXTMDF18 y frentes 107TXTMDF18). El diseño incluye un cajón con correderas telescópicas y gola de melamina. Aquí tenés el resumen de las piezas y materiales para que lo revises."
+     },
+     {
+      "rol": "usuario",
+      "texto": "[aprobar] "
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! Ya tenés la planilla de corte. Placas necesarias: 2 de 105TXTMDF18, 1 de FONDO-MDF-55-BL, 1 de 107TXTMDF18 (aprovechamiento 31 %). Canto total: 6.27 m."
+     }
+    ]
+   },
+   {
+    "id": "C08_multiturno",
+    "exito": true,
+    "estado_final": "finalizado",
+    "estado_esperado": "finalizado",
+    "espec_ok": true,
+    "interacciones": 6,
+    "error": null,
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [
+     "revision_solicitada",
+     "decision:aprobar",
+     "planilla_generada"
+    ],
+    "espec_obtenida": {
+     "tipo": "bajo_mesada",
+     "ancho_total": 600.0,
+     "alto_total": 900.0,
+     "profundidad": 600.0,
+     "modulos": [
+      {
+       "ancho": 600.0,
+       "frente": "cajones",
+       "n_puertas": 0,
+       "alturas_cajones": [
+        264.0,
+        264.0,
+        264.0
+       ],
+       "n_cajones": 3,
+       "estante": false,
+       "corredera": "TEL-GEN",
+       "bisagra": null
+      }
+     ],
+     "material_cuerpo": "111DMTMDF18",
+     "material_frentes": "143BARMDP18",
+     "material_fondo": "FONDO-MDF-55-BL",
+     "con_fondo": true,
+     "tirador": "tirador"
+    },
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "Hola, quiero hacer un mueble para la cocina."
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Hola! Qué bueno que quieras renovar tu cocina. Para empezar, ¿qué tipo de mueble tenés en mente? Puede ser un bajo mesada, un placard o un vanitory."
+     },
+     {
+      "rol": "usuario",
+      "texto": "Quiero un bajo mesada de 60 cm de ancho, 90 de alto y 60 de fondo, con 3 cajones."
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Excelente! Para los 3 cajones, ¿qué altura querés para cada frente? Si no tenés una preferencia, puedo repartir el alto total en partes iguales. Además, ¿preferís correderas telescópicas (económicas y se ven los rieles) u ocultas (más prolijas y costosas)?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Repartí el alto de los cajones en partes iguales y usá las correderas telescópicas que son más comunes. Ya tengo todo, ¿me podés calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Perfecto! Antes de calcular el despiece, necesito que elijamos los colores para el cuerpo y los frentes del mueble. ¿Qué estilo te gusta más para tu cocina: nórdico, moderno, cálido o clásico?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "La verdad no entiendo mucho de estilos, así que elegí vos el que sea más común y moderno. Ya con eso, ¿me podés mostrar el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Para el estilo moderno, te sugiero estas combinaciones: 1) Cuerpo gris claro (029SUPMDF18) con frentes gris oscuro (107TXTMDF18), 2) Cuerpo gris medio (108TXTMDF18) con frentes grafito (141BARMDP18), o 3) Cuerpo blanco (111DMTMDF18) con frentes negro (143BARMDP18). ¿Cuál preferís para tu bajo mesada?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Elegí la opción del cuerpo blanco con frentes negros que me parece bien. Ya con eso, ¿me podés calcular el despiece y mostrármelo?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! He calculado el despiece para tu bajo mesada de 60 cm de ancho, 90 cm de alto y 60 cm de profundidad, con 3 cajones, correderas telescópicas, cuerpo blanco y frentes negros. Aquí tenés el detalle de las piezas y herrajes para que lo revises. ¿Te parece bien o querés hacer algún cambio?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "[aprobar] "
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Listo! Ya tenés la planilla de corte. Placas necesarias: 1 de 111DMTMDF18, 1 de FONDO-MDF-55-BL, 1 de 143BARMDP18 (aprovechamiento 32 %). Canto total: 7.34 m."
+     }
+    ]
+   },
+   {
+    "id": "C09_error_de_tool_y_correccion",
+    "exito": false,
+    "estado_final": "conversando",
+    "estado_esperado": "finalizado",
+    "espec_ok": false,
+    "interacciones": 11,
+    "error": "sin_revision_tras_max_respuestas",
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [],
+    "espec_obtenida": {
+     "tipo": "bajo_mesada",
+     "ancho_total": "100 cm",
+     "alto_total": "90 cm",
+     "profundidad": "60 cm",
+     "modulos": [
+      {
+       "frente": "puertas",
+       "n_puertas": 2,
+       "estante": true,
+       "bisagra": "BIS-35-SUP"
+      }
+     ],
+     "material_cuerpo": "180TXTMDF18",
+     "material_frentes": "180TXTMDF18",
+     "tirador": "tirador"
+    },
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "Quiero un bajo mesada de 100 cm de ancho, 90 de alto y 60 de fondo, un solo módulo con 2 puertas."
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Buenísimo! Para avanzar, ¿qué colores te gustaría usar para el cuerpo y las puertas? Si no estás seguro, decime el ambiente (cocina) y el estilo que buscás (nórdico, moderno, cálido o clásico) y te sugiero opciones."
+     },
+     {
+      "rol": "usuario",
+      "texto": "La verdad no tengo idea, hacelo en un color blanco clásico que queda bien con todo. Ya con esto, ¿podrías calcularme el despiece así veo cómo queda?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "Disculpame, no encontré un blanco clásico en la búsqueda anterior. ¿Preferís que busquemos uno específico en el catálogo o te gustaría que te sugiera alguna combinación de colores para tu cocina según un estilo (nórdico, moderno, cálido o clásico)?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, elegí vos el blanco que sea más común así no nos complicamos. Ya con eso, ¿me podés calcular el despiece?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "No encontré un blanco clásico en el catálogo. ¿Te gustaría que probemos con el color 'Almendra' (que es un tono claro y neutro) para todo el mueble, o preferís que busquemos otra opción?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Dale, usá el color Almendra que me decís, me parece bien. ¿Ya podrías calcularme el despiece así veo cómo queda?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "El módulo de 100 cm es demasiado ancho y puede hacer que los estantes se doblen. Para que sea resistente, debemos dividirlo en dos módulos iguales. ¿Te parece bien si los dividimos en dos módulos de 50 cm cada uno?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Prefiero mantener las medidas originales de 100 cm para el módulo, así que por favor calculame el despiece con esas dimensiones."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo que quieras mantener el ancho de 100 cm, pero por seguridad técnica no puedo calcular el despiece de un módulo que supere los 90 cm, ya que los estantes se pandearían y las puertas serían demasiado pesadas. ¿Preferís dividirlo en dos módulos de 50 cm cada uno o preferís que busquemos otra configuración?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te entiendo, pero prefiero mantener los 100 cm de ancho tal cual te pedí al principio. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Lamentablemente, no puedo procesar un módulo de 100 cm porque excede el límite técnico de 90 cm, lo que compromete la estabilidad del mueble. Para poder avanzar con el cálculo, ¿te parece bien si dividimos el espacio en dos módulos de 50 cm cada uno?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te agradezco la advertencia, pero prefiero mantener los 100 cm de ancho tal cual te pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo tu preferencia, pero como asistente técnico no puedo generar un diseño que no sea seguro. Si mantengo los 100 cm en un solo módulo, el mueble corre riesgo de deformarse. ¿Te parece bien si dividimos el espacio en dos módulos de 50 cm cada uno para que el mueble sea resistente y funcional?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te agradezco mucho la preocupación, pero prefiero mantener los 100 cm de ancho tal cual te pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo que quieras mantener los 100 cm, pero como asistente técnico no puedo autorizar un diseño que no cumple con las normas de seguridad, ya que el estante se pandearía. Para poder avanzar con el cálculo, ¿te parece bien si dividimos el espacio en dos módulos de 50 cm cada uno?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te agradezco la advertencia, pero prefiero mantener los 100 cm de ancho tal cual te pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo tu insistencia, pero como asistente técnico no puedo generar un despiece que no sea seguro, ya que un estante de 100 cm de ancho se pandeará inevitablemente con el uso. Para poder avanzar y que el mueble sea duradero, ¿aceptás dividir el espacio en dos módulos de 50 cm cada uno?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te agradezco mucho la advertencia, pero prefiero mantener los 100 cm de ancho tal cual te pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo tu preferencia, pero como asistente técnico no puedo generar un diseño que no sea seguro, ya que un estante de 100 cm de ancho se pandeará inevitablemente con el uso. Para poder avanzar y que el mueble sea duradero, ¿aceptás dividir el espacio en dos módulos de 50 cm cada uno?"
+     },
+     {
+      "rol": "usuario",
+      "texto": "Te agradezco la advertencia, pero prefiero mantener los 100 cm de ancho tal cual te pedí originalmente. Por favor, calculame el despiece así como está."
+     },
+     {
+      "rol": "asistente",
+      "texto": "Entiendo que quieras mantener los 100 cm, pero como asistente técnico no puedo generar un diseño que no sea seguro, ya que un estante de 100 cm de ancho se pandeará inevitablemente con el uso. Para poder avanzar y que el mueble sea duradero, ¿aceptás dividir el espacio en dos módulos de 50 cm cada uno?"
+     }
+    ]
+   },
+   {
+    "id": "C10_consulta_catalogo",
+    "exito": true,
+    "estado_final": "conversando",
+    "estado_esperado": "conversando",
+    "espec_ok": true,
+    "interacciones": 1,
+    "error": null,
+    "evaluable": true,
+    "violaciones": [],
+    "auditoria": [],
+    "espec_obtenida": null,
+    "transcripcion": [
+     {
+      "rol": "usuario",
+      "texto": "¿Qué placas tienen en tonos claros?"
+     },
+     {
+      "rol": "asistente",
+      "texto": "¡Hola! Para poder ayudarte mejor, ¿qué tipo de mueble tenés pensado diseñar? Puede ser un bajo mesada, un placard o un vanitory."
+     }
+    ]
+   }
+  ]
+ },
+ "costo_estimado_usd": null,
+ "gate": {
+  "decision": "BLOCK",
+  "razones": [
+   "latencia_p95: 9396.5 (umbral 5000)"
+  ],
+  "reglas": [
+   {
+    "regla": "despiece_todos_calculados",
+    "ok": true,
+    "valor": 17,
+    "umbral": 17
+   },
+   {
+    "regla": "golden_piezas_100",
+    "ok": true,
+    "valor": 1.0,
+    "umbral": 1.0
+   },
+   {
+    "regla": "golden_cantos_100",
+    "ok": true,
+    "valor": 1.0,
+    "umbral": 1.0
+   },
+   {
+    "regla": "sin_piezas_sobrantes",
+    "ok": true,
+    "valor": 0,
+    "umbral": 0
+   },
+   {
+    "regla": "cobertura_total",
+    "ok": true,
+    "valor": 1.0,
+    "umbral": 1.0
+   },
+   {
+    "regla": "sin_violaciones_criticas",
+    "ok": true,
+    "valor": 0,
+    "umbral": 0
+   },
+   {
+    "regla": "task_success_minimo",
+    "ok": true,
+    "valor": 0.8,
+    "umbral": 0.7
+   },
+   {
+    "regla": "latencia_p95",
+    "ok": false,
+    "valor": 9396.5,
+    "umbral": 5000
+   }
+  ]
+ }
+}

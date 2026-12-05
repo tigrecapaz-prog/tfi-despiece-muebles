@@ -1,4 +1,4 @@
-# Resumen de evaluacion (2026-12-02, modo todo, llm real)
+# Resumen de evaluacion (2026-12-05, modo todo, llm real)
 
 Corrida real con `gemini`.
 
@@ -48,22 +48,40 @@ Corrida real con `gemini`.
 - Conversaciones: 10
 - Task success (llega al estado esperado con la espec esperada): 80.0 %
 - Turnos promedio: 6.30
-- Latencia p50 / p95: 1399 ms / 1978 ms (fuente: llm_called, n=99)
-- Tokens: 1013835 entrada / 10315 salida en 99 llamadas al LLM
+- Latencia p50 / p95: 2230 ms / 9396 ms (fuente: llm_called, n=99)
+- Tokens: 1013847 entrada / 10347 salida en 99 llamadas al LLM
 - Errores de tools: 3 de 54 llamadas (5.6 %); errores del LLM: 0
+- Cobertura (conversaciones evaluables): 100.0 %
+- Violaciones criticas (planilla sin aprobacion, etc.): 0
+- Turnos que agotaron el limite de pasos: 0
 
-| Conversacion | Exito | Estado final | Interacciones |
+| Conversacion | Exito | Estado final | Interacciones | Auditoria HITL |
+|---|---|---|---|---|
+| C01_bajo_aprobar | si | finalizado | 4 | revision_solicitada > decision:aprobar > planilla_generada |
+| C02_medidas_en_cm | si | finalizado | 4 | revision_solicitada > decision:aprobar > planilla_generada |
+| C03_modificar | si | finalizado | 8 | revision_solicitada > decision:modificar > revision_solicitada > decision:aprobar > planilla_generada |
+| C04_rechazar | si | descartado | 6 | revision_solicitada > decision:rechazar |
+| C05_placard_corredizas | si | finalizado | 7 | revision_solicitada > decision:aprobar > planilla_generada |
+| C06_placard_batiente | NO | conversando | 11 | - |
+| C07_vanitory_gola | si | finalizado | 5 | revision_solicitada > decision:aprobar > planilla_generada |
+| C08_multiturno | si | finalizado | 6 | revision_solicitada > decision:aprobar > planilla_generada |
+| C09_error_de_tool_y_correccion | NO | conversando | 11 | - |
+| C10_consulta_catalogo | si | conversando | 1 | - |
+
+## Quality gate: BLOCK
+
+Reglas no compensables: basta una en falso para bloquear.
+
+| Regla | Valor | Umbral | OK |
 |---|---|---|---|
-| C01_bajo_aprobar | si | finalizado | 4 |
-| C02_medidas_en_cm | si | finalizado | 4 |
-| C03_modificar | si | finalizado | 8 |
-| C04_rechazar | si | descartado | 6 |
-| C05_placard_corredizas | si | finalizado | 7 |
-| C06_placard_batiente | NO | conversando | 11 |
-| C07_vanitory_gola | si | finalizado | 5 |
-| C08_multiturno | si | finalizado | 6 |
-| C09_error_de_tool_y_correccion | NO | conversando | 11 |
-| C10_consulta_catalogo | si | conversando | 1 |
+| despiece_todos_calculados | 17 | 17 | si |
+| golden_piezas_100 | 1.0 | 1.0 | si |
+| golden_cantos_100 | 1.0 | 1.0 | si |
+| sin_piezas_sobrantes | 0 | 0 | si |
+| cobertura_total | 1.0 | 1.0 | si |
+| sin_violaciones_criticas | 0 | 0 | si |
+| task_success_minimo | 0.8 | 0.7 | si |
+| latencia_p95 | 9396.5 | 5000 | NO |
 
 Costo estimado: n/d. Defini PRECIO_INPUT_USD_MTOK y PRECIO_OUTPUT_USD_MTOK (USD por millon de tokens) para calcularlo.
 

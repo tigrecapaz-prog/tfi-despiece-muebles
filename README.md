@@ -198,6 +198,27 @@ Se evalúa en tres niveles: **tests automáticos** (345, `pytest`), **dataset de
 
 Las cifras de despiece se informan por separado: la **cifra titular es la de los casos golden** (esperado hecho a mano). Los casos de **regresión (derivados del motor)** dan 100 % por construcción: sólo detectan cambios no buscados en el despiece, no miden exactitud.
 
+### Corrida con el LLM real y quality gate (2026-12-05, `--modo todo --llm real --gate`)
+
+Mismo modelo, dataset y usuario simulado que la corrida del 02/12, ahora con auditoría HITL y quality gate. **Resultado del gate: BLOCK**, por una sola regla: la latencia.
+
+| Regla del gate (modo real) | Valor | Umbral | OK |
+|---|---|---|---|
+| Casos de despiece calculados | 17 de 17 | todos | sí |
+| Golden: exactitud de piezas / cantos | 100 % / 100 % | 100 % | sí |
+| Piezas sobrantes | 0 | 0 | sí |
+| Cobertura de conversaciones | 100 % | 100 % | sí |
+| Violaciones críticas | 0 | 0 | sí |
+| Task success | 80 % (8 de 10) | ≥ 70 % | sí |
+| **Latencia p95 por llamada al LLM** | **9.397 ms** | ≤ 5.000 ms | **NO** |
+
+- Las métricas de calidad repiten las del 02/12 (con temperatura 0 el modelo es casi determinista): mismos 99 llamados, mismos tokens, mismos fallos en C06 y C09 (ver abajo). La auditoría muestra la secuencia esperada en cada conversación (por ejemplo, en C03: revisión → modificar → revisión → aprobar → planilla).
+- **Por qué bloqueó:** 95 de las 99 llamadas tardaron menos de 6 s (p50 2.230 ms), pero 4 tardaron entre 25 y 35 s. No es el tamaño del pedido (una de ellas tenía 1.025 tokens de entrada) ni una espera por cuota (hubo un solo 429, y su espera no se cuenta en la latencia: cada intento se mide por separado). Son picos de latencia del servicio en el nivel gratuito; el 02/12, con el mismo flujo, el p95 fue de 1.978 ms.
+- El umbral no se ajustó después de ver el resultado. El gate cumplió su función: la calidad del agente y las reglas de gobierno pasan, pero el servicio no cumplió el presupuesto de latencia ese día. Para producción correspondería un nivel pago con SLA, o un timeout con reintento acotado por llamada.
+- Las trazas de esta corrida están en Langfuse (entorno `eval-real`), con los scores `task_success` y `violaciones_criticas` de cada conversación.
+
+Detalle completo en [`evals/resultados/2026-12-05_todo.json`](evals/resultados/2026-12-05_todo.json) y [`evals/resultados/resumen.md`](evals/resultados/resumen.md).
+
 ### Corrida con el LLM real (2026-12-02, `--modo todo --llm real`, Gemini `gemini-3.1-flash-lite`, nivel gratuito)
 
 En las conversaciones, un **usuario simulado** (el mismo modelo, con otras instrucciones) contesta las preguntas del agente a partir de lo que pidió el usuario del caso; las decisiones de la revisión (aprobar, modificar, rechazar) salen del guion. Sus tokens no se cuentan como costo del agente.
@@ -250,7 +271,7 @@ Con el LLM real se tolera variabilidad en el task success, nunca en el motor ni 
 
 - **CI** (`.github/workflows/ci.yml`): en cada push y pull request, con Python 3.12 y 3.14, corre `pytest` y después `run_eval --llm fake --gate`. No usa claves: si un cambio rompe el motor, la auditoría o el flujo HITL, el pipeline queda en rojo. Los resultados quedan como artefacto de la corrida.
 
-La corrida real del 02/12 es anterior a la auditoría, así que no mide violaciones críticas; según las demás reglas habría pasado el gate real (task success 80 %, p95 1.978 ms).
+La corrida real del 05/12 dio BLOCK sólo por latencia (ver arriba); la del 02/12 es anterior a la auditoría y no mide violaciones críticas.
 
 ### Observabilidad con Langfuse (opcional)
 
@@ -262,7 +283,7 @@ En Langfuse cada petición es una traza (`chat` o `decision`) dentro de la **ses
 
 Verificado contra Langfuse Cloud el 05/12/2026: una conversación con Gemini real (bajo mesada aprobado) dejó en la sesión del proyecto 2 trazas `agent` (`chat` y `decision`, con estado y decisión), 6 `tool` (con ok y ms) y 5 `generation` (`gemini-3.1-flash-lite`, con tokens y latencia), más los scores `decision_humana`, `task_success` y `violaciones_criticas` de una evaluación offline. Consultado por la API pública con los campos `io` incluidos: ninguna observación tiene input ni output, y el texto del usuario no aparece en lo enviado.
 
-El detalle por caso está en [`evals/resultados/resumen.md`](evals/resultados/resumen.md). Los casos golden fueron confirmados por el autor el 30/11/2026 (ver [`docs/evaluacion/casos-golden-para-confirmar.md`](docs/evaluacion/casos-golden-para-confirmar.md)).
+El detalle por caso de la última corrida real está en [`evals/resultados/resumen.md`](evals/resultados/resumen.md). Los casos golden fueron confirmados por el autor el 30/11/2026 (ver [`docs/evaluacion/casos-golden-para-confirmar.md`](docs/evaluacion/casos-golden-para-confirmar.md)).
 
 Reproducir:
 
@@ -286,7 +307,7 @@ No-objetivos del diseño (trabajo futuro):
 Limitaciones conocidas:
 
 - La evaluación con LLM real se hizo con un modelo chico en el nivel gratuito (15 pedidos por minuto, 500 por día) y con un usuario simulado: el 80 % de task success es una medición sobre 10 conversaciones, no una garantía. El simulador a veces insiste contra reglas de construcción válidas (casos C06 y C09).
-- El quality gate y las violaciones críticas se agregaron después de la corrida real del 02/12: falta una corrida real con el gate (consume cuota del nivel gratuito).
+- En el nivel gratuito de Gemini la latencia varía mucho: la corrida real del 05/12 no cumplió el presupuesto de p95 (9,4 s contra 5 s) por 4 llamadas de 25 a 35 s, aunque pasó todas las reglas de calidad y gobierno.
 - Prototipo de un solo usuario (SQLite); sin autenticación.
 - El catálogo es una selección acotada de placas, cantos y herrajes.
 - El agente depende de la disponibilidad de la API del LLM; el motor y los tests funcionan sin ella.
