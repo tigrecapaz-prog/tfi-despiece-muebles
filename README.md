@@ -309,7 +309,7 @@ Limitaciones conocidas:
 
 ## Checklist de verificación antes de entregar
 
-- [x] Repositorio público con tag `v1.0-tfi`.
+- [x] Repositorio público con tags `v1.0-tfi` (entrega base) y `v1.1` (auditoría HITL, telemetría sin contenido, quality gate, CI y Langfuse).
 - [x] `README.md` con las 13 secciones obligatorias.
 - [x] `.env.example` presente y sin credenciales reales.
 - [x] Al menos 2 tools y decisión agéntica real.
