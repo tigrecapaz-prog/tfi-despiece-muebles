@@ -11,6 +11,7 @@ from typing import Any, Callable, Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from src.observabilidad.langfuse_obs import obs
 from src.observabilidad.privacidad import describir_error
 from src.observabilidad.trazas import Trazador
 
@@ -89,6 +90,11 @@ class _LLMReal:
     _dormir = staticmethod(asyncio.sleep)
 
     async def decidir(self, instrucciones: str, payload: dict, schema: type[T]) -> T:
+        # Una `generation` por decisión (con sus reintentos por cuota): modelo, tokens y estado.
+        with obs().observacion(f"llm.{self.proveedor}", "generation", model=self.modelo) as gen:
+            return await self._decidir(instrucciones, payload, schema, gen)
+
+    async def _decidir(self, instrucciones: str, payload: dict, schema: type[T], gen) -> T:
         intento = 0
         while True:
             inicio = time.perf_counter()
@@ -99,26 +105,46 @@ class _LLMReal:
                 espera = _espera_por_cuota(e, intento)
                 if espera is not None and intento < MAX_REINTENTOS_CUOTA:
                     intento += 1
-                    self._trazar("llm_rate_limited", inicio, espera_s=espera, intento=intento)
+                    self._trazar("llm_rate_limited", inicio, gen, espera_s=espera, intento=intento)
                     await self._dormir(espera)
                     continue
-                self._trazar("llm_error", inicio, **describir_error(e))
+                self._trazar("llm_error", inicio, gen, **describir_error(e))
                 raise
         # Los tokens se registran aunque el JSON no valide: el reintento también cuesta.
         try:
             respuesta = schema.model_validate_json(texto)
         except _ERRORES_REINTENTABLES as e:
-            self._trazar("llm_called", inicio, input_tokens=tin, output_tokens=tout, valido=False,
-                         **describir_error(e))
+            self._trazar("llm_called", inicio, gen, input_tokens=tin, output_tokens=tout,
+                         valido=False, **describir_error(e))
             raise
-        self._trazar("llm_called", inicio, input_tokens=tin, output_tokens=tout, valido=True)
+        self._trazar("llm_called", inicio, gen, input_tokens=tin, output_tokens=tout, valido=True)
         return respuesta
 
-    def _trazar(self, evento: str, inicio: float, **datos) -> None:
+    def _trazar(self, evento: str, inicio: float, gen=None, **datos) -> None:
         if self.trazador is not None:
             self.trazador.registrar(
                 evento, proveedor=self.proveedor, modelo=self.modelo,
                 latency_ms=round((time.perf_counter() - inicio) * 1000), **datos)
+        if gen is not None:
+            _actualizar_generacion(gen, self.proveedor, evento, datos)
+
+
+def _actualizar_generacion(gen, proveedor: str, evento: str, datos: dict) -> None:
+    """Pasa a la `generation` de Langfuse los mismos metadatos que van al JSONL."""
+    if evento == "llm_rate_limited":
+        gen.update(metadata={"reintentos_cuota": datos["intento"]})
+    elif evento == "llm_error":
+        gen.update(level="ERROR", status_message=datos.get("error_tipo"),
+                   metadata={k: v for k, v in datos.items() if k in ("error_tipo", "status")})
+    elif evento == "llm_called":
+        uso = {k: v for k, v in (("input", datos.get("input_tokens")),
+                                 ("output", datos.get("output_tokens"))) if isinstance(v, int)}
+        meta = {"proveedor": proveedor, "valido": datos["valido"]}
+        if not datos["valido"]:
+            meta["error_tipo"] = datos.get("error_tipo")
+        gen.update(usage_details=uso or None, metadata=meta,
+                   level=None if datos["valido"] else "WARNING",
+                   status_message=None if datos["valido"] else datos.get("error_tipo"))
 
 
 class GeminiLLM(_LLMReal):

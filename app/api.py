@@ -19,6 +19,7 @@ from src.agents.llm import crear_llm_desde_env
 from src.agents.servicio import (ConflictoEstado, ProyectoInexistente, RespuestaChat,
                                  ServicioDiseno)
 from src.memory.proyectos import ProyectosRepo
+from src.observabilidad.langfuse_obs import obs
 from src.observabilidad.trazas import Trazador, nuevo_run_id, usar_run_id
 from src.tools.catalogo_mcp import CatalogoMCP
 from src.tools.registro import crear_registro
@@ -72,6 +73,7 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         await app.state.stack.aclose()
+        obs().flush()  # no-op sin Langfuse
 
 
 app = FastAPI(title="Agente de despiece de muebles", lifespan=lifespan)

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from src.agents.grafo import resumen_revision
 from src.memory.proyectos import ProyectosRepo
+from src.observabilidad.langfuse_obs import obs
 from src.optimizador.guillotina import PlacaUsada
 from src.tools.exportar import plano_svg
 
@@ -106,8 +107,12 @@ class ServicioDiseno:
                 raise ConflictoEstado(MSG_CERRADO)
             previos = await self._n_asistente(proyecto_id)
         entrada = {"mensajes": [{"rol": "usuario", "contenido": mensaje}]}
-        resultado = await self.grafo.ainvoke(entrada, self._cfg(proyecto_id))
-        return await self._cerrar_turno(proyecto_id, resultado, previos)
+        # Una traza por petición, agrupada por proyecto (sesión). Sin el mensaje: sólo metadatos.
+        with obs().traza("chat", proyecto_id) as t:
+            resultado = await self.grafo.ainvoke(entrada, self._cfg(proyecto_id))
+            r = await self._cerrar_turno(proyecto_id, resultado, previos)
+            t.update(metadata={"estado": r.estado})
+        return r
 
     async def decidir(self, proyecto_id: str, decision: str, comentario: str = "") -> RespuestaChat:
         if self._existente(proyecto_id)["estado"] != "esperando_aprobacion":
@@ -118,12 +123,15 @@ class ServicioDiseno:
         self.repo.registrar_auditoria(proyecto_id, "decision", decision=decision,
                                       comentario=comentario,
                                       despiece_sha256=huella(valores.get("despiece")))
-        resultado = await self.grafo.ainvoke(
-            Command(resume={"decision": decision, "comentario": comentario}),
-            self._cfg(proyecto_id))
-        return await self._cerrar_turno(
-            proyecto_id, resultado, previos,
-            si_conversando=MSG_TRAS_MODIFICAR if decision == "modificar" else None)
+        with obs().traza("decision", proyecto_id, decision=decision) as t:
+            resultado = await self.grafo.ainvoke(
+                Command(resume={"decision": decision, "comentario": comentario}),
+                self._cfg(proyecto_id))
+            r = await self._cerrar_turno(
+                proyecto_id, resultado, previos,
+                si_conversando=MSG_TRAS_MODIFICAR if decision == "modificar" else None)
+            t.update(metadata={"estado": r.estado, "decision": decision})
+        return r
 
     async def estado(self, proyecto_id: str) -> dict:
         """Ficha del proyecto + lo necesario para retomarlo: conversación (sólo usuario y

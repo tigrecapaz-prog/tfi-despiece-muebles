@@ -18,6 +18,7 @@ from src.agents.acciones import AccionAgente
 from src.agents.estado import DisenoState
 from src.agents.llm import LLM, decidir_con_reintento
 from src.agents.skills import SKILLS, load_skill
+from src.observabilidad.langfuse_obs import obs
 from src.observabilidad.privacidad import describir_error
 from src.observabilidad.trazas import Trazador
 from src.tools.contratos import ResultadoTool
@@ -168,9 +169,13 @@ def construir_grafo(llm: LLM, registro: ToolRegistry, checkpointer,
 
     async def ejecutar(nombre: str, args: dict, allowed: list[str]) -> ResultadoTool:
         inicio = time.perf_counter()
-        res = await registro.execute(nombre, args, allowed)
-        trazar("tool", tool=nombre, ok=res.ok, ms=round((time.perf_counter() - inicio) * 1000),
-               **({} if res.ok else {"error_codigos": res.error_codigos}))
+        with obs().observacion(nombre, "tool") as o:
+            res = await registro.execute(nombre, args, allowed)
+            ms = round((time.perf_counter() - inicio) * 1000)
+            extra = {} if res.ok else {"error_codigos": res.error_codigos}
+            o.update(metadata={"ok": res.ok, "ms": ms, **extra},
+                     level=None if res.ok else "WARNING")
+        trazar("tool", tool=nombre, ok=res.ok, ms=ms, **extra)
         return res
 
     async def agente(state: DisenoState) -> dict:
@@ -265,6 +270,7 @@ def construir_grafo(llm: LLM, registro: ToolRegistry, checkpointer,
         crudo = interrupt({"resumen": resumen_revision(state.get("despiece") or {})})
         decision, comentario = normalizar_decision(crudo)
         trazar("revision", decision=decision)
+        obs().score("decision_humana", decision, tipo_dato="CATEGORICAL")
         if decision == "aprobar":
             return Command(goto="finalizar")
         if decision == "rechazar":

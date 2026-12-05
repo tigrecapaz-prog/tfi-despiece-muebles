@@ -47,7 +47,7 @@ Principio de diseño: **el razonamiento está en la conversación; el cálculo, 
 | Componente | Qué es | Dónde |
 |---|---|---|
 | **UI** | Chat Streamlit, usable sin tocar código | `app/ui.py`, `app/cliente_api.py` |
-| **API** | FastAPI: `POST /api/chat`, `POST /api/proyectos/{id}/aprobacion`, `GET /api/proyectos`, `GET /api/proyectos/{id}`, `GET /api/proyectos/{id}/planilla.csv`, `GET /api/proyectos/{id}/herrajes.csv`, `GET /api/proyectos/{id}/planos` | `app/api.py`, `src/agents/servicio.py` |
+| **API** | FastAPI: `POST /api/chat`, `POST /api/proyectos/{id}/aprobacion`, `GET /api/proyectos`, `GET /api/proyectos/{id}`, `GET /api/proyectos/{id}/planilla.csv`, `GET /api/proyectos/{id}/herrajes.csv`, `GET /api/proyectos/{id}/planos`, `GET /api/proyectos/{id}/auditoria` | `app/api.py`, `src/agents/servicio.py` |
 | **Agente** | Grafo LangGraph de agente único, con `interrupt`/`Command` para el HITL | `src/agents/grafo.py` |
 | **LLM** | Adaptador configurable (Gemini por defecto, Anthropic alternativo) y un `FakeLLM` para pruebas offline | `src/agents/llm.py` |
 | **Skills** | Carpetas con manifiesto, instrucciones, recursos, ejemplos y método (`metodo.yaml`): `bajo-mesada`, `placard`, `vanitory`, `combinacion-colores` | `src/skills/*`, `src/agents/skills.py` |
@@ -56,7 +56,10 @@ Principio de diseño: **el razonamiento está en la conversación; el cálculo, 
 | **Optimizador** | Corte guillotina con respeto de veta | `src/optimizador/guillotina.py` |
 | **Integración externa** | Servidor MCP del catálogo (placas, cantos, herrajes) por streamable-http | `mcp_catalogo/server.py`, `src/tools/catalogo_mcp.py` |
 | **Memoria / estado** | Checkpointer SQLite de LangGraph + tabla de proyectos | `src/memory/proyectos.py` |
-| **Trazabilidad** | Trazas JSONL por turno, llamada al LLM y tool (latencia, tokens, errores) | `src/observabilidad/trazas.py` |
+| **Trazabilidad** | Trazas JSONL por turno, llamada al LLM y tool (latencia, tokens, códigos de error); sólo metadatos, nunca contenido ni claves | `src/observabilidad/trazas.py`, `src/observabilidad/privacidad.py` |
+| **Auditoría HITL** | Registro durable y de sólo inserción de cada revisión, decisión y planilla, con la huella sha256 del despiece | `src/memory/proyectos.py`, `src/agents/servicio.py` |
+| **Observabilidad (opcional)** | Langfuse: trazas por petición agrupadas por proyecto (sesión), observaciones `agent` / `tool` / `generation` y scores de evaluación; apagado sin claves | `src/observabilidad/langfuse_obs.py` |
+| **Calidad** | Quality gate no compensable y CI en GitHub Actions (tests + evaluación offline) | `evals/gate.py`, `.github/workflows/ci.yml` |
 
 ## 7. Decisiones técnicas
 
@@ -66,6 +69,10 @@ Principio de diseño: **el razonamiento está en la conversación; el cálculo, 
 - **SQLite** para checkpoints y proyectos: persistencia entre sesiones sin infraestructura extra, adecuada para un prototipo de un solo usuario.
 - **HITL antes de optimizar.** Aprobar el despiece es la acción crítica: lo que sigue (optimización y exportación) se calcula sobre lo aprobado. El usuario puede aprobar, modificar (vuelve a la conversación con el estado conservado) o rechazar.
 - **MCP para el catálogo:** el catálogo es un sistema externo con contrato propio, reutilizable por otros clientes.
+- **Auditoría separada de las trazas.** Las trazas sirven para depurar y pueden rotarse; la auditoría es la evidencia de qué despiece se mostró, quién decidió qué y qué planilla salió. Por eso vive en SQLite, es de sólo inserción (triggers que rechazan `UPDATE`/`DELETE`) y guarda la huella del despiece: se puede comprobar que la planilla salió exactamente del despiece aprobado.
+- **Telemetría sin contenido.** A las trazas (JSONL y Langfuse) van tipo de evento, tiempos, tokens, estados y códigos de error, nunca el mensaje del usuario, la respuesta del LLM, los argumentos de las tools ni el texto de una excepción (un `ValidationError` incluye la entrada y un 401 puede repetir la clave). Lo fija un test con datos centinela.
+- **Quality gate no compensable.** Un 100 % de task success no compensa una planilla generada sin aprobación: cada regla bloquea por sí sola.
+- **Langfuse opcional e instrumentado a mano** (no por callbacks automáticos): así se controla exactamente qué sale. El JSONL local sigue siendo la fuente de las métricas; Langfuse agrega la UI de trazas, sesiones y scores.
 - **Medidas en milímetros** (`float`), descuento de 2 mm por lado con canto, fondo trasero 5,5 mm, luz de frentes 2 mm, zócalo 100 mm; cada regla cita su fuente (`fuente:` en YAML/JSON). Base de conocimiento en `docs/investigacion/2026-11-16-estandares-diseno-muebles.md`; diseño completo en `docs/superpowers/specs/2026-11-16-agente-despiece-design.md`.
 
 ## 8. Instalación
@@ -90,7 +97,7 @@ python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt   # en Git Bash: .venv/Scripts/python.exe
 ```
 
-Verificar la instalación (305 tests, sin red ni claves):
+Verificar la instalación (345 tests, sin red ni claves):
 
 ```powershell
 .venv\Scripts\python.exe -m pytest
@@ -126,6 +133,10 @@ cp .env.example .env
 | `TRACES_DIR` | Carpeta de trazas JSONL | `traces` |
 | `API_URL` | URL de la API que usa la UI | `http://127.0.0.1:8000` |
 | `PRECIO_INPUT_USD_MTOK` / `PRECIO_OUTPUT_USD_MTOK` | Precio por millón de tokens, para estimar el costo en la evaluación (opcional) | vacío |
+| `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Claves de un proyecto de Langfuse; sin ellas la observabilidad queda apagada (opcional) | vacío |
+| `LANGFUSE_BASE_URL` | Servidor de Langfuse (Cloud EU por defecto; `https://us.cloud.langfuse.com` para US) | `https://cloud.langfuse.com` |
+| `LANGFUSE_ENABLED` | Interruptor: `false` apaga Langfuse aunque haya claves | `true` |
+| `LANGFUSE_ENVIRONMENT` | Entorno con el que se etiquetan las trazas | `development` |
 
 Los tests y la evaluación offline no necesitan ninguna clave.
 
@@ -183,7 +194,7 @@ También se puede usar la API directamente (documentación interactiva en <http:
 
 ## 12. Evaluación
 
-Se evalúa en tres niveles: **tests automáticos** (305, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos de regresión cuyo esperado se derivó del propio motor) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
+Se evalúa en tres niveles: **tests automáticos** (345, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos de regresión cuyo esperado se derivó del propio motor) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
 
 Las cifras de despiece se informan por separado: la **cifra titular es la de los casos golden** (esperado hecho a mano). Los casos de **regresión (derivados del motor)** dan 100 % por construcción: sólo detectan cambios no buscados en el despiece, no miden exactitud.
 
@@ -216,7 +227,38 @@ Fallos y lo que mostraron (detalle y transcripciones en [`evals/resultados/2026-
 
 ### Corrida offline con LLM simulado (`--llm fake`)
 
-Las decisiones del agente salen de un guion de `FakeLLM`, sin red ni tokens: valida el motor, el grafo, las tools y las métricas, **no la calidad del modelo**. Resultado: 10/10 conversaciones (task success 100 %) y las mismas cifras de despiece.
+Las decisiones del agente salen de un guion de `FakeLLM`, sin red ni tokens: valida el motor, el grafo, las tools, la auditoría y las métricas, **no la calidad del modelo**. Resultado: 10/10 conversaciones (task success 100 %), cobertura 100 %, 0 violaciones críticas, 0 turnos que agotaron el límite de pasos, las mismas cifras de despiece y **quality gate PASS**.
+
+### Gobierno: auditoría, violaciones críticas y quality gate
+
+- **Auditoría HITL** (`GET /api/proyectos/{id}/auditoria`): cada proyecto registra `revision_solicitada` → `decision` (aprobar, modificar o rechazar, con comentario) → `planilla_generada`, con la huella sha256 del despiece y el `run_id` para cruzar con las trazas. Tests: un despiece rechazado nunca genera planilla, y la planilla sale del mismo despiece que se aprobó (misma huella).
+- **Violaciones críticas** (cruzando el estado final con la auditoría): planilla sin una aprobación del mismo despiece, planilla en un proyecto descartado, decisión sobre un despiece que no se mostró. Una violación invalida la conversación aunque llegue al estado esperado.
+- **Métricas de trayectoria:** cobertura (una excepción de infraestructura, como un 429, deja la conversación como *no evaluable* en vez de contarla como fallo del agente) y turnos que agotaron el límite de 8 pasos.
+- **Quality gate** (`evals/gate.py`): PASS sólo si se cumplen **todas** estas reglas, sin compensación entre ellas:
+
+| Regla | Fake | Real |
+|---|---|---|
+| Todos los casos de despiece calculados | sí | sí |
+| Golden: exactitud de piezas y de cantos | 100 % | 100 % |
+| Piezas sobrantes | 0 | 0 |
+| Cobertura de conversaciones | 100 % | 100 % |
+| Violaciones críticas | 0 | 0 |
+| Task success mínimo | 100 % | 70 % |
+| Latencia p95 | ≤ 1.000 ms por turno | ≤ 5.000 ms por llamada al LLM |
+
+Con el LLM real se tolera variabilidad en el task success, nunca en el motor ni en las violaciones críticas. El gate queda en el JSON y en `resumen.md`; con `--gate` el comando sale con código 1 si da BLOCK.
+
+- **CI** (`.github/workflows/ci.yml`): en cada push y pull request, con Python 3.12 y 3.14, corre `pytest` y después `run_eval --llm fake --gate`. No usa claves: si un cambio rompe el motor, la auditoría o el flujo HITL, el pipeline queda en rojo. Los resultados quedan como artefacto de la corrida.
+
+La corrida real del 02/12 es anterior a la auditoría, así que no mide violaciones críticas; según las demás reglas habría pasado el gate real (task success 80 %, p95 1.978 ms).
+
+### Observabilidad con Langfuse (opcional)
+
+1. Crear una cuenta en [Langfuse Cloud](https://cloud.langfuse.com) (tiene plan gratuito) y un proyecto; en *Settings → API Keys*, generar un par de claves.
+2. Cargar en `.env` `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` y, si el proyecto está en la región US, `LANGFUSE_BASE_URL=https://us.cloud.langfuse.com`.
+3. Usar la app o correr la evaluación como siempre.
+
+En Langfuse cada petición es una traza (`chat` o `decision`) dentro de la **sesión** del proyecto, con una observación `agent` (el turno, con el estado final), una `tool` por herramienta (ok, ms, códigos de error) y una `generation` por llamada al LLM (modelo y tokens). La decisión humana queda como score `decision_humana`, y la evaluación agrega `task_success` y `violaciones_criticas` por conversación. **No se envía contenido:** ni los mensajes, ni las respuestas del LLM, ni los argumentos de las tools (lo verifica un test contra el SDK real con un exportador en memoria). Sin claves, o con `LANGFUSE_ENABLED=false`, no se importa el SDK y nada sale de la máquina; los tests lo fuerzan siempre.
 
 El detalle por caso está en [`evals/resultados/resumen.md`](evals/resultados/resumen.md). Los casos golden fueron confirmados por el autor el 30/11/2026 (ver [`docs/evaluacion/casos-golden-para-confirmar.md`](docs/evaluacion/casos-golden-para-confirmar.md)).
 
@@ -224,6 +266,7 @@ Reproducir:
 
 ```bash
 python -m evals.run_eval --modo todo --llm fake    # offline, sin clave
+python -m evals.run_eval --modo todo --llm fake --gate --salida /tmp/eval   # como en CI
 python -m evals.run_eval --modo todo --llm real    # requiere GEMINI_API_KEY en .env
 ```
 
@@ -241,7 +284,8 @@ No-objetivos del diseño (trabajo futuro):
 Limitaciones conocidas:
 
 - La evaluación con LLM real se hizo con un modelo chico en el nivel gratuito (15 pedidos por minuto, 500 por día) y con un usuario simulado: el 80 % de task success es una medición sobre 10 conversaciones, no una garantía. El simulador a veces insiste contra reglas de construcción válidas (casos C06 y C09).
-- Los casos golden aún no fueron confirmados por el autor.
+- El quality gate y las violaciones críticas se agregaron después de la corrida real del 02/12: falta una corrida real con el gate (consume cuota del nivel gratuito).
+- Langfuse se probó con un exportador en memoria y el SDK real, no contra una cuenta de Langfuse Cloud (requiere que el autor cree las claves).
 - Prototipo de un solo usuario (SQLite); sin autenticación.
 - El catálogo es una selección acotada de placas, cantos y herrajes.
 - El agente depende de la disponibilidad de la API del LLM; el motor y los tests funcionan sin ella.
@@ -260,7 +304,7 @@ Limitaciones conocidas:
 | 5 | Integración externa | Servidor MCP del catálogo (streamable-http) | `mcp_catalogo/server.py`, `src/tools/catalogo_mcp.py` |
 | 6 | Interfaz accesible | Chat Streamlit + API FastAPI | `app/ui.py`, `app/api.py` |
 | 7 | Ejecución reproducible | `README.md`, `.env.example`, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, guía local verificada | este archivo, `.env.example`, `Dockerfile`, `docker-compose.yml` |
-| 8 | Evidencia de calidad | 305 tests, datasets de evaluación, métricas y trazas | `tests/`, `evals/`, `src/observabilidad/trazas.py` |
+| 8 | Evidencia de calidad | 345 tests, datasets de evaluación, métricas, auditoría HITL, quality gate y CI; trazas JSONL y Langfuse opcional | `tests/`, `evals/`, `src/observabilidad/`, `.github/workflows/ci.yml` |
 
 ## Checklist de verificación antes de entregar
 
@@ -272,7 +316,9 @@ Limitaciones conocidas:
 - [x] Estado, memoria e HITL funcionando.
 - [x] Integración externa (servidor MCP).
 - [x] Interfaz ejecutable probada (API y Streamlit arrancan desde un clon limpio).
-- [x] Tests automáticos y dataset de evaluación ejecutados con resultados documentados (305 tests; corrida offline y corrida con Gemini real, 80 % de task success; casos golden confirmados).
+- [x] Tests automáticos y dataset de evaluación ejecutados con resultados documentados (345 tests; corrida offline y corrida con Gemini real, 80 % de task success; casos golden confirmados).
+- [x] CI en GitHub Actions en verde (tests + evaluación offline con quality gate).
+- [x] Auditoría de decisiones HITL y test de privacidad de la telemetría.
 - [x] Diagramas de arquitectura y cronograma actualizados (`docs/arquitectura/`).
 - [ ] Formulario de entrega enviado. **Pendiente** (el autor lo envía; esta entrega no incluye video).
 - [ ] Docker ejecutado de punta a punta. **No verificado:** Docker no está instalado en la máquina de desarrollo.
@@ -280,11 +326,12 @@ Limitaciones conocidas:
 ## Estructura del repositorio
 
 ```text
+.github/        CI (tests + evaluación offline con quality gate)
 app/            API FastAPI y UI Streamlit
 mcp_catalogo/   servidor MCP del catálogo
 src/            agents, tools, skills, memory, despiece, optimizador, catalogo, observabilidad
 data/           catálogo y listados de referencia
-tests/          305 tests
-evals/          datasets, métricas y resultados
+tests/          345 tests
+evals/          datasets, métricas, quality gate y resultados
 docs/           diseño, investigación, arquitectura (SVG + HTML editable), evaluación
 ```

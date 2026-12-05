@@ -29,6 +29,7 @@ from src.agents.servicio import ServicioDiseno
 from src.catalogo.repositorio import CatalogoLocal
 from src.despiece.modelos import Pieza
 from src.memory.proyectos import ProyectosRepo
+from src.observabilidad.langfuse_obs import obs
 from src.observabilidad.trazas import Trazador, usar_run_id
 from src.tools.catalogo_mcp import CatalogoLocalAsync
 from src.tools.registro import crear_registro
@@ -317,6 +318,9 @@ async def _correr_conversacion(conv: dict, llm_modo: str, registro, trazador: Tr
            "espec_obtenida": espec}
     if transcripcion:
         res["transcripcion"] = [{**t, "texto": (t["texto"] or "")[:400]} for t in transcripcion]
+    if pid:  # con Langfuse activo, el resultado queda como score de la sesión del proyecto
+        obs().score("task_success", int(exito), sesion=pid, tipo_dato="BOOLEAN")
+        obs().score("violaciones_criticas", len(violaciones), sesion=pid, tipo_dato="NUMERIC")
     return res
 
 
@@ -462,6 +466,7 @@ async def main(argv: list[str] | None = None) -> dict:
         tokens = c["tokens"]
     res["costo_estimado_usd"] = costo_estimado(tokens) if "conversacion" in res else None
     res["gate"] = quality_gate(res)
+    obs().flush()
     a.salida.mkdir(parents=True, exist_ok=True)
     (a.salida / f"{res['fecha']}_{a.modo}.json").write_text(
         json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
