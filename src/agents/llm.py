@@ -26,6 +26,22 @@ MAX_TOKENS_SALIDA = 4096
 # se espera lo que indica el proveedor y se reintenta unas pocas veces antes de fallar.
 MAX_REINTENTOS_CUOTA = 3
 ESPERA_MAX_CUOTA_S = 65.0
+# Timeout por llamada, con un reintento. Gemini flash-lite responde en 1-6 s pero el nivel
+# gratuito tuvo picos de 25-35 s (corrida real del 05/12); Claude con razonamiento puede tardar
+# legítimamente más, por eso el valor depende del proveedor. LLM_TIMEOUT_S lo reemplaza.
+# La demora del intento cortado SÍ cuenta en la latencia (la espera el usuario); la espera por
+# cuota (429) no.
+MAX_REINTENTOS_TIMEOUT = 1
+
+
+def _timeout_s(defecto: float) -> float:
+    try:
+        valor = float(os.getenv("LLM_TIMEOUT_S", ""))
+    except ValueError:
+        return defecto
+    return valor if valor > 0 else defecto
+
+
 _RE_ESPERA = re.compile(r"retry in ([\d.]+)\s*s|retryDelay'?:\s*'?([\d.]+)s", re.IGNORECASE)
 
 
@@ -69,6 +85,7 @@ class FakeLLM:
 
 class _LLMReal:
     proveedor = ""
+    timeout_defecto_s = 30.0
 
     def __init__(self, modelo: str | None = None, client_factory: Callable[[str], Any] | None = None,
                  trazador: Trazador | None = None) -> None:
@@ -95,18 +112,29 @@ class _LLMReal:
             return await self._decidir(instrucciones, payload, schema, gen)
 
     async def _decidir(self, instrucciones: str, payload: dict, schema: type[T], gen) -> T:
-        intento = 0
+        intento, timeouts = 0, 0
+        inicio = time.perf_counter()
         while True:
-            inicio = time.perf_counter()
+            limite = _timeout_s(self.timeout_defecto_s)
             try:
-                texto, tin, tout = await self._llamar(instrucciones, payload, schema)
+                texto, tin, tout = await asyncio.wait_for(
+                    self._llamar(instrucciones, payload, schema), timeout=limite)
                 break
+            except TimeoutError as e:
+                if timeouts < MAX_REINTENTOS_TIMEOUT:
+                    timeouts += 1
+                    # `inicio` no se reinicia: el intento cortado cuenta en la latencia.
+                    self._trazar("llm_timeout", inicio, gen, timeout_s=limite, intento=timeouts)
+                    continue
+                self._trazar("llm_error", inicio, gen, **describir_error(e))
+                raise
             except Exception as e:
                 espera = _espera_por_cuota(e, intento)
                 if espera is not None and intento < MAX_REINTENTOS_CUOTA:
                     intento += 1
                     self._trazar("llm_rate_limited", inicio, gen, espera_s=espera, intento=intento)
                     await self._dormir(espera)
+                    inicio = time.perf_counter()  # la espera por cuota no cuenta en la latencia
                     continue
                 self._trazar("llm_error", inicio, gen, **describir_error(e))
                 raise
@@ -133,6 +161,8 @@ def _actualizar_generacion(gen, proveedor: str, evento: str, datos: dict) -> Non
     """Pasa a la `generation` de Langfuse los mismos metadatos que van al JSONL."""
     if evento == "llm_rate_limited":
         gen.update(metadata={"reintentos_cuota": datos["intento"]})
+    elif evento == "llm_timeout":
+        gen.update(metadata={"timeouts": datos["intento"], "timeout_s": datos["timeout_s"]})
     elif evento == "llm_error":
         gen.update(level="ERROR", status_message=datos.get("error_tipo"),
                    metadata={k: v for k, v in datos.items() if k in ("error_tipo", "status")})
@@ -149,6 +179,7 @@ def _actualizar_generacion(gen, proveedor: str, evento: str, datos: dict) -> Non
 
 class GeminiLLM(_LLMReal):
     proveedor = "gemini"
+    timeout_defecto_s = 10.0
 
     def _modelo_default(self) -> str:
         return os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
@@ -181,6 +212,7 @@ class GeminiLLM(_LLMReal):
 
 class AnthropicLLM(_LLMReal):
     proveedor = "anthropic"
+    timeout_defecto_s = 60.0
 
     def _modelo_default(self) -> str:
         return os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")

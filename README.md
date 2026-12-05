@@ -97,7 +97,7 @@ python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt   # en Git Bash: .venv/Scripts/python.exe
 ```
 
-Verificar la instalación (345 tests, sin red ni claves):
+Verificar la instalación (349 tests, sin red ni claves):
 
 ```powershell
 .venv\Scripts\python.exe -m pytest
@@ -126,6 +126,7 @@ cp .env.example .env
 | `GEMINI_MODEL` | Modelo de Gemini | `gemini-3.1-flash-lite` |
 | `ANTHROPIC_API_KEY` | Clave de Anthropic (sólo si `LLM_PROVIDER=anthropic`) | vacío |
 | `ANTHROPIC_MODEL` | Modelo de Anthropic | `claude-sonnet-5-5` |
+| `LLM_TIMEOUT_S` | Timeout por llamada al LLM, en segundos; se reintenta una vez | 10 (Gemini) / 60 (Anthropic) |
 | `MCP_CATALOGO_URL` | URL del servidor MCP del catálogo que usa la API | `http://127.0.0.1:8001/mcp` |
 | `MCP_HOST` / `MCP_PORT` | Dónde escucha el servidor MCP | `127.0.0.1` / `8001` |
 | `CATALOGO_DIR` | Carpeta con `placas.json`, `cantos.json`, `herrajes.json` | `data/catalogo` |
@@ -194,7 +195,7 @@ También se puede usar la API directamente (documentación interactiva en <http:
 
 ## 12. Evaluación
 
-Se evalúa en tres niveles: **tests automáticos** (345, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos de regresión cuyo esperado se derivó del propio motor) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
+Se evalúa en tres niveles: **tests automáticos** (349, `pytest`), **dataset de despiece** (`evals/dataset/casos_despiece.json`: 6 casos golden calculados a mano + 11 casos de regresión cuyo esperado se derivó del propio motor) y **dataset de conversaciones** (`evals/dataset/conversaciones.json`: 10 conversaciones). Las métricas son exactitud de piezas y cantos, placas usadas contra una cota por área, *task success*, turnos, latencia, tokens, costo y errores de tools (`evals/metricas.py`, `evals/run_eval.py`).
 
 Las cifras de despiece se informan por separado: la **cifra titular es la de los casos golden** (esperado hecho a mano). Los casos de **regresión (derivados del motor)** dan 100 % por construcción: sólo detectan cambios no buscados en el despiece, no miden exactitud.
 
@@ -214,7 +215,8 @@ Mismo modelo, dataset y usuario simulado que la corrida del 02/12, ahora con aud
 
 - Las métricas de calidad repiten las del 02/12 (con temperatura 0 el modelo es casi determinista): mismos 99 llamados, mismos tokens, mismos fallos en C06 y C09 (ver abajo). La auditoría muestra la secuencia esperada en cada conversación (por ejemplo, en C03: revisión → modificar → revisión → aprobar → planilla).
 - **Por qué bloqueó:** 95 de las 99 llamadas tardaron menos de 6 s (p50 2.230 ms), pero 4 tardaron entre 25 y 35 s. No es el tamaño del pedido (una de ellas tenía 1.025 tokens de entrada) ni una espera por cuota (hubo un solo 429, y su espera no se cuenta en la latencia: cada intento se mide por separado). Son picos de latencia del servicio en el nivel gratuito; el 02/12, con el mismo flujo, el p95 fue de 1.978 ms.
-- El umbral no se ajustó después de ver el resultado. El gate cumplió su función: la calidad del agente y las reglas de gobierno pasan, pero el servicio no cumplió el presupuesto de latencia ese día. Para producción correspondería un nivel pago con SLA, o un timeout con reintento acotado por llamada.
+- El umbral no se ajustó después de ver el resultado. El gate cumplió su función: la calidad del agente y las reglas de gobierno pasan, pero el servicio no cumplió el presupuesto de latencia ese día.
+- **Después de esta corrida se agregó un timeout por llamada con un reintento** (`LLM_TIMEOUT_S`: 10 s para Gemini, 60 s para Anthropic, porque el razonamiento de Claude tarda más). La demora del intento cortado **se cuenta** en la latencia, porque es tiempo que espera el usuario. Con las latencias de esta corrida, eso baja la peor espera de unos 35 s a unos 12 s, pero **no lleva el p95 debajo de 5 s** (seguiría cerca de 9,4 s): las llamadas de 9 a 10 s no se cortan, y cortar antes afectaría llamadas legítimas de 4 a 6 s con pedidos grandes. Medir sólo el intento que respondió daría un p95 de unos 4,7 s y "pasaría" el gate sin que el usuario espere menos; por eso no se mide así. Bajar el p95 de verdad requiere un nivel pago o pedidos más chicos (menos historial por turno).
 - Las trazas de esta corrida están en Langfuse (entorno `eval-real`), con los scores `task_success` y `violaciones_criticas` de cada conversación.
 
 Detalle completo en [`evals/resultados/2026-12-05_todo.json`](evals/resultados/2026-12-05_todo.json) y [`evals/resultados/resumen.md`](evals/resultados/resumen.md).
@@ -307,7 +309,7 @@ No-objetivos del diseño (trabajo futuro):
 Limitaciones conocidas:
 
 - La evaluación con LLM real se hizo con un modelo chico en el nivel gratuito (15 pedidos por minuto, 500 por día) y con un usuario simulado: el 80 % de task success es una medición sobre 10 conversaciones, no una garantía. El simulador a veces insiste contra reglas de construcción válidas (casos C06 y C09).
-- En el nivel gratuito de Gemini la latencia varía mucho: la corrida real del 05/12 no cumplió el presupuesto de p95 (9,4 s contra 5 s) por 4 llamadas de 25 a 35 s, aunque pasó todas las reglas de calidad y gobierno.
+- En el nivel gratuito de Gemini la latencia varía mucho: la corrida real del 05/12 no cumplió el presupuesto de p95 (9,4 s contra 5 s) por llamadas de 9 a 35 s, aunque pasó todas las reglas de calidad y gobierno. El timeout con reintento acota la peor espera, pero no alcanza para cumplir ese p95 en el nivel gratuito.
 - Prototipo de un solo usuario (SQLite); sin autenticación.
 - El catálogo es una selección acotada de placas, cantos y herrajes.
 - El agente depende de la disponibilidad de la API del LLM; el motor y los tests funcionan sin ella.
@@ -326,7 +328,7 @@ Limitaciones conocidas:
 | 5 | Integración externa | Servidor MCP del catálogo (streamable-http) | `mcp_catalogo/server.py`, `src/tools/catalogo_mcp.py` |
 | 6 | Interfaz accesible | Chat Streamlit + API FastAPI | `app/ui.py`, `app/api.py` |
 | 7 | Ejecución reproducible | `README.md`, `.env.example`, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, guía local verificada | este archivo, `.env.example`, `Dockerfile`, `docker-compose.yml` |
-| 8 | Evidencia de calidad | 345 tests, datasets de evaluación, métricas, auditoría HITL, quality gate y CI; trazas JSONL y Langfuse opcional | `tests/`, `evals/`, `src/observabilidad/`, `.github/workflows/ci.yml` |
+| 8 | Evidencia de calidad | 349 tests, datasets de evaluación, métricas, auditoría HITL, quality gate y CI; trazas JSONL y Langfuse opcional | `tests/`, `evals/`, `src/observabilidad/`, `.github/workflows/ci.yml` |
 
 ## Checklist de verificación antes de entregar
 
@@ -338,7 +340,7 @@ Limitaciones conocidas:
 - [x] Estado, memoria e HITL funcionando.
 - [x] Integración externa (servidor MCP).
 - [x] Interfaz ejecutable probada (API y Streamlit arrancan desde un clon limpio).
-- [x] Tests automáticos y dataset de evaluación ejecutados con resultados documentados (345 tests; corrida offline y corrida con Gemini real, 80 % de task success; casos golden confirmados).
+- [x] Tests automáticos y dataset de evaluación ejecutados con resultados documentados (349 tests; corrida offline y corrida con Gemini real, 80 % de task success; casos golden confirmados).
 - [x] CI en GitHub Actions en verde (tests + evaluación offline con quality gate).
 - [x] Auditoría de decisiones HITL y test de privacidad de la telemetría.
 - [x] Diagramas de arquitectura y cronograma actualizados (`docs/arquitectura/`).
@@ -353,7 +355,7 @@ app/            API FastAPI y UI Streamlit
 mcp_catalogo/   servidor MCP del catálogo
 src/            agents, tools, skills, memory, despiece, optimizador, catalogo, observabilidad
 data/           catálogo y listados de referencia
-tests/          345 tests
+tests/          349 tests
 evals/          datasets, métricas, quality gate y resultados
 docs/           diseño, investigación, arquitectura (SVG + HTML editable), evaluación
 ```

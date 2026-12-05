@@ -32,7 +32,7 @@ CAMPOS_PERMITIDOS = {
     "tool", "ok", "ms", "error_codigos",                        # tool
     "pasos", "estado", "decision", "agoto_pasos",                              # turno y revisión (enums)
     "proveedor", "modelo", "latency_ms", "input_tokens", "output_tokens", "valido",  # llm
-    "error_tipo", "status", "espera_s", "intento",              # errores del llm
+    "error_tipo", "status", "espera_s", "intento", "timeout_s",              # errores del llm
 }
 
 

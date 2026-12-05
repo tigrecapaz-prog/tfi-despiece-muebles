@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -301,3 +302,83 @@ async def test_gemini_reintenta_ante_503_con_espera_creciente(monkeypatch):
     monkeypatch.setattr(llm, "_dormir", dormir)
     assert (await llm.decidir("i", {}, Resp)).n == 2
     assert gen.llamadas == 3 and esperas[0] < esperas[1]
+
+
+# ------------------------------------------------------------------ timeout con un reintento
+class _GenLento:
+    """Las primeras `lentas` llamadas se cuelgan; las demás responden enseguida."""
+
+    def __init__(self, lentas: int):
+        self.lentas, self.llamadas, self.canceladas = lentas, 0, 0
+
+    async def generate_content(self, **kw):
+        self.llamadas += 1
+        if self.llamadas <= self.lentas:
+            try:
+                await asyncio.sleep(30)
+            except asyncio.CancelledError:
+                self.canceladas += 1
+                raise
+        return SimpleNamespace(text='{"n": 4}', usage_metadata=SimpleNamespace(
+            prompt_token_count=3, candidates_token_count=2))
+
+
+async def test_timeout_reintenta_una_vez_y_la_demora_cuenta_en_la_latencia(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("LLM_TIMEOUT_S", "0.2")
+    gen, cerrados = _GenLento(lentas=1), []
+    t = Trazador(tmp_path)
+
+    def fabrica(key):
+        c = _GeminiClient(gen)
+        cerrados.append(c)
+        return c
+    llm = GeminiLLM(client_factory=fabrica, trazador=t)
+    assert (await llm.decidir("i", {}, Resp)).n == 4
+    assert gen.llamadas == 2 and gen.canceladas == 1
+    assert all(c.cerrado for c in cerrados)  # el pedido cortado también cierra su cliente
+    ev = t.leer(datetime.now(timezone.utc).date())
+    assert [e["evento"] for e in ev] == ["llm_timeout", "llm_called"]
+    assert ev[0]["timeout_s"] == 0.2 and ev[0]["intento"] == 1
+    # Honesto: la latencia de la decisión incluye el intento cortado, no sólo el que respondió.
+    assert ev[1]["latency_ms"] >= 200
+
+
+async def test_dos_timeouts_seguidos_terminan_en_error(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("LLM_TIMEOUT_S", "0.05")
+    gen = _GenLento(lentas=5)
+    t = Trazador(tmp_path)
+    llm = GeminiLLM(client_factory=lambda key: _GeminiClient(gen), trazador=t)
+    with pytest.raises(TimeoutError):
+        await llm.decidir("i", {}, Resp)
+    assert gen.llamadas == 2  # un solo reintento
+    ev = t.leer(datetime.now(timezone.utc).date())
+    assert [e["evento"] for e in ev] == ["llm_timeout", "llm_error"]
+    assert ev[1]["error_tipo"] == "TimeoutError"
+
+
+def test_timeout_por_defecto_segun_proveedor_y_configurable(monkeypatch):
+    from src.agents.llm import _timeout_s
+    assert GeminiLLM.timeout_defecto_s == 10.0
+    assert AnthropicLLM.timeout_defecto_s == 60.0  # el razonamiento de Claude tarda más
+    monkeypatch.delenv("LLM_TIMEOUT_S", raising=False)
+    assert _timeout_s(10.0) == 10.0
+    monkeypatch.setenv("LLM_TIMEOUT_S", "25")
+    assert _timeout_s(10.0) == 25.0
+    for invalido in ("", "abc", "0", "-3"):
+        monkeypatch.setenv("LLM_TIMEOUT_S", invalido)
+        assert _timeout_s(10.0) == 10.0
+
+
+async def test_la_espera_por_cuota_no_cuenta_en_la_latencia(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+
+    async def dormir_lento(s):
+        await asyncio.sleep(0.3)  # simula la espera de un 429
+    t, gen = Trazador(tmp_path), _GenConCuota(fallas=1)
+    llm = GeminiLLM(client_factory=lambda key: _GeminiClient(gen), trazador=t)
+    monkeypatch.setattr(llm, "_dormir", dormir_lento)
+    await llm.decidir("i", {}, Resp)
+    llamado = [e for e in t.leer(datetime.now(timezone.utc).date()) if e["evento"] == "llm_called"]
+    assert llamado[0]["latency_ms"] < 300

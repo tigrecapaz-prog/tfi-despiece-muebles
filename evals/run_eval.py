@@ -68,6 +68,7 @@ def _metricas_trazas(eventos: list[dict]) -> dict:
         "errores_tools": {"llamadas": len(tools), "fallidas": len(fallidas), "por_tool": por_tool,
                           "tasa": len(fallidas) / len(tools) if tools else 0.0},
         "errores_llm": sum(1 for e in eventos if e["evento"] in ("llm_error", "llm_fallo")),
+        "llm_timeouts": sum(1 for e in eventos if e["evento"] == "llm_timeout"),
         "turnos_limite_pasos": sum(1 for e in eventos
                                    if e["evento"] == "turno" and e.get("agoto_pasos")),
     }
@@ -407,7 +408,9 @@ def armar_resumen(res: dict) -> str:
               f"({_pct(et['tasa'])}); errores del LLM: {c['errores_llm']}",
               f"- Cobertura (conversaciones evaluables): {_pct(c['cobertura'])}",
               f"- Violaciones criticas (planilla sin aprobacion, etc.): {c['violaciones_criticas']}",
-              f"- Turnos que agotaron el limite de pasos: {c['turnos_limite_pasos']}", ""]
+              f"- Turnos que agotaron el limite de pasos: {c['turnos_limite_pasos']}",
+              f"- Llamadas al LLM cortadas por timeout y reintentadas: {c.get('llm_timeouts', 0)} "
+              "(su demora cuenta en la latencia)", ""]
         L += ["| Conversacion | Exito | Estado final | Interacciones | Auditoria HITL |",
               "|---|---|---|---|---|"]
         L += [f"| {r['id']} | {'si' if r['exito'] else 'NO'} | {r['estado_final']} | "
